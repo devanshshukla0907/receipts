@@ -1,0 +1,151 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:19:03.581812Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "2 of 2 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "420c8fb44eeadb537cae69d2fee3796e808558dd",
+  "head_ref": "f58ca3e81424a35626c8a475eb59ab95589008ce",
+  "base_sha": "420c8fb44eeadb537cae69d2fee3796e808558dd",
+  "head_sha": "f58ca3e81424a35626c8a475eb59ab95589008ce",
+  "merge_base_sha": "420c8fb44eeadb537cae69d2fee3796e808558dd",
+  "source_files": [
+   "src/click/_utils.py"
+  ],
+  "test_files": [
+   "tests/test_utils/test_sentinel.py"
+  ],
+  "other_files": [
+   "CHANGES.md"
+  ],
+  "pr_test_ids": [
+   "tests/test_utils/test_sentinel.py::test_sentinel_duplication_preserves_identity",
+   "tests/test_utils/test_sentinel.py::test_parameter_duplication"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "2 of 2 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_utils/test_sentinel.py::test_sentinel_duplication_preserves_identity passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "ValueError: <object object at 0x0000021A96D52360> is not a valid Sentinel"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_utils/test_sentinel.py::test_parameter_duplication passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "ValueError: <object object at 0x0000021A96D51D70> is not a valid Sentinel"
+    }
+   ],
+   "duration_seconds": 4.915,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_utils/test_sentinel.py::test_sentinel_duplication_preserves_identity",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.01
+     },
+     {
+      "node_id": "tests/test_utils/test_sentinel.py::test_parameter_duplication",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.004
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_utils/test_sentinel.py::test_sentinel_duplication_preserves_identity",
+      "outcome": "failed",
+      "message": "ValueError: <object object at 0x0000021A96D52360> is not a valid Sentinel",
+      "duration_seconds": 0.009
+     },
+     {
+      "node_id": "tests/test_utils/test_sentinel.py::test_parameter_duplication",
+      "outcome": "failed",
+      "message": "ValueError: <object object at 0x0000021A96D51D70> is not a valid Sentinel",
+      "duration_seconds": 0.005
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 2,
+    "revealing_behavioural": 2,
+    "revealing_import_level": 0,
+    "pass_without_fix": 0,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "1159 related existing test(s) in 6 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 39.878,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 6,
+    "files_compared": 6,
+    "files_not_covered": 0,
+    "passed_on_base": 1159,
+    "regressions": 0,
+    "selected": "tests/test_utils/test_sentinel.py, tests/test_defaults.py, tests/test_arguments.py, tests/test_basic.py, tests/test_termui.py, tests/test_options.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.208,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "The PR adds no new imports.",
+   "findings": [],
+   "duration_seconds": 0.61,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 0,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 46.458,
+ "backend": "subprocess"
+}

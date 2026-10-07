@@ -1,0 +1,129 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:35:26.515403Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 3 of 3 PR test(s) fail on the PR's own code. (e.g. tests/test_formatting.py::test_help_formatter_write_usage does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "7c99ebe23b931f27562d926814423cce85fd9766",
+  "head_ref": "82f875e54069ac3d7aca555d85a1417f345e0509",
+  "base_sha": "7c99ebe23b931f27562d926814423cce85fd9766",
+  "head_sha": "82f875e54069ac3d7aca555d85a1417f345e0509",
+  "merge_base_sha": "7c99ebe23b931f27562d926814423cce85fd9766",
+  "source_files": [],
+  "test_files": [
+   "tests/test_formatting.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_formatting.py::test_help_formatter_write_usage",
+   "tests/test_formatting.py::test_help_formatter_write_usage_without_args_styled_prefix",
+   "tests/test_formatting.py::test_command_write_usage_no_args"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3360
+  ],
+  "conventional_type": null,
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "3 of 3 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_formatting.py::test_help_formatter_write_usage does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert '\\n' == 'Usage: Program\\n' Strings contain only whitespace, escaping them using repr() - 'Usage: Program\\n' + '\\n'"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_formatting.py::test_help_formatter_write_usage_without_args_styled_prefix does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert '\\n' == 'Usage: cli\\n' Strings contain only whitespace, escaping them using repr() - 'Usage: cli\\n' + '\\n'"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_formatting.py::test_command_write_usage_no_args does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert '' == 'Usage: cli' - Usage: cli"
+    }
+   ],
+   "duration_seconds": 2.445,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_formatting.py::test_help_formatter_write_usage",
+      "outcome": "failed",
+      "message": "AssertionError: assert '\\n' == 'Usage: Program\\n' Strings contain only whitespace, escaping them using repr() - 'Usage: Program\\n' + '\\n'",
+      "duration_seconds": 0.016
+     },
+     {
+      "node_id": "tests/test_formatting.py::test_help_formatter_write_usage_without_args_styled_prefix",
+      "outcome": "failed",
+      "message": "AssertionError: assert '\\n' == 'Usage: cli\\n' Strings contain only whitespace, escaping them using repr() - 'Usage: cli\\n' + '\\n'",
+      "duration_seconds": 0.001
+     },
+     {
+      "node_id": "tests/test_formatting.py::test_command_write_usage_no_args",
+      "outcome": "failed",
+      "message": "AssertionError: assert '' == 'Usage: cli' - Usage: cli",
+      "duration_seconds": 0.007
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "skipped",
+   "summary": "No source changes, so no regression risk to check.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.281,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 2.969,
+ "backend": "subprocess"
+}

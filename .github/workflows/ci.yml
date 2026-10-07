@@ -1,0 +1,61 @@
+# IRTG's own test suite. Runs entirely offline: recorded completions for the
+# generative role, the labelled heuristic fallback for the decision role, and real
+# git worktrees for the sandbox. No API keys, no network.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check irtg tests
+
+      - name: Configure git for the fixture repositories
+        run: |
+          git config --global user.email "ci@irtg.local"
+          git config --global user.name "IRTG CI"
+          git config --global core.autocrlf false
+
+      - name: Test
+        run: python -m pytest -q --timeout=900
+
+      - name: Harness self-check
+        run: irtg demo --condition llm_only
+
+      - name: Receipts CLI smoke test
+        run: |
+          receipts version
+          receipts explain
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t receipts:ci .
+      - name: Smoke test image
+        run: docker run --rm receipts:ci explain

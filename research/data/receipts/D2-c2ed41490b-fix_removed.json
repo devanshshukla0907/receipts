@@ -1,0 +1,216 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:24:17.295371Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 1 of 17 PR test(s) fail on the PR's own code. (e.g. tests/test_deprecations.py::test_isolated_filesystem_deprecated does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "head_ref": "6c15408aed5d7858c1b1607901441ad1d0008dd9",
+  "base_sha": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "head_sha": "6c15408aed5d7858c1b1607901441ad1d0008dd9",
+  "merge_base_sha": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "source_files": [],
+  "test_files": [
+   "tests/test_arguments.py",
+   "tests/test_basic.py",
+   "tests/test_deprecations.py",
+   "tests/test_shell_completion.py",
+   "tests/test_testing.py",
+   "tests/test_utils/test_open_file.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_arguments.py::test_file_args",
+   "tests/test_arguments.py::test_file_atomics",
+   "tests/test_basic.py::test_file_option",
+   "tests/test_basic.py::test_file_lazy_mode",
+   "tests/test_basic.py::test_path_option",
+   "tests/test_deprecations.py::test_isolated_filesystem_deprecated",
+   "tests/test_shell_completion.py::test_files_closed",
+   "tests/test_testing.py::test_isolated_runner",
+   "tests/test_testing.py::test_isolated_runner_custom_tempdir",
+   "tests/test_testing.py::test_tempdir_replacement_pattern",
+   "tests/test_testing.py::test_tempdir_isolation_is_thread_safe",
+   "tests/test_utils/test_open_file.py::test_open_file",
+   "tests/test_utils/test_open_file.py::test_open_file_respects_ignore",
+   "tests/test_utils/test_open_file.py::test_open_file_ignore_invalid_utf8",
+   "tests/test_utils/test_open_file.py::test_open_file_ignore_no_encoding",
+   "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_existing_file",
+   "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_new_file"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3700
+  ],
+  "conventional_type": null,
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "1 of 17 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_deprecations.py::test_isolated_filesystem_deprecated does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: []."
+    }
+   ],
+   "duration_seconds": 6.11,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_arguments.py::test_file_args",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.026
+     },
+     {
+      "node_id": "tests/test_arguments.py::test_file_atomics",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.016
+     },
+     {
+      "node_id": "tests/test_basic.py::test_file_option",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.013
+     },
+     {
+      "node_id": "tests/test_basic.py::test_file_lazy_mode",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.025
+     },
+     {
+      "node_id": "tests/test_basic.py::test_path_option",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.025
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_isolated_filesystem_deprecated",
+      "outcome": "failed",
+      "message": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: [].",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_shell_completion.py::test_files_closed",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.009
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_runner",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.005
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_runner_custom_tempdir",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.008
+     },
+     {
+      "node_id": "tests/test_testing.py::test_tempdir_replacement_pattern",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.017
+     },
+     {
+      "node_id": "tests/test_testing.py::test_tempdir_isolation_is_thread_safe",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.034
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.019
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_respects_ignore",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.014
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_ignore_invalid_utf8",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.011
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_ignore_no_encoding",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.026
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_existing_file",
+      "outcome": "skipped",
+      "message": "os.chmod() is not fully supported on Windows.",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_new_file",
+      "outcome": "skipped",
+      "message": "os.stat() is not fully supported on Windows.",
+      "duration_seconds": 0.001
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "skipped",
+   "summary": "No source changes, so no regression risk to check.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "6 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 2.333,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 6,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 8.799,
+ "backend": "subprocess"
+}

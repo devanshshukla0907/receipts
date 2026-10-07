@@ -1,0 +1,35 @@
+# Untrusted half: runs the PR's code. Read-only token, no secrets (GitHub never
+# exposes secrets to `pull_request` runs from forks). Produces an artifact only.
+name: Receipts
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: receipts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  receipts:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure git
+        run: git config --global core.autocrlf false
+
+      - uses: ./
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          install: python -m pip install -e ".[dev]"
+          fail-on: contradicted

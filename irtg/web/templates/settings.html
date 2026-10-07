@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+
+<section class="card" id="github">
+  <h2>GitHub</h2>
+  <p class="muted">Without a connection you can analyze public repositories (60 GitHub requests/hour).
+    Connect to use private repositories, get 5,000 requests/hour, and post reports as PR comments.</p>
+  <div id="gh-status" class="row wrap"></div>
+  <div class="grid2">
+    <form id="gh-token-form" class="stack">
+      <label for="gh-token">Personal access token</label>
+      <input id="gh-token" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">
+      <p class="hint">Fine-grained token with <em>Contents: read</em> and <em>Pull requests: read</em>
+        (add <em>write</em> to post comments). Stored encrypted on this machine.</p>
+      <div class="row"><button class="btn primary" type="submit">Save token</button></div>
+    </form>
+    <div class="stack">
+      <span class="label">Other ways to connect</span>
+      <button class="btn" id="gh-cli">Use my GitHub CLI login</button>
+      <button class="btn" id="gh-device" hidden>Sign in with GitHub</button>
+      <div id="gh-device-box" class="callout" hidden></div>
+      <button class="btn danger" id="gh-disconnect" hidden>Disconnect</button>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="ai">
+  <div class="section-head">
+    <h2>AI providers</h2>
+    <label class="switch"><input type="checkbox" id="ai-enabled"> <span>AI explanations on</span></label>
+  </div>
+  <p class="muted">Tried top to bottom; inside a provider, every key in turn. Rate limits and outages fall
+    through to the next one automatically. AI only explains the result. It never changes the verdict.</p>
+  <div id="providers" class="providers"></div>
+  <div class="row end">
+    <button class="btn ghost" id="ai-reset">Reset cooldowns</button>
+    <button class="btn primary" id="ai-save">Save AI settings</button>
+  </div>
+</section>
+
+<section class="card" id="run">
+  <h2>Execution</h2>
+  <form id="run-form" class="grid3">
+    <div>
+      <label for="r-mode">Mode</label>
+      <select id="r-mode">
+        <option value="local">Local: run tests on this machine</option>
+        <option value="docker">Docker: run tests in a container</option>
+        <option value="static">Static only: never run PR code</option>
+      </select>
+      <p class="hint" id="docker-note"></p>
+    </div>
+    <div>
+      <label for="r-install-from">Install dependencies from</label>
+      <select id="r-install-from">
+        <option value="base">Base commit (safer)</option>
+        <option value="head">PR head</option>
+      </select>
+    </div>
+    <div>
+      <label class="switch"><input type="checkbox" id="r-install"> <span>Install project dependencies</span></label>
+      <label class="switch"><input type="checkbox" id="r-ai"> <span>Explain with AI when done</span></label>
+      <label class="switch"><input type="checkbox" id="r-gen"> <span>AI writes &amp; runs tests when the PR proves nothing</span></label>
+    </div>
+    <div><label for="r-timeout">Seconds per test run</label><input id="r-timeout" type="number" min="30" max="3600"></div>
+    <div><label for="r-budget">C2 regression budget (s)</label><input id="r-budget" type="number" min="0" max="3600"></div>
+    <div><label for="r-files">Max related test files</label><input id="r-files" type="number" min="0" max="100"></div>
+    <div><label for="r-parallel">Parallel analyses</label><input id="r-parallel" type="number" min="1" max="4">
+      <p class="hint">Applies after a restart.</p></div>
+  </form>
+  <div class="row end"><button class="btn primary" id="run-save">Save execution settings</button></div>
+</section>
+
+<section class="card danger-zone">
+  <h2>Danger zone</h2>
+  <div class="row between"><span>Delete every finished analysis.</span>
+    <button class="btn danger" id="clear-all">Clear history</button></div>
+</section>
+{% endblock %}

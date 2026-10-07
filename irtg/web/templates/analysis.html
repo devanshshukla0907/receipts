@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Analysis{% endblock %}
+{% block bodyattrs %}data-aid="{{ aid }}"{% endblock %}
+{% block content %}
+<section class="card" id="a-head">
+  <div class="skeleton"></div>
+</section>
+
+<section class="card">
+  <ol class="stepper" id="stepper" aria-label="Progress">
+    {% for key, label in steps %}
+      <li data-step="{{ key }}"><span class="dot" aria-hidden="true"></span><span>{{ label }}</span></li>
+    {% endfor %}
+  </ol>
+  <div class="row between">
+    <div id="a-actions" class="row wrap"></div>
+    <button class="btn ghost small" id="toggle-log" aria-expanded="true" aria-controls="log">Hide log</button>
+  </div>
+  <div class="log" id="log" role="log" aria-live="polite" tabindex="0"></div>
+</section>
+
+<section id="verdict" hidden></section>
+
+<section id="ai-panel" class="card" hidden>
+  <div class="section-head">
+    <h2>AI explanation</h2>
+    <span class="badge muted">AI-written · does not change the verdict</span>
+  </div>
+  <div id="ai-body" class="prose"></div>
+  <details class="attempts"><summary>Provider chain</summary><ul id="ai-attempts"></ul></details>
+</section>
+
+<section id="gen-panel" class="card" hidden>
+  <div class="section-head">
+    <h2>AI-written tests</h2>
+    <span class="badge muted">written by AI · actually run by Receipts · does not change the verdict</span>
+  </div>
+  <div id="gen-body"></div>
+</section>
+
+<section id="checks" hidden></section>
+<section id="files" class="card" hidden></section>
+{% endblock %}

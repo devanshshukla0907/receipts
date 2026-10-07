@@ -1,0 +1,34 @@
+[
+  {
+    "key": "toybox__chunk-remainder-1:understand",
+    "role": "reasoning",
+    "model": "recorded-llama-3.3-70b",
+    "note": "Hand-recorded completion for offline harness verification. NOT a model measurement.",
+    "tags": ["fixture", "understand"],
+    "text": "SUMMARY: chunk() iterates with range(0, len(seq) - size + 1, size), so it stops before any remainder and silently drops the final partial chunk.\nBUGGY: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]] and chunk([1], 3) returns [], losing every element past the last full chunk.\nFIXED: iterating with range(0, len(seq), size) emits the remainder, so chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4], [5]] and chunk([1], 3) returns [[1]].\nTRIGGERS:\n- a sequence whose length is not an exact multiple of size\n- a sequence shorter than size\nSYMBOLS: toybox.chunking.chunk\nIMPORTS: from toybox.chunking import chunk\n"
+  },
+  {
+    "key": "toybox__chunk-remainder-1:gen0",
+    "role": "codegen",
+    "model": "recorded-qwen-2.5-coder-32b",
+    "note": "Hand-recorded completion for offline harness verification. NOT a model measurement.",
+    "tags": ["fixture", "generate"],
+    "text": "```python\nfrom toybox.chunking import chunk\n\n\ndef test_chunk_keeps_trailing_partial_chunk():\n    \"\"\"A length that is not a multiple of size must still yield its remainder.\"\"\"\n    assert chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n```\nRATIONALE: len(seq) is 5 and size is 2, so the loop bound len(seq) - size + 1 stops at index 2 and the trailing [5] is dropped; asserting the exact three-chunk result pins the remainder down.\n"
+  },
+  {
+    "key": "toybox__chunk-remainder-1:gen1",
+    "role": "codegen",
+    "model": "recorded-qwen-2.5-coder-32b",
+    "note": "Hand-recorded completion for offline harness verification. NOT a model measurement.",
+    "tags": ["fixture", "generate"],
+    "text": "```python\nfrom toybox.chunking import chunk\n\n\ndef test_chunk_sequence_shorter_than_size():\n    \"\"\"A sequence shorter than size is still one chunk, not no chunks.\"\"\"\n    assert chunk([1], 3) == [[1]]\n\n\ndef test_chunk_string_keeps_remainder():\n    \"\"\"The same fault applies to any sequence type, including str.\"\"\"\n    assert chunk(\"abcde\", 2) == [\"ab\", \"cd\", \"e\"]\n```\nRATIONALE: both cases have a non-empty remainder after the last full chunk, which the current bound skips entirely, and the string case shows the fault is in the iteration bound rather than in list handling.\n"
+  },
+  {
+    "key": "toybox__chunk-remainder-1:gen2",
+    "role": "codegen",
+    "model": "recorded-qwen-2.5-coder-32b",
+    "note": "Deliberately weak candidate: passes on both trees. Exercises the discard path.",
+    "tags": ["fixture", "generate", "negative-control"],
+    "text": "```python\nfrom toybox.chunking import chunk\n\n\ndef test_chunk_exact_multiple_is_unchanged():\n    \"\"\"Exact multiples were never affected by the remainder bug.\"\"\"\n    assert chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\n```\nRATIONALE: confirms the common case still splits evenly.\n"
+  }
+]

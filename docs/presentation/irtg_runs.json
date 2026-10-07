@@ -1,0 +1,184 @@
+{
+ "click-real-2-repair": {
+  "run": {
+   "dataset": ".irtg/datasets/click-verified.jsonl",
+   "n_instances": 9,
+   "generation_backend": "bedrock",
+   "decision_backend": "llm_adapter",
+   "started_at": "2026-09-22T20:44:43.052265+00:00"
+  },
+  "metrics": [
+   {
+    "condition": "llm_only",
+    "n_instances": 9,
+    "n_tests": 18,
+    "n_syntax_ok": 18,
+    "n_fault_revealing_tests": 4,
+    "n_instances_fault_revealing": 3,
+    "n_instances_accepted": 3,
+    "n_needs_review": 15,
+    "n_discarded_flaky": 0,
+    "mean_mutation_score": 0.1733,
+    "mean_changed_line_coverage": 0.1115,
+    "mean_score": 0.1651,
+    "mean_wall_seconds": 65.941,
+    "fault_class_counts": {
+     "boundary": 0,
+     "null_none": 1,
+     "type_mismatch": 0,
+     "off_by_one": 0,
+     "concurrency": 1,
+     "other": 2
+    },
+    "fault_revealing_rate": 0.3333,
+    "test_level_fault_revealing_rate": 0.2222,
+    "compile_rate": 1.0
+   },
+   {
+    "condition": "rag_code",
+    "n_instances": 9,
+    "n_tests": 18,
+    "n_syntax_ok": 17,
+    "n_fault_revealing_tests": 5,
+    "n_instances_fault_revealing": 3,
+    "n_instances_accepted": 3,
+    "n_needs_review": 15,
+    "n_discarded_flaky": 0,
+    "mean_mutation_score": 0.1611,
+    "mean_changed_line_coverage": 0.0897,
+    "mean_score": 0.2025,
+    "mean_wall_seconds": 58.095,
+    "fault_class_counts": {
+     "boundary": 0,
+     "null_none": 1,
+     "type_mismatch": 0,
+     "off_by_one": 0,
+     "concurrency": 2,
+     "other": 2
+    },
+    "fault_revealing_rate": 0.3333,
+    "test_level_fault_revealing_rate": 0.2778,
+    "compile_rate": 0.9444
+   },
+   {
+    "condition": "rag_code_history",
+    "n_instances": 9,
+    "n_tests": 18,
+    "n_syntax_ok": 15,
+    "n_fault_revealing_tests": 3,
+    "n_instances_fault_revealing": 2,
+    "n_instances_accepted": 2,
+    "n_needs_review": 15,
+    "n_discarded_flaky": 0,
+    "mean_mutation_score": 0.1916,
+    "mean_changed_line_coverage": 0.0192,
+    "mean_score": 0.125,
+    "mean_wall_seconds": 57.1957,
+    "fault_class_counts": {
+     "boundary": 0,
+     "null_none": 0,
+     "type_mismatch": 0,
+     "off_by_one": 0,
+     "concurrency": 1,
+     "other": 2
+    },
+    "fault_revealing_rate": 0.2222,
+    "test_level_fault_revealing_rate": 0.1667,
+    "compile_rate": 0.8333
+   }
+  ],
+  "n_results": 27,
+  "cost": "CostReport(n_instances=9, n_cells=27, n_tests=54, llm_calls=157, prompt_tokens=84820, completion_tokens=30080, generation_models={'qwen.qwen3-coder-30b-a3b-v1:0': 54}, decision_calls=51, decision_questions=168, decision_latency_ms=153710.25, decision_sources={'llm_adapter': 51}, wall_seconds=1631.085, sandbox_runs=297, generation_usd=0.0472)"
+ },
+ "click-real-1": {
+  "run": {
+   "dataset": ".irtg/datasets/click-verified.jsonl",
+   "n_instances": 9,
+   "generation_backend": "bedrock",
+   "decision_backend": "llm_adapter",
+   "started_at": "2026-09-22T20:10:19.302920+00:00"
+  },
+  "metrics": [
+   {
+    "condition": "llm_only",
+    "n_instances": 9,
+    "n_tests": 18,
+    "n_syntax_ok": 16,
+    "n_fault_revealing_tests": 2,
+    "n_instances_fault_revealing": 1,
+    "n_instances_accepted": 1,
+    "n_needs_review": 15,
+    "n_discarded_flaky": 0,
+    "mean_mutation_score": 0.2555,
+    "mean_changed_line_coverage": 0.0,
+    "mean_score": 0.0884,
+    "mean_wall_seconds": 45.1512,
+    "fault_class_counts": {
+     "boundary": 0,
+     "null_none": 0,
+     "type_mismatch": 0,
+     "off_by_one": 0,
+     "concurrency": 0,
+     "other": 2
+    },
+    "fault_revealing_rate": 0.1111,
+    "test_level_fault_revealing_rate": 0.1111,
+    "compile_rate": 0.8889
+   },
+   {
+    "condition": "rag_code",
+    "n_instances": 9,
+    "n_tests": 18,
+    "n_syntax_ok": 18,
+    "n_fault_revealing_tests": 2,
+    "n_instances_fault_revealing": 1,
+    "n_instances_accepted": 1,
+    "n_needs_review": 16,
+    "n_discarded_flaky": 0,
+    "mean_mutation_score": 0.3333,
+    "mean_changed_line_coverage": 0.0,
+    "mean_score": 0.0815,
+    "mean_wall_seconds": 35.8393,
+    "fault_class_counts": {
+     "boundary": 0,
+     "null_none": 0,
+     "type_mismatch": 0,
+     "off_by_one": 0,
+     "concurrency": 0,
+     "other": 2
+    },
+    "fault_revealing_rate": 0.1111,
+    "test_level_fault_revealing_rate": 0.1111,
+    "compile_rate": 1.0
+   },
+   {
+    "condition": "rag_code_history",
+    "n_instances": 9,
+    "n_tests": 18,
+    "n_syntax_ok": 17,
+    "n_fault_revealing_tests": 2,
+    "n_instances_fault_revealing": 1,
+    "n_instances_accepted": 1,
+    "n_needs_review": 15,
+    "n_discarded_flaky": 1,
+    "mean_mutation_score": 0.2167,
+    "mean_changed_line_coverage": 0.0625,
+    "mean_score": 0.0789,
+    "mean_wall_seconds": 51.2379,
+    "fault_class_counts": {
+     "boundary": 0,
+     "null_none": 0,
+     "type_mismatch": 0,
+     "off_by_one": 0,
+     "concurrency": 0,
+     "other": 2
+    },
+    "fault_revealing_rate": 0.1111,
+    "test_level_fault_revealing_rate": 0.1111,
+    "compile_rate": 0.9444
+   }
+  ],
+  "n_results": 27,
+  "cost": "CostReport(n_instances=9, n_cells=27, n_tests=54, llm_calls=81, prompt_tokens=125454, completion_tokens=26267, generation_models={'qwen.qwen3-coder-30b-a3b-v1:0': 54}, decision_calls=45, decision_questions=166, decision_latency_ms=135339.63, decision_sources={'llm_adapter': 45}, wall_seconds=1190.056, sandbox_runs=197, generation_usd=0.0526)"
+ }
+}

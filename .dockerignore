@@ -1,0 +1,9 @@
+.git
+.venv
+.irtg
+.env
+.pytest_cache
+.ruff_cache
+**/__pycache__
+irtg.egg-info
+scratch_*

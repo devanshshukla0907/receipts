@@ -1,0 +1,115 @@
+# Receipts as a reusable GitHub Action.
+#
+#   - uses: actions/checkout@v4
+#     with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}" }
+#   - uses: <owner>/<repo>@v0
+#     with:
+#       base: ${{ github.event.pull_request.base.sha }}
+#       install: pip install -e ".[test]"
+#
+# Security model: this action EXECUTES the PR's code (that is the point). Run it
+# only from a `pull_request` workflow with `permissions: contents: read` and no
+# secrets. Posting a comment is done by a separate `workflow_run` workflow that
+# never executes PR code -- see .github/workflows/receipts-comment.yml.
+name: Receipts
+description: Execution evidence for pull requests - does the PR's test fail without its fix?
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  base:
+    description: Base commit or ref the PR targets.
+    required: true
+  head:
+    description: PR head commit or ref.
+    default: HEAD
+  install:
+    description: Shell command that installs the project's test dependencies.
+    default: ""
+  python-version:
+    description: Python version for the test run.
+    default: "3.12"
+  fail-on:
+    description: Comma-separated verdicts that fail the job (or 'none').
+    default: contradicted
+  timeout:
+    description: Seconds per pytest run.
+    default: "300"
+  regression-budget:
+    description: Total seconds for the C2 regression check.
+    default: "300"
+
+outputs:
+  verdict:
+    description: The Receipts verdict.
+    value: ${{ steps.run.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install Receipts
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install --quiet "$ACTION_PATH"
+
+    - name: Install project test dependencies
+      if: inputs.install != ''
+      shell: bash
+      env:
+        INSTALL: ${{ inputs.install }}
+      run: bash -c "$INSTALL"
+
+    - name: Run Receipts
+      id: run
+      shell: bash
+      # All inputs go through env vars, never ${{ }} inside the script, so a
+      # crafted ref name cannot inject shell.
+      env:
+        BASE: ${{ inputs.base }}
+        HEAD_REF: ${{ inputs.head }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        TIMEOUT: ${{ inputs.timeout }}
+        BUDGET: ${{ inputs.regression-budget }}
+      run: |
+        mkdir -p receipts-out
+        set +e
+        receipts check --base "$BASE" --head "$HEAD_REF" --fail-on none \
+          --timeout "$TIMEOUT" --regression-budget "$BUDGET" \
+          --format json --output receipts-out/report.json
+        receipts_status=$?
+        set -e
+        if [ ! -s receipts-out/report.json ]; then
+          echo "::error::Receipts did not produce a report (exit $receipts_status)"
+          exit 4
+        fi
+        python - <<'PY'
+        import json, os, sys
+        from irtg.receipts.models import ReceiptsReport
+        from irtg.receipts.render import to_markdown
+        from irtg.receipts.verdict import exit_code
+        from irtg.receipts.cli import _parse_fail_on
+        r = ReceiptsReport.model_validate_json(open("receipts-out/report.json").read())
+        md = to_markdown(r)
+        open("receipts-out/report.md", "w").write(md)
+        open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(md)
+        open(os.environ["GITHUB_OUTPUT"], "a").write(f"verdict={r.verdict.value}\n")
+        open("receipts-out/exit", "w").write(str(exit_code(r.verdict, _parse_fail_on(os.environ["FAIL_ON"]))))
+        PY
+        echo "${{ github.event.pull_request.number }}" > receipts-out/pr_number
+        echo "${{ github.event.pull_request.head.sha }}" > receipts-out/head_sha
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: receipts-report
+        path: receipts-out/
+        retention-days: 14
+
+    - name: Apply --fail-on
+      shell: bash
+      run: exit "$(cat receipts-out/exit)"

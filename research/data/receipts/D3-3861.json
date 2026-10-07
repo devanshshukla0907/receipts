@@ -1,0 +1,160 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:39:28.836007Z",
+ "verdict": "unproven",
+ "rule": {
+  "rule": 6,
+  "verdict": "unproven",
+  "reason": "All 2 PR test(s) pass even with the fix removed, so they do not show that the fix works."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "86949d19b930ef68a45566544cb4b9508d895d0d",
+  "head_ref": "405a5481e4dbd5022799993d787bd8446137d9a3",
+  "base_sha": "86949d19b930ef68a45566544cb4b9508d895d0d",
+  "head_sha": "405a5481e4dbd5022799993d787bd8446137d9a3",
+  "merge_base_sha": "86949d19b930ef68a45566544cb4b9508d895d0d",
+  "source_files": [
+   "src/click/core.py"
+  ],
+  "test_files": [
+   "tests/test_info_dict.py"
+  ],
+  "other_files": [
+   "CHANGES.md"
+  ],
+  "pr_test_ids": [
+   "tests/test_info_dict.py::test_param_to_info_dict_help",
+   "tests/test_info_dict.py::test_param_to_info_dict_deprecated_help"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "unproven",
+   "summary": "All 2 PR test(s) pass even with the fix removed, so they do not show that the fix works.",
+   "findings": [
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_info_dict.py::test_param_to_info_dict_help passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_info_dict.py::test_param_to_info_dict_deprecated_help passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 4.487,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_info_dict.py::test_param_to_info_dict_help",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.013
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_param_to_info_dict_deprecated_help",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.011
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_info_dict.py::test_param_to_info_dict_help",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.021
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_param_to_info_dict_deprecated_help",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.013
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 2,
+    "revealing_behavioural": 0,
+    "revealing_import_level": 0,
+    "pass_without_fix": 2,
+    "strength": "none"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "162 related existing test(s) in 4 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 16.067,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 4,
+    "files_compared": 4,
+    "files_not_covered": 0,
+    "passed_on_base": 162,
+    "regressions": 0,
+    "selected": "tests/test_deprecations.py, tests/test_defaults.py, tests/test_shell_completion.py, tests/test_context.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "warn",
+   "summary": "1 test weakening(s) in 1 modified test file(s).",
+   "findings": [
+    {
+     "code": "C3.test_removed",
+     "message": "Test test_argument_to_info_dict_help was removed.",
+     "severity": "warning",
+     "path": "tests/test_info_dict.py",
+     "line": 279,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 0.175,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 1
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "The PR adds no new imports.",
+   "findings": [],
+   "duration_seconds": 0.56,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 0,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 21.988,
+ "backend": "subprocess"
+}

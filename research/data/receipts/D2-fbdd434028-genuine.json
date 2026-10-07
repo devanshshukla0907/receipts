@@ -1,0 +1,455 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:30:00.941733Z",
+ "verdict": "verified_with_warnings",
+ "rule": {
+  "rule": 5,
+  "verdict": "verified_with_warnings",
+  "reason": "1 of 15 PR test(s) fail without the fix and pass with it. Warnings: C2.partial"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "head_ref": "fbdd434028fe07ecf35084c945b43b938dfd639f",
+  "base_sha": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "head_sha": "fbdd434028fe07ecf35084c945b43b938dfd639f",
+  "merge_base_sha": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "source_files": [
+   "src/click/testing.py"
+  ],
+  "test_files": [
+   "tests/test_arguments.py",
+   "tests/test_basic.py",
+   "tests/test_shell_completion.py",
+   "tests/test_testing.py",
+   "tests/test_utils/test_open_file.py"
+  ],
+  "other_files": [
+   "CHANGES.md",
+   "docs/testing.md",
+   "docs/upgrade-guides.md"
+  ],
+  "pr_test_ids": [
+   "tests/test_arguments.py::test_file_args",
+   "tests/test_arguments.py::test_file_atomics",
+   "tests/test_basic.py::test_file_option",
+   "tests/test_basic.py::test_file_lazy_mode",
+   "tests/test_basic.py::test_path_option",
+   "tests/test_shell_completion.py::test_files_closed",
+   "tests/test_testing.py::test_isolated_runner",
+   "tests/test_testing.py::test_isolated_runner_custom_tempdir",
+   "tests/test_testing.py::test_isolated_filesystem_deprecated",
+   "tests/test_testing.py::test_tempdir_replacement_pattern",
+   "tests/test_testing.py::test_tempdir_isolation_is_thread_safe",
+   "tests/test_utils/test_open_file.py::test_open_file",
+   "tests/test_utils/test_open_file.py::test_open_file_respects_ignore",
+   "tests/test_utils/test_open_file.py::test_open_file_ignore_invalid_utf8",
+   "tests/test_utils/test_open_file.py::test_open_file_ignore_no_encoding",
+   "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_existing_file",
+   "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_new_file"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3700
+  ],
+  "conventional_type": null,
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "1 of 15 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_testing.py::test_isolated_filesystem_deprecated passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: []."
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_arguments.py::test_file_args passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_arguments.py::test_file_atomics passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_basic.py::test_file_option passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_basic.py::test_file_lazy_mode passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_basic.py::test_path_option passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_shell_completion.py::test_files_closed passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_testing.py::test_isolated_runner passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_testing.py::test_isolated_runner_custom_tempdir passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_testing.py::test_tempdir_replacement_pattern passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_testing.py::test_tempdir_isolation_is_thread_safe passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_utils/test_open_file.py::test_open_file passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_utils/test_open_file.py::test_open_file_respects_ignore passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_utils/test_open_file.py::test_open_file_ignore_invalid_utf8 passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_utils/test_open_file.py::test_open_file_ignore_no_encoding passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 8.052,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_arguments.py::test_file_args",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.022
+     },
+     {
+      "node_id": "tests/test_arguments.py::test_file_atomics",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.014
+     },
+     {
+      "node_id": "tests/test_basic.py::test_file_option",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.011
+     },
+     {
+      "node_id": "tests/test_basic.py::test_file_lazy_mode",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.02
+     },
+     {
+      "node_id": "tests/test_basic.py::test_path_option",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.018
+     },
+     {
+      "node_id": "tests/test_shell_completion.py::test_files_closed",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_runner",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_runner_custom_tempdir",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_filesystem_deprecated",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_testing.py::test_tempdir_replacement_pattern",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.012
+     },
+     {
+      "node_id": "tests/test_testing.py::test_tempdir_isolation_is_thread_safe",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.021
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.011
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_respects_ignore",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.01
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_ignore_invalid_utf8",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.006
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_ignore_no_encoding",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.021
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_existing_file",
+      "outcome": "skipped",
+      "message": "os.chmod() is not fully supported on Windows.",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_atomic_permissions_new_file",
+      "outcome": "skipped",
+      "message": "os.stat() is not fully supported on Windows.",
+      "duration_seconds": 0.001
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_arguments.py::test_file_args",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.018
+     },
+     {
+      "node_id": "tests/test_arguments.py::test_file_atomics",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.011
+     },
+     {
+      "node_id": "tests/test_basic.py::test_file_option",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.01
+     },
+     {
+      "node_id": "tests/test_basic.py::test_file_lazy_mode",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.018
+     },
+     {
+      "node_id": "tests/test_basic.py::test_path_option",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.018
+     },
+     {
+      "node_id": "tests/test_shell_completion.py::test_files_closed",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_runner",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_runner_custom_tempdir",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.006
+     },
+     {
+      "node_id": "tests/test_testing.py::test_isolated_filesystem_deprecated",
+      "outcome": "failed",
+      "message": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: [].",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_testing.py::test_tempdir_replacement_pattern",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.009
+     },
+     {
+      "node_id": "tests/test_testing.py::test_tempdir_isolation_is_thread_safe",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.025
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.009
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_respects_ignore",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.009
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_ignore_invalid_utf8",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_utils/test_open_file.py::test_open_file_ignore_no_encoding",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.019
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 17,
+    "revealing_behavioural": 1,
+    "revealing_import_level": 0,
+    "pass_without_fix": 14,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "warn",
+   "summary": "677 related existing test(s) in 2 file(s) still pass; 1 file(s) not covered.",
+   "findings": [
+    {
+     "code": "C2.partial",
+     "message": "1 related test file(s) did not finish within the 300s budget and were not compared.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": "tests/test_stream_lifecycle.py"
+    }
+   ],
+   "duration_seconds": 161.552,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 3,
+    "files_compared": 2,
+    "files_not_covered": 1,
+    "passed_on_base": 677,
+    "regressions": 0,
+    "selected": "tests/test_testing.py, tests/test_stream_lifecycle.py, tests/test_options.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "5 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 1.331,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 5,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.58,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 172.211,
+ "backend": "subprocess"
+}

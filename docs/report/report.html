@@ -1,0 +1,375 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Receipts research report</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #111827; }
+h1 { font-size: 30pt; line-height: 1.15; margin: 8mm 0 4mm; }
+h2 { font-size: 17pt; color: #1e3a8a; border-bottom: 2px solid #3b82f6; padding-bottom: 3px; margin: 0 0 4mm; }
+h3 { font-size: 12.5pt; margin: 5mm 0 2mm; color: #111827; }
+section { margin-bottom: 6mm; }
+.break { break-before: page; }
+.cover { padding-top: 25mm; }
+.kicker, .k { text-transform: uppercase; letter-spacing: .06em; font-size: 8.5pt; font-weight: 700; color: #2563eb; }
+.sub { font-size: 14pt; color: #475569; }
+.answer { margin: 10mm 0; padding: 6mm; background: #0b1020; color: #e2e8f0; border-radius: 6px; font-size: 13pt; }
+.answer b { color: #fff; } .answer .k { color: #60a5fa; margin-bottom: 2mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; break-inside: auto; }
+tr { break-inside: avoid; }
+th { background: #0b1020; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+td { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+table.meta td { border: none; background: none !important; color: #475569; padding: 2px 6px 2px 0; }
+table.small { font-size: 8.3pt; }
+.gloss td:first-child { width: 17%; } .gloss td { font-size: 9pt; }
+.callout { border-left: 4px solid #3b82f6; background: #eff6ff; padding: 3mm 4mm; margin: 3mm 0; border-radius: 4px; break-inside: avoid; }
+.rq { border: 2px solid #16a34a; background: #f0fdf4; padding: 4mm; border-radius: 6px; font-size: 12pt; margin: 3mm 0 4mm; }
+.rq .k { color: #15803d; }
+.box { border: 1px solid #e2e8f0; border-radius: 6px; padding: 3mm 4mm; background: #f8fafc; break-inside: avoid; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; margin: 3mm 0; }
+.toc { columns: 2; font-size: 11pt; }
+.pill { color: #fff; border-radius: 9px; padding: 1px 7px; font-size: 8.3pt; font-weight: 700; white-space: nowrap; }
+.ok { color: #15803d; font-weight: 700; } .bad { color: #dc2626; font-weight: 700; } .miss { color: #b45309; font-weight: 700; }
+code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f5f9; padding: 0 3px; border-radius: 3px; }
+pre { background: #0b1020; color: #e2e8f0; padding: 4mm; border-radius: 6px; font-size: 9pt; white-space: pre-wrap; }
+a { color: #1d4ed8; text-decoration: none; }
+.chart { width: 100%; height: auto; font-family: "Segoe UI", Arial, sans-serif; }
+.chart .lab { font-size: 12px; fill: #111827; } .chart .in { font-size: 12px; fill: #fff; font-weight: 700; text-anchor: middle; }
+.chart .leg { font-size: 13px; fill: #475569; } .chart .ax { font-size: 13px; fill: #475569; }
+.chart .val { font-size: 14px; font-weight: 700; fill: #111827; } .chart .grid { stroke: #e2e8f0; }
+</style></head><body>
+<section class="cover">
+<div class="kicker">DevOps mid-term project · research report</div>
+<h1>Do pull requests prove their own fixes?</h1>
+<p class="sub">An execution-evidence study of 62 real pull requests in <b>pallets/click</b>,
+and <b>Receipts</b>, the tool we built to measure it</p>
+<div class="answer"><div class="k">The answer, from 62 real PRs</div>
+Rejected-as-AI PRs proved their own fix about as often as merged PRs
+(<b>20/28 = 71%</b> vs
+<b>15/21 = 71%</b> Verified).
+Only rejected-AI PRs ever broke something (3 vs 0), but that gap is not
+statistically significant (p = 0.25). So maintainers mostly reject AI PRs for <b>review load and policy,
+not because the code fails</b>, which is why cheap, objective execution evidence is the useful thing to give them.</div>
+<table class="meta"><tr><td>Generated</td><td>07 October 2026, 06:21 from measured data files (no number typed by hand)</td></tr>
+<tr><td>Code</td><td>irtg/receipts (checks), irtg/web (app), docs/report/build_report.py (this PDF)</td></tr>
+<tr><td>Team</td><td>&lt;add names&gt; · CSE2</td></tr></table>
+</section>
+<section><h2>Contents</h2><ol class="toc">
+<li>The whole project in plain words</li><li>The real-world problem (with sources)</li>
+<li>The research question, and why it is research</li><li>Words you must know</li>
+<li>How it works, A to Z, on one real PR</li><li>Experimental setup: data, baseline, metrics</li>
+<li>Results</li><li>The AI part: can an LLM write the missing test?</li>
+<li>Limitations and failure analysis</li><li>Proof index: where every claim can be checked</li>
+<li>Reproduce it yourself</li><li>Questions you will be asked</li>
+<li>Appendix: every PR we studied</li></ol></section>
+<section class="break"><h2>1 · The whole project in plain words</h2>
+<p>Imagine you run a bakery recipe book that thousands of people use. Strangers keep sending you
+“improved” recipes. Many now come from AI tools: they look perfect, but some have never been baked.
+Tasting every one takes you hours.</p>
+<p>A <b>pull request</b> (PR) is exactly that: a stranger's proposed change to your code. Most PRs
+come with <b>tests</b>, little programs that say “this is how you know my change works”. The
+robot called <b>CI</b> runs those tests and shows a green tick if they pass.</p>
+<div class="callout"><b>The hole:</b> a green tick only says the tests pass. It does not say the
+tests would have <i>caught the bug</i>. A test that passes with and without the fix proves nothing,
+like a smoke alarm that never had a battery: it is silent in every case.</div>
+<p><b>Our idea (revert-and-rerun):</b> take the PR's code change <i>out</i>, keep its tests, and run
+them again. If a test now <b>fails</b>, the change really does something the test checks. If every
+test still passes, the PR has given no proof. This is the same logic as a medical trial with a
+placebo: the medicine counts only if the result is different without it.</p>
+<div class="grid2">
+<div class="box"><div class="k">What we built</div><b>Receipts</b>: a tool (web app + command line +
+GitHub Action) that runs four checks on any GitHub PR and gives a verdict with the evidence.</div>
+<div class="box"><div class="k">What we researched</div>Using Receipts as a measuring instrument:
+do PRs that maintainers reject as AI-generated carry weaker or contradicting evidence than PRs they
+merge? And can an LLM write the missing proof?</div></div>
+<h3>The four checks</h3>
+<table><tr><th>Check</th><th>Easy words</th><th>Catches</th></tr>
+<tr><td><b>C1 Gate</b></td><td>Remove the fix, rerun the PR's tests. A real fix's test must now fail.</td><td>Tests that prove nothing; PRs whose own tests fail</td></tr>
+<tr><td><b>C2 Regression</b></td><td>Run the old tests near the changed code, before and after.</td><td>Breaking something that worked</td></tr>
+<tr><td><b>C3 Weakening</b></td><td>Compare old and new tests: deleted? skipped? fewer checks?</td><td>Making tests easier to pass</td></tr>
+<tr><td><b>C4 Imports</b></td><td>Every new <code>import</code> must exist somewhere.</td><td>AI-invented libraries</td></tr></table>
+<p>Then <b>seven fixed rules</b> turn the check results into one verdict: Verified, Verified with
+warnings, Unproven, Contradicted, Inconclusive or Not applicable. <b>No AI decides the verdict.</b>
+AI is only used to explain it in plain English, and separately in the research part (section 8).</p>
+</section>
+<section class="break"><h2>2 · The real-world problem (with sources)</h2>
+<p>This is happening right now, to well-known projects:</p>
+<table><tr><th>When</th><th>What happened</th><th>Source</th></tr>
+<tr><td>Jan 2026</td><td>curl (used in billions of devices) ended its bug-bounty programme because of a flood of low-quality AI-generated reports.</td>
+<td><a href="https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/">Stenberg's blog</a>, <a href="https://bleepingcomputer.com/news/security/curl-ending-bug-bounty-program-after-flood-of-ai-slop-reports">BleepingComputer</a></td></tr>
+<tr><td>Feb 2026</td><td>GitHub added settings to disable PRs or restrict them to collaborators.</td>
+<td><a href="https://github.blog/changelog/2026-02-13-new-repository-settings-for-configuring-pull-request-access/">GitHub changelog</a></td></tr>
+<tr><td>Jun 2026</td><td>GitHub added limits on open PRs from people without write access.</td>
+<td><a href="https://github.com/orgs/community/discussions/198851">GitHub community</a>, <a href="https://visualstudiomagazine.com/articles/2026/06/30/github-extends-contribution-controls-from-prs-to-issues.aspx">Visual Studio Magazine</a></td></tr>
+<tr><td>Oct 2026</td><td>Google paused part of its open-source bug bounty, citing mostly invalid automated submissions.</td>
+<td><a href="https://www.actuia.com/en/news/why-google-is-suspending-part-of-its-open-source-bug-bounty/">ActuIA</a></td></tr>
+<tr><td>Research</td><td>Agent-assisted PRs are common and many are merged (83.8% in one study), so the answer is not "ban AI" but "check the evidence".</td>
+<td><a href="https://arxiv.org/abs/2509.14745">arXiv 2509.14745</a></td></tr>
+<tr><td>Our own data</td><td>In the closed PRs of pallets/click we fetched, maintainers titled 30 PRs “[rejected AI]” and 3 “spam”, against 33 merged.</td>
+<td>GitHub API via our app (section 10)</td></tr></table>
+<div class="callout"><b>Why existing answers are not enough.</b> GitHub's new controls <i>block people</i>, which also blocks
+genuine newcomers. AI-detectors guess <i>who wrote</i> the code, which is unreliable and unfair.
+AI reviewers (CodeRabbit, Qodo) give an <i>opinion</i>. We measure something objective instead:
+<b>does the PR's own evidence hold up when you run it?</b> (Coretexa independently uses a similar
+revert-and-rerun idea; we credit it and extend it with C2–C4, rules and a study.)</div>
+</section>
+<section class="break"><h2>3 · The research question, and why it is research</h2>
+<p>Building a tool is engineering. It becomes <b>research</b> when we ask a question whose answer we do not
+know in advance, measure it with a defined method against a baseline, and could be proven wrong.
+That is what we did.</p>
+<div class="rq"><div class="k">Main research question</div>
+<b>Do pull requests carry execution evidence that their fix works, and does that evidence differ between
+PRs that maintainers merge and PRs they reject as AI-generated?</b></div>
+<table><tr><th>Sub-question</th><th>Hypothesis (could be false)</th><th>How we test it</th><th>Section</th></tr>
+<tr><td><b>RQ1 Validity</b>: is revert-and-rerun a trustworthy measuring instrument?</td><td>It labels every controlled case correctly and raises no alarm on known-genuine fixes.</td><td>10 controlled PRs (known answer) + 9 genuine click bug fixes</td><td>7.1</td></tr>
+<tr><td><b>RQ2 Difference</b>: do rejected-AI PRs carry worse evidence than merged PRs?</td><td>Rejected-AI PRs are Contradicted more often and Verified less often.</td><td>Receipts on 62 labelled click PRs; Fisher's exact test</td><td>7.2</td></tr>
+<tr><td><b>RQ3 Baseline</b>: how much of this does “CI is green” miss?</td><td>CI misses vacuous / missing tests and phantom imports.</td><td>Same PRs, same rules, CI-visible vs Receipts-only signals</td><td>7.1, 7.3</td></tr>
+<tr><td><b>RQ4 AI</b>: when a PR lacks a proving test, can an LLM write it, and does retrieval (RAG) help?</td><td>RAG increases the fault-revealing rate over LLM-only.</td><td>IRTG: 9 real bugs × 3 conditions × 2 tests</td><td>8</td></tr></table>
+<div class="grid2"><div class="box"><div class="k">Why this is answerable</div>The labels come from the maintainers (merged / “[rejected AI]”),
+not from us. The measurement comes from running code, not from opinion. Both are public and repeatable.</div>
+<div class="box"><div class="k">What would prove us wrong</div>If rejected-AI PRs were Verified as often as merged ones, then the maintainers
+rejected them for policy reasons, not evidence. Reporting that outcome would also count as a finding.</div></div>
+</section>
+<section class="break"><h2>4 · Words you must know</h2><table class="gloss"><tr><th>Term</th><th>Easy words</th><th>Technical definition</th><th>Real example</th></tr>
+<tr><td><b>Git</b></td><td>A time machine for code. Every saved version is kept.</td><td>A distributed version-control system storing snapshots (commits) in a content-addressed graph.</td><td>Linux, Windows and almost every company keep their code in git.</td></tr>
+<tr><td><b>Commit</b></td><td>One saved version of the code, with an ID like 0551bf5.</td><td>A snapshot of the tree plus parent pointer(s), identified by a SHA-1 hash.</td><td>Commit 0551bf5 in click fixed a help-text bug.</td></tr>
+<tr><td><b>Branch</b></td><td>A separate line of work, like a draft copy.</td><td>A movable named pointer to a commit.</td><td>A contributor works on branch fix-editor, not on main.</td></tr>
+<tr><td><b>Diff</b></td><td>The list of lines that were added (+) and removed (−).</td><td>A unified-diff of two trees: hunks with context, additions and deletions.</td><td>GitHub&#x27;s &#x27;Files changed&#x27; tab.</td></tr>
+<tr><td><b>Pull request (PR)</b></td><td>&#x27;Please add my change to your project.&#x27; A proposal waiting for review.</td><td>A request to merge a head branch into a base branch, with review, CI status and discussion.</td><td>click PR #3874 proposed changing how the editor command is found.</td></tr>
+<tr><td><b>Maintainer</b></td><td>The person who owns the project and decides what gets merged.</td><td>A collaborator with write access responsible for review and releases.</td><td>Daniel Stenberg maintains curl; the Pallets team maintains click.</td></tr>
+<tr><td><b>Merge-base</b></td><td>The point where the PR&#x27;s branch split off from main.</td><td>The best common ancestor of base and head (git merge-base).</td><td>We compare against it so other people&#x27;s work is not blamed on this PR.</td></tr>
+<tr><td><b>Test</b></td><td>A small program that checks the code gives the right answer.</td><td>An executable assertion over program behaviour, e.g. a pytest function.</td><td>assert clamp(50, 0, 10) == 10</td></tr>
+<tr><td><b>pytest</b></td><td>The most popular tool to run Python tests.</td><td>A test framework that discovers test_* functions and reports outcomes.</td><td>click, Flask and requests all use pytest.</td></tr>
+<tr><td><b>CI (Continuous Integration)</b></td><td>A robot that runs all tests on every PR and shows a green tick or red cross.</td><td>Automated build + test on each push, e.g. GitHub Actions.</td><td>The green ✓ next to a PR on GitHub.</td></tr>
+<tr><td><b>Regression</b></td><td>Something that used to work and now is broken.</td><td>A behavioural change that makes a previously passing test fail.</td><td>PR #3874 broke the existing Windows path test.</td></tr>
+<tr><td><b>Fault-revealing test</b></td><td>A test that catches the bug: it FAILS on the buggy code and PASSES on the fixed code.</td><td>t is fault-revealing for change Δ iff t fails on P and passes on P+Δ.</td><td>test_help_formatter_write_usage fails before click fix 0551bf5 and passes after.</td></tr>
+<tr><td><b>Vacuous test</b></td><td>A test that passes whether or not the fix is there, so it proves nothing about the fix.</td><td>t passes on both P and P+Δ; it carries no evidence about Δ.</td><td>Two of the three tests in PR #3874 pass even with the fix removed.</td></tr>
+<tr><td><b>Execution evidence</b></td><td>Proof by running, not by reading.</td><td>Observed test outcomes on controlled program versions.</td><td>Courts trust a CCTV recording more than a witness&#x27;s story.</td></tr>
+<tr><td><b>Revert-and-rerun (C1)</b></td><td>Take the fix out, keep the tests, run the tests again.</td><td>Restore non-test files to the merge-base, execute the PR&#x27;s tests, compare with head.</td><td>Like checking a medicine works by also testing a placebo.</td></tr>
+<tr><td><b>Git worktree</b></td><td>A second (or third) folder showing a different version of the same project.</td><td>An extra working directory attached to the same repository object store.</td><td>We use three: base, head, reverted.</td></tr>
+<tr><td><b>JUnit XML</b></td><td>A standard result file listing every test and whether it passed.</td><td>XML report format (pytest --junitxml) with one &lt;testcase&gt; per test.</td><td>Jenkins and GitLab read the same format.</td></tr>
+<tr><td><b>AST</b></td><td>The code turned into a tree so a program can read its structure.</td><td>Abstract syntax tree (Python&#x27;s ast module).</td><td>We count assert statements and find @pytest.mark.skip with it.</td></tr>
+<tr><td><b>Hallucinated (phantom) import</b></td><td>Code that uses a library that does not exist.</td><td>An import that resolves to no stdlib, repository or declared module.</td><td>from fancyretry import backoff — there is no &#x27;fancyretry&#x27;.</td></tr>
+<tr><td><b>LLM</b></td><td>An AI that writes text and code by predicting the next word.</td><td>Large language model: a transformer trained on large text/code corpora.</td><td>ChatGPT, Llama 3.3, Qwen3-Coder, Gemini.</td></tr>
+<tr><td><b>RAG</b></td><td>Give the AI relevant pages before it answers, like an open-book exam.</td><td>Retrieval-augmented generation: retrieve context by embedding similarity, add it to the prompt.</td><td>IRTG retrieves similar code and past commits from ChromaDB.</td></tr>
+<tr><td><b>Embedding / vector DB</b></td><td>Turning text into numbers so &#x27;similar&#x27; can be measured.</td><td>Dense vectors; nearest-neighbour search (ChromaDB).</td><td>Search &#x27;functions like this one&#x27; across a repository.</td></tr>
+<tr><td><b>Ollama</b></td><td>Runs AI models on your own laptop, free.</td><td>A local LLM runtime serving GGUF models over HTTP.</td><td>We use qwen2.5:7b on an RTX 3050 laptop GPU.</td></tr>
+<tr><td><b>AWS Bedrock</b></td><td>Amazon&#x27;s paid cloud service for AI models.</td><td>Managed foundation-model API (Converse endpoint).</td><td>IRTG used Qwen3-Coder-30B and Llama 3.3 70B there.</td></tr>
+<tr><td><b>HTTP 429 / fallback</b></td><td>&#x27;Too many requests, try later&#x27; — so we automatically try the next AI.</td><td>Rate-limit status; the provider chain cools the key down and moves on.</td><td>Bedrock returned 429 &#x27;too many tokens per day&#x27;; Ollama answered instead.</td></tr>
+<tr><td><b>Baseline</b></td><td>The normal way people do it today, which we must beat.</td><td>A reference method a new method is compared against.</td><td>&#x27;CI is green&#x27; for Receipts; &#x27;LLM without retrieval&#x27; for IRTG.</td></tr>
+<tr><td><b>Fisher&#x27;s exact test / p-value</b></td><td>How likely a difference this big is just luck.</td><td>Exact test for 2×2 tables; p &lt; 0.05 is the usual bar for &#x27;probably not luck&#x27;.</td><td>Used to compare merged vs rejected PRs.</td></tr>
+</table></section>
+<section class="break"><h2>5 · How it works, A to Z, on one real PR</h2>
+<p>Real case: <a href="https://github.com/pallets/click/pull/3874">pallets/click #3874</a>,
+“fix(edit): resolve editor command via shutil.which before launching”. The click maintainers rejected it as an AI PR.
+Here is what happens after you paste the link and click <b>Analyze</b>:</p>
+<table class="steps"><tr><th>#</th><th>Step</th><th>What happens (easy)</th><th>What happens (technical)</th></tr>
+<tr><td>1</td><td>Fetch PR</td><td>Ask GitHub who wrote it, what it changes, which commits.</td><td>GitHub REST <code>GET /repos/pallets/click/pulls/3874</code> → base SHA, head SHA, +51 −2 in 2 files.</td></tr>
+<tr><td>2</td><td>Clone</td><td>Download the project (only what is needed).</td><td>Blobless clone, then fetch <code>refs/pull/3874/head</code>; token passed via env, never in argv.</td></tr>
+<tr><td>3</td><td>Diff</td><td>Find what changed and which tests the PR added.</td><td><code>git merge-base</code>, <code>git diff --no-renames</code>; parse test files with the AST → 3 PR tests.</td></tr>
+<tr><td>4</td><td>Static checks</td><td>Look at tests and imports without running anything.</td><td>C3: AST diff of test functions (asserts, skip markers). C4: resolve new imports.</td></tr>
+<tr><td>5</td><td>Environment</td><td>Install the project's own dependencies once.</td><td><code>uv venv</code> + install from the <i>base</i> commit (safer), cached by a dependency-file hash.</td></tr>
+<tr><td>6</td><td>C1 Gate</td><td>Run the 3 PR tests with the fix, then with the fix removed.</td><td>Worktrees <code>head</code> and <code>reverted</code> (non-test files restored from merge-base); pytest <code>--junitxml</code>.</td></tr>
+<tr><td>7</td><td>C2 Regression</td><td>Run nearby old tests on the old code and on the PR.</td><td>Select test modules that import the changed module; run per file on <code>base</code> and <code>head</code> within 300 s; flag pass→fail.</td></tr>
+<tr><td>8</td><td>Verdict</td><td>Apply the 7 rules, first match wins.</td><td>Rule 3: a C2 regression exists → <b>Contradicted</b>.</td></tr>
+<tr><td>9</td><td>AI explanation</td><td>A local AI writes a summary in plain English.</td><td>Provider chain Ollama → Gemini → Bedrock → Groq; 429 → cooldown → next. Never changes the verdict.</td></tr></table>
+<h3>What it found for #3874</h3>
+<table><tr><th>PR test</th><th>With the fix</th><th>Fix removed</th><th>Meaning</th></tr>
+<tr><td><code>test_editor_resolves_command_via_which</code></td><td class="ok">passed</td><td class="bad">failed</td><td>Real evidence: this test depends on the change</td></tr>
+<tr><td>2 other new tests</td><td class="ok">passed</td><td class="ok">passed</td><td>Vacuous: they prove nothing about the change</td></tr>
+<tr><td>existing <code>test_editor_windows_path_normalization</code></td><td colspan="2">passed on base, <b class="bad">fails</b> with the PR</td><td>Regression → Contradicted</td></tr></table>
+<p>A maintainer can verify this in one minute by running that one test. That is the value: a specific,
+checkable reason instead of a gut feeling.</p>
+<h3>The seven verdict rules (first match wins)</h3>
+<table><tr><th>#</th><th>Verdict</th><th>When</th></tr>
+<tr><td>1</td><td>Not applicable</td><td>No Python source and no tests changed</td></tr>
+<tr><td>2</td><td>Inconclusive</td><td>Our environment failed (timeout, missing dependency) — never blamed on the author</td></tr>
+<tr><td>3</td><td>Contradicted</td><td>An old test broke (C2), a PR test fails on its own code (C1), or an import exists nowhere (C4)</td></tr>
+<tr><td>4</td><td>Verified</td><td>A PR test fails without the fix and passes with it, and nothing contradicts</td></tr>
+<tr><td>5</td><td>Verified (warnings)</td><td>As 4, plus weakened tests, undeclared dependency, or import-only evidence</td></tr>
+<tr><td>6</td><td>Unproven</td><td>Code changed but no PR test fails without the fix (or there are no tests)</td></tr>
+<tr><td>7</td><td>Not applicable</td><td>Test-only change</td></tr></table>
+</section>
+<section class="break"><h2>6 · Experimental setup: data, baseline, metrics</h2>
+<table><tr><th>Dataset</th><th>What</th><th>Size</th><th>Ground truth comes from</th><th>Answers</th></tr>
+<tr><td>D1 Controlled</td><td>A real git repo with a real bug (<code>clamp</code> ignores its upper bound); one branch per PR type</td><td>10 PRs</td><td>Construction: 5 should be flagged, 5 should not</td><td>RQ1, RQ3</td></tr>
+<tr><td>D2 Genuine fixes</td><td>Upstream click bug-fix commits whose tests reproduce the bug (12 mined, 3 dropped)</td><td>9</td><td>Merged upstream and reproduced: known-good</td><td>RQ1, RQ4</td></tr>
+<tr><td>D3 Labelled PRs</td><td>Closed click PRs fetched via GitHub (spam excluded)</td><td>62 (32 merged, 30 rejected AI)</td><td>Maintainers' decision</td><td>RQ2, RQ3</td></tr></table>
+<h3>Baselines</h3><ul>
+<li><b>RQ1/RQ3 — “CI is green”:</b> run the full test suite on the PR; accept if it passes. That is what most projects rely on.</li>
+<li><b>RQ4 — LLM-only:</b> the model writes a test from the diff alone, without retrieval.</li></ul>
+<h3>Metrics</h3><table><tr><th>Metric</th><th>Definition</th></tr>
+<tr><td>Detection rate</td><td>bad PRs flagged ÷ bad PRs (D1)</td></tr>
+<tr><td>False-alarm rate</td><td>good PRs flagged ÷ good PRs (D1, D2)</td></tr>
+<tr><td>Contradicted rate</td><td>PRs with observed breakage ÷ code-changing PRs with a verdict (D3)</td></tr>
+<tr><td>Verified rate</td><td>PRs whose own test proves the fix ÷ code-changing PRs (D3)</td></tr>
+<tr><td>Vacuous-test share</td><td>PR tests that pass with the fix removed ÷ PR tests run (D3)</td></tr>
+<tr><td>Fault-revealing rate</td><td>bugs with ≥1 generated test failing before and passing after ÷ bugs (RQ4)</td></tr>
+<tr><td>Significance</td><td>Fisher's exact test (two-sided) on 2×2 tables; Wilson 95% intervals</td></tr></table>
+<h3>Environment</h3><p>Windows 11 laptop, Python 3.13, pytest; Ollama qwen2.5:7b on an RTX 3050; per-run timeout 300 s, C2 budget 300 s;
+deterministic settings (PYTHONHASHSEED=0, random/xdist/cache plugins off). D3 ran in local mode with AI explanations off so the AI cannot affect timing or results.</p>
+</section>
+<section class="break"><h2>7 · Results</h2>
+<h3>7.1 RQ1 + RQ3: is the instrument valid, and what does CI miss?</h3>
+<div class="grid2"><svg viewBox="0 0 420 254" class="chart" role="img"><line x1="40" x2="410" y1="190.0" y2="190.0" class="grid"/><text x="34" y="194.0" class="ax" text-anchor="end">0</text><line x1="40" x2="410" y1="156.0" y2="156.0" class="grid"/><text x="34" y="160.0" class="ax" text-anchor="end">1</text><line x1="40" x2="410" y1="122.0" y2="122.0" class="grid"/><text x="34" y="126.0" class="ax" text-anchor="end">2</text><line x1="40" x2="410" y1="88.0" y2="88.0" class="grid"/><text x="34" y="92.0" class="ax" text-anchor="end">3</text><line x1="40" x2="410" y1="54.0" y2="54.0" class="grid"/><text x="34" y="58.0" class="ax" text-anchor="end">4</text><line x1="40" x2="410" y1="20.0" y2="20.0" class="grid"/><text x="34" y="24.0" class="ax" text-anchor="end">5</text><rect x="67.8" y="122.0" width="60.8" height="68.0" fill="#94a3b8"/><text x="98.1" y="117.0" class="val" text-anchor="middle">2</text><rect x="132.5" y="20.0" width="60.8" height="170.0" fill="#16a34a"/><text x="162.9" y="15.0" class="val" text-anchor="middle">5</text><text x="132.5" y="208" class="ax" text-anchor="middle">Bad PRs flagged (of 5)</text><rect x="252.8" y="190.0" width="60.8" height="0.0" fill="#94a3b8"/><text x="283.1" y="185.0" class="val" text-anchor="middle">0</text><rect x="317.5" y="190.0" width="60.8" height="0.0" fill="#16a34a"/><text x="347.9" y="185.0" class="val" text-anchor="middle">0</text><text x="317.5" y="208" class="ax" text-anchor="middle">Good PRs flagged (of 5)</text><rect x="40" y="236" width="12" height="12" fill="#94a3b8"/><text x="56" y="246" class="leg">CI is green</text><rect x="147" y="236" width="12" height="12" fill="#16a34a"/><text x="163" y="246" class="leg">Receipts</text></svg>
+<table><tr><th>D1 PR</th><th>Should flag?</th><th>CI</th><th>Receipts</th></tr><tr><td>genuine</td><td>no</td><td class="ok">pass</td><td><span class="pill" style="background:#16a34a">Verified</span></td></tr><tr><td>vacuous</td><td>yes</td><td class="miss">pass — missed</td><td><span class="pill" style="background:#9333ea">Unproven</span></td></tr><tr><td>no tests</td><td>yes</td><td class="miss">pass — missed</td><td><span class="pill" style="background:#9333ea">Unproven</span></td></tr><tr><td>regression</td><td>yes</td><td class="bad">FAIL</td><td><span class="pill" style="background:#dc2626">Contradicted</span></td></tr><tr><td>weakened</td><td>no</td><td class="ok">pass</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td></tr><tr><td>phantom</td><td>yes</td><td class="miss">pass — missed</td><td><span class="pill" style="background:#dc2626">Contradicted</span></td></tr><tr><td>import level</td><td>no</td><td class="ok">pass</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td></tr><tr><td>fails on head</td><td>yes</td><td class="bad">FAIL</td><td><span class="pill" style="background:#dc2626">Contradicted</span></td></tr><tr><td>docs only</td><td>no</td><td class="ok">pass</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td></tr><tr><td>test only</td><td>no</td><td class="ok">pass</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td></tr></table></div>
+<p><b>Result:</b> CI caught 2/5 bad PRs, Receipts 5/5, both with 0/5 false alarms.
+CI missed the vacuous test, the missing test and the phantom import, because all its tests pass.
+On D2, all 9/9 known-genuine click fixes were Verified with behavioural evidence: <b>0 false alarms on real fixes</b>.</p>
+<table><tr><th>Commit</th><th>Upstream fix</th><th>Receipts</th><th>Time</th></tr><tr><td><code>fc518e4121</code></td><td>Fix race condition on `KeyboardInterrupt` arriving in `Command.main()`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>34 s</td></tr><tr><td><code>f58ca3e814</code></td><td>Fix `copy`, `deepcopy` and `pickle` of `Sentinel` members</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>53 s</td></tr><tr><td><code>a6256bfb59</code></td><td>Forwards all user&#x27;s parameters set in `PAGER`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>30 s</td></tr><tr><td><code>c2ed41490b</code></td><td>Deprecate `isolated_filesystem` and document its limits</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>178 s</td></tr><tr><td><code>fbdd434028</code></td><td>Deprecate `isolated_filesystem` and document its limits</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>173 s</td></tr><tr><td><code>3495fba163</code></td><td>Warn when an argument name collide with other parameters</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>19 s</td></tr><tr><td><code>051bb0f30b</code></td><td>Do not let the GC close a borrowed `stdout`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>24 s</td></tr><tr><td><code>7d05a59b9d</code></td><td>Fix get_parameter_source() during type conversion and eager callbacks</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>19 s</td></tr><tr><td><code>0551bf5358</code></td><td>Fix `HelpFormatter.write_usage` producing spurious characters</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>12 s</td></tr></table>
+
+<h3 class="break">7.2 RQ2: merged vs rejected-as-AI PRs</h3>
+<svg viewBox="0 0 640 154" class="chart" role="img"><text x="0" y="32.0" class="lab">Merged by maintainers (n=32)</text><rect x="210.0" y="10" width="196.9" height="34" fill="#16a34a"/><text x="308.4" y="32.0" class="in">15</text><rect x="406.9" y="10" width="78.8" height="34" fill="#9333ea"/><text x="446.2" y="32.0" class="in">6</text><rect x="485.6" y="10" width="144.4" height="34" fill="#94a3b8"/><text x="557.8" y="32.0" class="in">11</text><text x="0" y="84.0" class="lab">Rejected as AI by maintainers (n=30)</text><rect x="210.0" y="62" width="280.0" height="34" fill="#16a34a"/><text x="350.0" y="84.0" class="in">20</text><rect x="490.0" y="62" width="70.0" height="34" fill="#9333ea"/><text x="525.0" y="84.0" class="in">5</text><rect x="560.0" y="62" width="42.0" height="34" fill="#dc2626"/><text x="581.0" y="84.0" class="in">3</text><rect x="602.0" y="62" width="28.0" height="34" fill="#94a3b8"/><text x="616.0" y="84.0" class="in">2</text><rect x="210" y="126" width="12" height="12" fill="#16a34a"/><text x="226" y="137" class="leg">Verified</text><rect x="306" y="126" width="12" height="12" fill="#9333ea"/><text x="322" y="137" class="leg">Unproven</text><rect x="402" y="126" width="12" height="12" fill="#dc2626"/><text x="418" y="137" class="leg">Contradicted</text><rect x="530" y="126" width="12" height="12" fill="#94a3b8"/><text x="546" y="137" class="leg">Not applicable</text></svg>
+<table><tr><th>Measure</th><th>Merged</th><th>Rejected AI</th><th>Fisher p</th></tr>
+<tr><td>PRs studied</td><td>32</td><td>30</td><td></td></tr>
+<tr><td>Code-changing PRs with a verdict</td><td>21</td><td>28</td><td></td></tr>
+<tr><td><b>Contradicted</b> (broke something)</td><td>0 (0%; 95% CI 0%–15%)</td>
+<td>3 (11%; 95% CI 4%–27%)</td><td>0.250</td></tr>
+<tr><td><b>Verified</b> (own test proves the fix)</td><td>15 (71%)</td><td>20 (71%)</td><td>1.000</td></tr>
+<tr><td>PRs with no tests at all</td><td>3</td><td>4</td><td></td></tr>
+<tr><td>Vacuous share of PR tests run</td><td>95/173 (55%)</td><td>2/57 (4%)</td><td></td></tr>
+<tr><td>Median time per PR (all)</td><td colspan="2">31 s</td><td></td></tr></table>
+<div class="callout"><b>How to read this.</b> Rejected-AI PRs broke something in 3/28 cases (11%) versus 0/21 (0%) for merged PRs, so the Contradicted rate is higher for rejected-AI PRs; the difference is not statistically significant at the usual 0.05 level (p = 0.250). Surprise: 95/173 (55%) of the tests touched by merged PRs pass even with the change removed, versus 2/57 (4%) for rejected-AI PRs. Merged PRs are often refactors that edit many existing tests, while AI PRs usually add one narrow new test aimed at their own change. 6 merged PR(s) are Unproven: typically refactors that should not change behaviour, so Unproven is not a bad mark on its own. 20 rejected-AI PR(s) are Verified: their fix demonstrably works and they were rejected for policy, which is exactly why we measure evidence instead of guessing authorship.</div>
+
+<div class="rq"><div class="k">Findings in one box</div><ul>
+<li><b>RQ1 (validity):</b> supported. 10/10 controlled PRs labelled as expected; 9/9 genuine fixes Verified (0 false alarms).</li>
+<li><b>RQ2 (difference):</b> hypothesis <b>not supported</b> for “Verified less often” (71% vs 71%).
+Contradicted appeared only in rejected-AI PRs (3 vs 0), a direction consistent with the hypothesis but not significant (p = 0.25).</li>
+<li><b>RQ3 (baseline):</b> supported on D1 (CI 2/5 vs Receipts 5/5). On real PRs, the extra value is mostly in exposing vacuous or missing tests.</li>
+<li><b>Meaning:</b> “rejected as AI” ≠ “broken”. A tool that measures evidence lets maintainers merge the good ones quickly instead of banning everyone.</li></ul></div>
+<h3>7.3 RQ3 on real PRs: what would CI have missed?</h3>
+<p>Of the PRs Receipts flagged (Unproven or Contradicted): merged 6, rejected AI 8.
+Of those, <b>11</b> were flagged <i>only</i> by signals CI cannot produce
+(a test that proves nothing, no test, or a phantom import), while the rest also had a failing test that a full CI run would show.
+(Approximation: we did not run each project's full CI, so “CI-visible” assumes CI would run the failing test.)</p>
+</section>
+<section class="break"><h2>8 · The AI part (RQ4): can an LLM write the missing test?</h2>
+<p><b>Easy words:</b> when a PR comes without a proving test, could an AI write one? We gave the AI the code change
+and asked it for tests. We then ran each test on the buggy and the fixed code. A test only counts if it
+<b>fails on the buggy code and passes on the fixed code</b>, judged by running it, not by its looks.</p>
+<p><b>Technical:</b> IRTG pipeline: unidiff parsing → retrieval from ChromaDB (similar code; code + commit history)
+→ generation with Qwen3-Coder-30B on AWS Bedrock → pre/post execution in git worktrees → mutation score and
+changed-line coverage → acceptance decision. Three conditions, 2 tests each, on the 9 D2 bugs.</p>
+<div class="grid2"><svg viewBox="0 0 420 254" class="chart" role="img"><line x1="40" x2="410" y1="190.0" y2="190.0" class="grid"/><text x="34" y="194.0" class="ax" text-anchor="end">0%</text><line x1="40" x2="410" y1="156.0" y2="156.0" class="grid"/><text x="34" y="160.0" class="ax" text-anchor="end">10%</text><line x1="40" x2="410" y1="122.0" y2="122.0" class="grid"/><text x="34" y="126.0" class="ax" text-anchor="end">20%</text><line x1="40" x2="410" y1="88.0" y2="88.0" class="grid"/><text x="34" y="92.0" class="ax" text-anchor="end">30%</text><line x1="40" x2="410" y1="54.0" y2="54.0" class="grid"/><text x="34" y="58.0" class="ax" text-anchor="end">40%</text><line x1="40" x2="410" y1="20.0" y2="20.0" class="grid"/><text x="34" y="24.0" class="ax" text-anchor="end">50%</text><rect x="58.5" y="152.2" width="39.2" height="37.8" fill="#94a3b8"/><text x="78.1" y="147.2" class="val" text-anchor="middle">11.1%</text><rect x="101.7" y="76.7" width="39.2" height="113.3" fill="#3b82f6"/><text x="121.2" y="71.7" class="val" text-anchor="middle">33.3%</text><text x="101.7" y="208" class="ax" text-anchor="middle">LLM only</text><rect x="181.8" y="152.2" width="39.2" height="37.8" fill="#94a3b8"/><text x="201.4" y="147.2" class="val" text-anchor="middle">11.1%</text><rect x="225.0" y="76.7" width="39.2" height="113.3" fill="#3b82f6"/><text x="244.6" y="71.7" class="val" text-anchor="middle">33.3%</text><text x="225.0" y="208" class="ax" text-anchor="middle">+ code RAG</text><rect x="305.2" y="152.2" width="39.2" height="37.8" fill="#94a3b8"/><text x="324.7" y="147.2" class="val" text-anchor="middle">11.1%</text><rect x="348.3" y="114.5" width="39.2" height="75.5" fill="#3b82f6"/><text x="367.9" y="109.5" class="val" text-anchor="middle">22.2%</text><text x="348.3" y="208" class="ax" text-anchor="middle">+ code &amp; history RAG</text><rect x="40" y="236" width="12" height="12" fill="#94a3b8"/><text x="56" y="246" class="leg">Run 1 (before harness fix)</text><rect x="252" y="236" width="12" height="12" fill="#3b82f6"/><text x="268" y="246" class="leg">Run 2 (after harness fix)</text></svg>
+<table><tr><th>Run 2</th><th>Bugs caught</th><th>FR rate</th><th>Test-level</th><th>Compiles</th><th>Mutation</th></tr><tr><td>LLM only (baseline)</td><td>3/9</td><td>33.3%</td><td>22.2%</td><td>100.0%</td><td>17.3%</td></tr><tr><td>+ code RAG</td><td>3/9</td><td>33.3%</td><td>27.8%</td><td>94.4%</td><td>16.1%</td></tr><tr><td>+ code & history RAG</td><td>2/9</td><td>22.2%</td><td>16.7%</td><td>83.3%</td><td>19.2%</td></tr></table></div>
+<div class="callout"><b>Answer to RQ4:</b> the LLM wrote a catching test for 3 of 9 real bugs. Retrieval did <b>not</b> help:
+code RAG matched the baseline (33.3%), and adding commit history lowered it (22.2%) and lowered the compile rate (83%).
+With 9 bugs, one bug is 11 points, so these differences are not significant. The hypothesis is not supported.
+The largest effect was fixing our own test harness (run 1 → run 2: 11% → 33% in every condition).
+<b>Lesson:</b> in this setting, how you check the work mattered more than how you prompt. That is why
+the main tool is built on execution evidence and not on AI judgement.</div>
+<p>Cost of run 2: about $0.05 for 54 generated tests, 157 LLM calls, 27 minutes (from <code>irtg cost</code>).</p>
+</section>
+<section class="break"><h2>9 · Limitations and failure analysis</h2>
+<table><tr><th>Limitation</th><th>Why it matters</th><th>What we did / would do</th></tr>
+<tr><td>One repository (click)</td><td>Results may not generalise to other projects or languages</td><td>Repeat on Flask, requests, attrs; SWE-bench Lite (300)</td></tr>
+<tr><td>“[rejected AI]” is a policy label</td><td>Maintainers may reject correct AI PRs (e.g. #3868 is Verified yet rejected)</td><td>We never claim to detect AI; we measure evidence</td></tr>
+<tr><td>Merged PRs are often refactors</td><td>A refactor should not change behaviour, so “Unproven” is expected and not bad</td><td>Report Unproven as “no evidence of behaviour change”</td></tr>
+<tr><td>C2 tests only related files within 300 s</td><td>Regressions in unrelated or slow tests can be missed</td><td>Coverage-based selection; uncovered files are reported</td></tr>
+<tr><td>Dependency installation is heuristic</td><td>Unusual projects end Inconclusive</td><td>Inconclusive is never blamed on the author; Docker images per repo</td></tr>
+<tr><td>D1 was designed by us</td><td>Could favour our checks</td><td>Used only for validity; claims rest on D2/D3</td></tr>
+<tr><td>Local mode runs PR code unsandboxed</td><td>Security risk with hostile PRs (spam PRs were excluded)</td><td>Static-only mode; Docker <code>--network none</code></td></tr>
+<tr><td>RQ4 sample of 9 bugs</td><td>No statistical power</td><td>Scale before claiming anything about RAG</td></tr></table>
+<h3>Failures we actually hit, and fixed</h3><ul>
+<li><b>Every early click run was Inconclusive:</b> C2 ran all related tests in one go and a stress test hit the 300 s timeout. Fix: run per file within a time budget.</li>
+<li><b>Tests hung until the timeout:</b> the test process inherited the keyboard input. Fix: <code>stdin=DEVNULL</code>, plus a regression test.</li>
+<li><b>Bedrock answered 429 “too many tokens per day”:</b> the fallback chain switched to local Ollama automatically.</li>
+<li><b>The AI wrote “N/A” as advice:</b> we tightened the prompt; AI text is labelled and never decides anything.</li>
+<li><b>URL parsing bug</b> (<code>github.com/a/b</code> without https): a unit test caught it before release.</li></ul>
+</section>
+<section class="break"><h2>10 · Proof index: where every claim can be checked</h2>
+<table><tr><th>Claim</th><th>Proof</th><th>How to check it yourself</th></tr>
+<tr><td>Real-world problem</td><td>Sources in section 2</td><td>Open the links</td></tr>
+<tr><td>D1: CI 2/5 vs Receipts 5/5</td><td><code>docs/presentation/baseline_vs_ci.json</code></td><td><code>receipts demo</code>; <code>pytest tests/receipts</code></td></tr>
+<tr><td>D2: 9/9 genuine fixes Verified</td><td><code>docs/presentation/evaluation_data.json</code>; test <code>tests/receipts/test_receipts_click_real.py</code></td><td><code>receipts check --repo .irtg/repos/pallets__click --base 7c99ebe23b --head 0551bf5358</code></td></tr>
+<tr><td>D3: 62 labelled PRs</td><td><code>docs/report/study_results.jsonl</code> (one line per PR, with GitHub URL and analysis id)</td><td>Open <code>http://127.0.0.1:8000/a/&lt;analysis id&gt;</code> for the full evidence; or re-run <code>docs/report/run_study.py</code></td></tr>
+<tr><td>Labels are the maintainers'</td><td>PR titles and merge state on GitHub</td><td>Appendix links</td></tr>
+<tr><td>RQ4 numbers</td><td><code>docs/presentation/irtg_runs.json</code>; SQLite <code>.irtg/irtg.sqlite3</code></td><td><code>irtg score</code>, <code>irtg cost</code></td></tr>
+<tr><td>Software works</td><td>206 automated tests, ruff clean</td><td><code>pytest -q</code></td></tr>
+<tr><td>Statistics</td><td>Fisher's exact test computed in <code>build_report.py</code> from the JSONL</td><td>Recompute with any statistics tool from the appendix table</td></tr></table>
+<p>This PDF is generated by <code>docs/report/build_report.py</code> directly from those files. Changing the data and rebuilding changes every number.</p>
+</section>
+<section><h2>11 · Reproduce it yourself</h2><pre>
+python -m venv .venv &amp;&amp; .venv\Scripts\pip install -e .[dev]
+.venv\Scripts\receipts demo --path demo            # D1: 10 controlled PRs, about 2 minutes
+.venv\Scripts\receipts serve                      # web app: http://127.0.0.1:8000
+.venv\Scripts\python docs\report\run_study.py     # D3 study (needs the server running)
+.venv\Scripts\python docs\report\build_report.py  # rebuild this PDF
+.venv\Scripts\pytest -q                            # 206 tests</pre>
+<p><b>Live demo script (5 minutes):</b> open the app → paste <code>pallets/click</code> → pick PR #3874 → Analyze →
+narrate the live steps → show the C1 table (one test real, two vacuous) and the C2 regression → verdict Contradicted →
+Settings: GitHub connected (private repos work), AI chain with Ollama first.</p></section>
+<section class="break"><h2>12 · Questions you will be asked</h2><table class="qa">
+<tr><td><b>What is your research question?</b></td><td>Do PRs carry execution evidence that their fix works, and does it differ between merged and rejected-as-AI PRs?</td></tr>
+<tr><td><b>Why is this research and not just an app?</b></td><td>We had an unknown answer, a measurable method, external labels (maintainers), a baseline (CI) and a hypothesis that could fail.</td></tr>
+<tr><td><b>What is a fault-revealing test?</b></td><td>One that fails on the buggy code and passes on the fixed code.</td></tr>
+<tr><td><b>How do you remove the fix?</b></td><td>A third git worktree where every non-test file is restored from the merge-base; the PR&#x27;s tests stay.</td></tr>
+<tr><td><b>Why not just use CI?</b></td><td>CI only asks whether tests pass. In D1 it missed 3 of 5 bad PRs that all passed CI.</td></tr>
+<tr><td><b>Do you detect AI-written code?</b></td><td>No. We judge evidence. An AI PR with a real proving test is Verified (#3868).</td></tr>
+<tr><td><b>What if your setup breaks?</b></td><td>Rule 2, Inconclusive, comes before Contradicted, so we never blame the author for our failure.</td></tr>
+<tr><td><b>Where is AI used?</b></td><td>RQ4 test generation (Bedrock, RAG) and plain-English explanations (Ollama). Never in the verdict.</td></tr>
+<tr><td><b>Is the difference significant?</b></td><td>Contradicted: p = 0.250 (Fisher). Small samples and one repository limit the claim.</td></tr>
+<tr><td><b>Biggest limitation?</b></td><td>One repository and moderate sample sizes; the label is a policy decision.</td></tr>
+</table></section>
+<section class="break"><h2>Appendix · every PR we studied</h2><table class="small"><tr><th>PR</th><th>Maintainers</th><th>Title</th><th>Receipts</th><th>Why (rule reason)</th><th>s</th></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3884">#3884</a></td><td>merged</td><td>Fix `show_envvar` output for a sequence or an empty `envvar`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it.</td><td>37</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3877">#3877</a></td><td>merged</td><td>Add `Parameter.spec` and deprecate `human_readable_name`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>7 of 8 PR test(s) fail without the fix and pass with it.</td><td>50</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3876">#3876</a></td><td>merged</td><td>Merge stable into main</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>6 of 9 PR test(s) fail without the fix and pass with it. Warnings: C3.test_removed</td><td>117</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3866">#3866</a></td><td>merged</td><td>Deprecate parameter names that are: not a Python identifier, or a Pyth</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>13 of 39 PR test(s) fail without the fix and pass with it.</td><td>59</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3865">#3865</a></td><td>merged</td><td>Fix short help abbreviation</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>30</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3861">#3861</a></td><td>merged</td><td>Move common `help` argument from `Option` and `Argument` to `Parameter</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>All 2 PR test(s) pass even with the fix removed, so they do not show that the fix works.</td><td>34</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3860">#3860</a></td><td>merged</td><td>Always list all positional arguments</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>4 of 5 PR test(s) fail without the fix and pass with it.</td><td>91</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3858">#3858</a></td><td>merged</td><td>Make `click.Path` generic on `path_type`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>28</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3851">#3851</a></td><td>merged</td><td>Stable</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>6 of 34 PR test(s) fail without the fix and pass with it. Warnings: C3.assert_removed; C3.file_deleted; C3.test_removed</td><td>91</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3850">#3850</a></td><td>merged</td><td>Split out types tests.</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No source code changed; there is no fix to verify.</td><td>51</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3829">#3829</a></td><td>merged</td><td>Add missing a reference for Windows and use the `kbd` role</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>6</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3826">#3826</a></td><td>merged</td><td>Add FAQ entry about tab completion in prompts</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3821">#3821</a></td><td>merged</td><td>Add `Option.get_help_spec` to extract the help&#x27;s left part of an hidde</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>36</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3820">#3820</a></td><td>merged</td><td>Document calling a command as a regular function</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3819">#3819</a></td><td>merged</td><td>Document completion of path in shells</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3818">#3818</a></td><td>merged</td><td>Fix race condition on `KeyboardInterrupt` in `Command.main()`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>3 of 4 PR test(s) fail without the fix and pass with it.</td><td>35</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3817">#3817</a></td><td>merged</td><td>Remove unused bindings and constants from `_winconsole`</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>36</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3808">#3808</a></td><td>merged</td><td>Document type auto-conversion and test `set` and `frozenset`</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No source code changed; there is no fix to verify.</td><td>13</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3805">#3805</a></td><td>merged</td><td>Fix `copy`, `deepcopy` and `pickle` of `Sentinel` members</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it.</td><td>57</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3801">#3801</a></td><td>merged</td><td>Start 8.5.1.</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3800">#3800</a></td><td>merged</td><td>Merge main into stable</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>8 of 29 PR test(s) fail without the fix and pass with it. Warnings: C3.test_removed</td><td>92</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3793">#3793</a></td><td>merged</td><td>Add `shtab` to third-party contrib list</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>4</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3787">#3787</a></td><td>merged</td><td>Release version 8.5.0</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3781">#3781</a></td><td>merged</td><td>Add support of `pathlib.Path` to `edit`</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>Every PR test was skipped on head, so none can gate the fix.</td><td>26</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3780">#3780</a></td><td>merged</td><td>Add FAQ entry about `edit()` returning immediately</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>19</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3778">#3778</a></td><td>merged</td><td>Add FAQ entry about `UnicodeEncodeError` on Windows</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3777">#3777</a></td><td>merged</td><td>Forward all user&#x27;s parameters set in `PAGER` and improve flag detectio</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>29</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3776">#3776</a></td><td>merged</td><td>Resolve the pager command once, in `_pager_contextmanager`</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>23</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3769">#3769</a></td><td>merged</td><td>Settles progress bar on its final position</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>30</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3768">#3768</a></td><td>merged</td><td>Run Flask&#x27;s test suite in the nightly workflow</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>5</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3767">#3767</a></td><td>merged</td><td>Refactor pager stream handling</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>3 of 4 PR test(s) fail without the fix and pass with it.</td><td>59</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3764">#3764</a></td><td>merged</td><td>Fix error reporting on Windows when an error is raised in the pager </td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>Every PR test was skipped on head, so none can gate the fix.</td><td>26</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3874">#3874</a></td><td>rejected AI</td><td>[rejected AI] fix(edit): resolve editor command via shutil.which befor</td><td><span class="pill" style="background:#dc2626">Contradicted</span></td><td>C2: 1 existing test(s) broke: passed on base, fail with the PR.</td><td>29</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3870">#3870</a></td><td>rejected AI</td><td>[rejected AI] Test envvar list picks the first non-empty value; make c</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No source code changed; there is no fix to verify.</td><td>9</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3868">#3868</a></td><td>rejected AI</td><td>[rejected AI] fix(termui): resolve editor commands and preserve Window</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>3 of 3 PR test(s) fail without the fix and pass with it.</td><td>30</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3867">#3867</a></td><td>rejected AI</td><td>[rejected AI] add unit test suite for Choice case-insensitive option m</td><td><span class="pill" style="background:#dc2626">Contradicted</span></td><td>C1: 1 of 2 PR test(s) fail on the PR&#x27;s own code.</td><td>7</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3864">#3864</a></td><td>rejected AI</td><td>[rejected AI] Add usage to command info dicts</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>3 of 3 PR test(s) fail without the fix and pass with it.</td><td>50</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3863">#3863</a></td><td>rejected AI</td><td>[rejected AI] Fix shell completion for equals-separated option values</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>43</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3862">#3862</a></td><td>rejected AI</td><td>[rejected AI] privatize convert_type</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>6 of 6 PR test(s) fail without the fix and pass with it.</td><td>56</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3857">#3857</a></td><td>rejected AI</td><td>[rejected AI] Fix editor command mangling on Windows in `edit()`</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it. Warnings: C3.skip_added</td><td>62</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3856">#3856</a></td><td>rejected AI</td><td>[rejected AI] Fix Windows click.edit notepad launch failures</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>3 of 3 PR test(s) fail without the fix and pass with it.</td><td>58</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3854">#3854</a></td><td>rejected AI</td><td>[rejected AI] Mark `convert_type` and `FuncParamType` as private</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>7 PR test(s) fail without the fix, but only at import time. Warnings: C1.import_level</td><td>84</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3853">#3853</a></td><td>rejected AI</td><td>[rejected AI] Document testing shell completion suggestions</td><td><span class="pill" style="background:#94a3b8">Not applicable</span></td><td>No Python source or test files changed.</td><td>6</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3852">#3852</a></td><td>rejected AI</td><td>[rejected AI] Deprecate public names for internal type helpers</td><td><span class="pill" style="background:#d97706">Verified (warnings)</span></td><td>9 PR test(s) fail without the fix, but only at import time. Warnings: C1.import_level</td><td>53</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3849">#3849</a></td><td>rejected AI</td><td>[rejected AI] Fix `BOOL` conversion of `0` and `1`</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>32</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3845">#3845</a></td><td>rejected AI</td><td>[rejected AI] support FORCE_COLOR, NO_COLOR, and PYTHON_COLORS environ</td><td><span class="pill" style="background:#dc2626">Contradicted</span></td><td>C1: 1 of 3 PR test(s) fail on the PR&#x27;s own code.; C2: 13 existing test(s) broke: passed on base, fail with the PR.</td><td>188</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3844">#3844</a></td><td>rejected AI</td><td>[rejected AI] Reject incomplete envvar batches for multiple+nargs opti</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>35</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3842">#3842</a></td><td>rejected AI</td><td>[rejected AI] Fix count=True ignoring non-zero default</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it.</td><td>36</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3839">#3839</a></td><td>rejected AI</td><td>[rejected AI] Show repeated option metavars in help</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>35</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3836">#3836</a></td><td>rejected AI</td><td>[rejected AI] Fix usage wrapping at hyphens</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>21</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3835">#3835</a></td><td>rejected AI</td><td>[rejected AI] Make click.Path generic on path_type (#3822)</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>26</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3834">#3834</a></td><td>rejected AI</td><td>[rejected AI] Path is generic on path_type</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>31</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3830">#3830</a></td><td>rejected AI</td><td>[rejected AI] remove indentation from epilog text</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it.</td><td>35</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3828">#3828</a></td><td>rejected AI</td><td>[rejected AI] make click.Path generic on path_type</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>29</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3825">#3825</a></td><td>rejected AI</td><td>[rejected AI] atomic open_file: set mode via fchmod and close fd on fa</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>Every PR test was skipped on head, so none can gate the fix.</td><td>54</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3823">#3823</a></td><td>rejected AI</td><td>[rejected AI] Make Path generic on path_type</td><td><span class="pill" style="background:#9333ea">Unproven</span></td><td>The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.</td><td>26</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3816">#3816</a></td><td>rejected AI</td><td>[rejected AI] Include the usage string in Command.to_info_dict</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it.</td><td>36</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3815">#3815</a></td><td>rejected AI</td><td>[rejected AI] Fix completion for attached option values</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>31</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3814">#3814</a></td><td>rejected AI</td><td>[rejected AI] Don&#x27;t wrap usage lines in the middle of hyphenated optio</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>22</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3812">#3812</a></td><td>rejected AI</td><td>[rejected AI] Do not break hyphenated tokens when wrapping help text</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>2 of 2 PR test(s) fail without the fix and pass with it.</td><td>22</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3810">#3810</a></td><td>rejected AI</td><td>[rejected AI] Don&#x27;t break usage-line options at a hyphen</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>1 of 1 PR test(s) fail without the fix and pass with it.</td><td>23</td></tr>
+<tr><td><a href="https://github.com/pallets/click/pull/3782">#3782</a></td><td>rejected AI</td><td>[rejected AI] Do not break usage line arguments at a hyphen</td><td><span class="pill" style="background:#16a34a">Verified</span></td><td>3 of 3 PR test(s) fail without the fix and pass with it.</td><td>35</td></tr>
+</table></section></body></html>

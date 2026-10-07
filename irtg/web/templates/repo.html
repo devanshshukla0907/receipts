@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ owner }}/{{ repo }}{% endblock %}
+{% block bodyattrs %}data-owner="{{ owner }}" data-repo="{{ repo }}"{% endblock %}
+{% block content %}
+<section id="repo-head" class="card">
+  <div class="skeleton"></div>
+</section>
+<div class="callout warn" id="lang-warning" hidden></div>
+
+<section>
+  <div class="section-head">
+    <h2>Pull requests</h2>
+    <div class="row">
+      <label class="sr-only" for="pr-state">State</label>
+      <select id="pr-state">
+        <option value="open">Open</option>
+        <option value="closed">Closed / merged</option>
+        <option value="all">All</option>
+      </select>
+      <label class="sr-only" for="pr-number">PR number</label>
+      <input id="pr-number" type="number" min="1" placeholder="PR #" class="narrow">
+      <button class="btn" id="pr-go">Analyze #</button>
+    </div>
+  </div>
+  <div id="pulls" class="list"><div class="skeleton"></div></div>
+  <div class="row center"><button class="btn ghost" id="more" hidden>Load more</button></div>
+</section>
+{% endblock %}

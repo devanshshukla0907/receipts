@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<section>
+  <div class="section-head">
+    <h1>History</h1>
+    <div class="row wrap">
+      <label class="sr-only" for="h-q">Search</label>
+      <input id="h-q" type="search" placeholder="Search repo, title, author">
+      <label class="sr-only" for="h-verdict">Verdict</label>
+      <select id="h-verdict">
+        <option value="">All verdicts</option>
+        <option value="verified">Verified</option>
+        <option value="verified_with_warnings">Verified (with warnings)</option>
+        <option value="unproven">Unproven</option>
+        <option value="contradicted">Contradicted</option>
+        <option value="inconclusive">Inconclusive</option>
+        <option value="not_applicable">Not applicable</option>
+      </select>
+      <button class="btn danger small" id="clear-history">Clear history</button>
+    </div>
+  </div>
+  <div id="h-list" class="list"><div class="skeleton"></div></div>
+</section>
+{% endblock %}

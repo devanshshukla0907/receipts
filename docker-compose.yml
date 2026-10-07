@@ -1,0 +1,26 @@
+# Local self-hosting.
+#
+#   REPO=/path/to/your/repo BASE=origin/main docker compose run --rm receipts
+#   docker compose up dashboard          # IRTG research dashboard on :8501
+services:
+  receipts:
+    build: .
+    network_mode: none          # PR tests are untrusted code
+    read_only: false            # worktrees are created under /tmp
+    mem_limit: 2g
+    cpus: 2
+    volumes:
+      - ${REPO:-.}:/repo
+    command: ["check", "--repo", "/repo", "--base", "${BASE:-origin/main}", "--head", "${HEAD:-HEAD}"]
+
+  dashboard:
+    build: .
+    entrypoint: ["sh", "-c"]
+    command: ["pip install --user 'streamlit>=1.36' 'pandas>=2.2' 'altair>=5.3' && python -m streamlit run /opt/receipts/dashboard/app.py --server.address=0.0.0.0"]
+    ports:
+      - "127.0.0.1:8501:8501"   # localhost only; the dashboard has no auth
+    volumes:
+      - ./dashboard:/opt/receipts/dashboard:ro
+      - ./.irtg:/repo/.irtg
+    environment:
+      IRTG_DATA_DIR: /repo/.irtg

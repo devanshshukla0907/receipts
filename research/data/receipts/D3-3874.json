@@ -1,0 +1,188 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:40:32.174882Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C2: 1 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_termui::test_editor_windows_path_normalization[plain notepad] passed before the PR and fails after it.)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_ref": "40abfa72f8bf110ef6232d37de8a3cab0dc13351",
+  "base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_sha": "40abfa72f8bf110ef6232d37de8a3cab0dc13351",
+  "merge_base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "source_files": [
+   "src/click/_termui_impl.py"
+  ],
+  "test_files": [
+   "tests/test_termui.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_termui.py::test_editor_path_normalization",
+   "tests/test_termui.py::test_editor_resolves_command_via_which",
+   "tests/test_termui.py::test_editor_keeps_command_when_which_returns_none"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3840
+  ],
+  "conventional_type": "fix",
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "1 of 3 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_termui.py::test_editor_resolves_command_via_which passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: Expected 'which' to be called once. Called 0 times."
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_termui.py::test_editor_path_normalization passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_termui.py::test_editor_keeps_command_when_which_returns_none passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 5.241,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_termui.py::test_editor_path_normalization",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.035
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_resolves_command_via_which",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_keeps_command_when_which_returns_none",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_termui.py::test_editor_path_normalization",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.03
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_resolves_command_via_which",
+      "outcome": "failed",
+      "message": "AssertionError: Expected 'which' to be called once. Called 0 times.",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_keeps_command_when_which_returns_none",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 3,
+    "revealing_behavioural": 1,
+    "revealing_import_level": 0,
+    "pass_without_fix": 2,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "fail",
+   "summary": "1 existing test(s) broke: passed on base, fail with the PR.",
+   "findings": [
+    {
+     "code": "C2.regression",
+     "message": "tests.test_termui::test_editor_windows_path_normalization[plain notepad] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert ['C:\\\\WINDOWS...EXE', 'f.txt'] == ['notepad', 'f.txt'] At index 0 diff: 'C:\\\\WINDOWS\\\\system32\\\\notepad.EXE' != 'notepad' Use -v to get more diff"
+    }
+   ],
+   "duration_seconds": 12.456,
+   "outcomes": {
+    "regressions": [
+     {
+      "node_id": "tests.test_termui::test_editor_windows_path_normalization[plain notepad]",
+      "outcome": "failed",
+      "message": "AssertionError: assert ['C:\\\\WINDOWS...EXE', 'f.txt'] == ['notepad', 'f.txt'] At index 0 diff: 'C:\\\\WINDOWS\\\\system32\\\\notepad.EXE' != 'notepad' Use -v to get more diff",
+      "duration_seconds": 0.0
+     }
+    ]
+   },
+   "facts": {
+    "files_selected": 2,
+    "files_compared": 2,
+    "files_not_covered": 0,
+    "passed_on_base": 249,
+    "regressions": 1,
+    "selected": "tests/test_utils/test_echo.py, tests/test_termui.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.263,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.463,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 19.159,
+ "backend": "subprocess"
+}

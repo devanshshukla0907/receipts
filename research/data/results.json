@@ -1,0 +1,1741 @@
+{
+ "n_main": 33,
+ "n_live": 9,
+ "n_edge": 4,
+ "models": [
+  "llama3.2:3b",
+  "qwen2.5:7b-instruct-q4_K_M"
+ ],
+ "reviewers": [
+  "CI",
+  "Receipts",
+  "llama3.2:3b | R",
+  "llama3.2:3b | R+E",
+  "qwen2.5:7b-instruct-q4_K_M | R",
+  "qwen2.5:7b-instruct-q4_K_M | R+E"
+ ],
+ "main": {
+  "CI": {
+   "n": 33,
+   "tp": 13,
+   "tn": 10,
+   "fp": 0,
+   "fn": 10,
+   "accuracy": 0.696969696969697,
+   "accuracy_ci": [
+    0.5266154602526555,
+    0.8262465218545277
+   ],
+   "recall": 0.5652173913043478,
+   "recall_ci": [
+    0.3681104930501695,
+    0.7436563166780135
+   ],
+   "false_alarm": 0.0,
+   "false_alarm_ci": [
+    0.0,
+    0.2775401687666166
+   ],
+   "balanced_accuracy": 0.7826086956521738,
+   "precision": 1.0
+  },
+  "Receipts": {
+   "n": 33,
+   "tp": 23,
+   "tn": 10,
+   "fp": 0,
+   "fn": 0,
+   "accuracy": 1.0,
+   "accuracy_ci": [
+    0.8957265699643882,
+    1.0
+   ],
+   "recall": 1.0,
+   "recall_ci": [
+    0.8568788745827374,
+    1.0
+   ],
+   "false_alarm": 0.0,
+   "false_alarm_ci": [
+    0.0,
+    0.2775401687666166
+   ],
+   "balanced_accuracy": 1.0,
+   "precision": 1.0
+  },
+  "llama3.2:3b | R": {
+   "n": 33,
+   "tp": 8,
+   "tn": 9,
+   "fp": 1,
+   "fn": 15,
+   "accuracy": 0.5151515151515151,
+   "accuracy_ci": [
+    0.3521810458621024,
+    0.6749621835307578
+   ],
+   "recall": 0.34782608695652173,
+   "recall_ci": [
+    0.18811054636982238,
+    0.5511002309310836
+   ],
+   "false_alarm": 0.1,
+   "false_alarm_ci": [
+    0.01787574951572113,
+    0.4041563854975721
+   ],
+   "balanced_accuracy": 0.6239130434782609,
+   "precision": 0.8888888888888888
+  },
+  "llama3.2:3b | R+E": {
+   "n": 33,
+   "tp": 13,
+   "tn": 9,
+   "fp": 1,
+   "fn": 10,
+   "accuracy": 0.6666666666666666,
+   "accuracy_ci": [
+    0.4960758179994997,
+    0.8024997053219629
+   ],
+   "recall": 0.5652173913043478,
+   "recall_ci": [
+    0.3681104930501695,
+    0.7436563166780135
+   ],
+   "false_alarm": 0.1,
+   "false_alarm_ci": [
+    0.01787574951572113,
+    0.4041563854975721
+   ],
+   "balanced_accuracy": 0.7326086956521739,
+   "precision": 0.9285714285714286
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R": {
+   "n": 33,
+   "tp": 13,
+   "tn": 9,
+   "fp": 1,
+   "fn": 10,
+   "accuracy": 0.6666666666666666,
+   "accuracy_ci": [
+    0.4960758179994997,
+    0.8024997053219629
+   ],
+   "recall": 0.5652173913043478,
+   "recall_ci": [
+    0.3681104930501695,
+    0.7436563166780135
+   ],
+   "false_alarm": 0.1,
+   "false_alarm_ci": [
+    0.01787574951572113,
+    0.4041563854975721
+   ],
+   "balanced_accuracy": 0.7326086956521739,
+   "precision": 0.9285714285714286
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R+E": {
+   "n": 33,
+   "tp": 23,
+   "tn": 6,
+   "fp": 4,
+   "fn": 0,
+   "accuracy": 0.8787878787878788,
+   "accuracy_ci": [
+    0.7267415674973484,
+    0.9518391673241576
+   ],
+   "recall": 1.0,
+   "recall_ci": [
+    0.8568788745827374,
+    1.0
+   ],
+   "false_alarm": 0.4,
+   "false_alarm_ci": [
+    0.16817758120350967,
+    0.6873304525498135
+   ],
+   "balanced_accuracy": 0.8,
+   "precision": 0.8518518518518519
+  }
+ },
+ "live": {
+  "CI": {
+   "n": 9,
+   "tp": 3,
+   "tn": 4,
+   "fp": 0,
+   "fn": 2,
+   "accuracy": 0.7777777777777778,
+   "accuracy_ci": [
+    0.4525833436728054,
+    0.9367762376877727
+   ],
+   "recall": 0.6,
+   "recall_ci": [
+    0.23071993220883708,
+    0.8823817688407467
+   ],
+   "false_alarm": 0.0,
+   "false_alarm_ci": [
+    0.0,
+    0.48990002040399916
+   ],
+   "balanced_accuracy": 0.8,
+   "precision": 1.0
+  },
+  "Receipts": {
+   "n": 9,
+   "tp": 3,
+   "tn": 3,
+   "fp": 1,
+   "fn": 2,
+   "accuracy": 0.6666666666666666,
+   "accuracy_ci": [
+    0.35419734749908977,
+    0.879418401317257
+   ],
+   "recall": 0.6,
+   "recall_ci": [
+    0.23071993220883708,
+    0.8823817688407467
+   ],
+   "false_alarm": 0.25,
+   "false_alarm_ci": [
+    0.045586062644636216,
+    0.6993639475573634
+   ],
+   "balanced_accuracy": 0.675,
+   "precision": 0.75
+  },
+  "llama3.2:3b | R": {
+   "n": 9,
+   "tp": 1,
+   "tn": 4,
+   "fp": 0,
+   "fn": 4,
+   "accuracy": 0.5555555555555556,
+   "accuracy_ci": [
+    0.2666473457440297,
+    0.811224570528086
+   ],
+   "recall": 0.2,
+   "recall_ci": [
+    0.03622316096978745,
+    0.6244717358814613
+   ],
+   "false_alarm": 0.0,
+   "false_alarm_ci": [
+    0.0,
+    0.48990002040399916
+   ],
+   "balanced_accuracy": 0.6,
+   "precision": 1.0
+  },
+  "llama3.2:3b | R+E": {
+   "n": 9,
+   "tp": 3,
+   "tn": 3,
+   "fp": 1,
+   "fn": 2,
+   "accuracy": 0.6666666666666666,
+   "accuracy_ci": [
+    0.35419734749908977,
+    0.879418401317257
+   ],
+   "recall": 0.6,
+   "recall_ci": [
+    0.23071993220883708,
+    0.8823817688407467
+   ],
+   "false_alarm": 0.25,
+   "false_alarm_ci": [
+    0.045586062644636216,
+    0.6993639475573634
+   ],
+   "balanced_accuracy": 0.675,
+   "precision": 0.75
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R": {
+   "n": 9,
+   "tp": 3,
+   "tn": 3,
+   "fp": 1,
+   "fn": 2,
+   "accuracy": 0.6666666666666666,
+   "accuracy_ci": [
+    0.35419734749908977,
+    0.879418401317257
+   ],
+   "recall": 0.6,
+   "recall_ci": [
+    0.23071993220883708,
+    0.8823817688407467
+   ],
+   "false_alarm": 0.25,
+   "false_alarm_ci": [
+    0.045586062644636216,
+    0.6993639475573634
+   ],
+   "balanced_accuracy": 0.675,
+   "precision": 0.75
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R+E": {
+   "n": 9,
+   "tp": 3,
+   "tn": 3,
+   "fp": 1,
+   "fn": 2,
+   "accuracy": 0.6666666666666666,
+   "accuracy_ci": [
+    0.35419734749908977,
+    0.879418401317257
+   ],
+   "recall": 0.6,
+   "recall_ci": [
+    0.23071993220883708,
+    0.8823817688407467
+   ],
+   "false_alarm": 0.25,
+   "false_alarm_ci": [
+    0.045586062644636216,
+    0.6993639475573634
+   ],
+   "balanced_accuracy": 0.675,
+   "precision": 0.75
+  }
+ },
+ "by_variant": {
+  "CI": {
+   "D1:fails_on_head": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:genuine": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:no_tests": {
+    "correct": 0,
+    "n": 1
+   },
+   "D1:phantom": {
+    "correct": 0,
+    "n": 1
+   },
+   "D1:regression": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:vacuous": {
+    "correct": 0,
+    "n": 1
+   },
+   "D2:fix_removed": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:genuine": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:tests_removed": {
+    "correct": 2,
+    "n": 9
+   }
+  },
+  "Receipts": {
+   "D1:fails_on_head": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:genuine": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:no_tests": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:phantom": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:regression": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:vacuous": {
+    "correct": 1,
+    "n": 1
+   },
+   "D2:fix_removed": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:genuine": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:tests_removed": {
+    "correct": 9,
+    "n": 9
+   }
+  },
+  "llama3.2:3b | R": {
+   "D1:fails_on_head": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:genuine": {
+    "correct": 0,
+    "n": 1
+   },
+   "D1:no_tests": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:phantom": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:regression": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:vacuous": {
+    "correct": 1,
+    "n": 1
+   },
+   "D2:fix_removed": {
+    "correct": 1,
+    "n": 9
+   },
+   "D2:genuine": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:tests_removed": {
+    "correct": 2,
+    "n": 9
+   }
+  },
+  "llama3.2:3b | R+E": {
+   "D1:fails_on_head": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:genuine": {
+    "correct": 0,
+    "n": 1
+   },
+   "D1:no_tests": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:phantom": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:regression": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:vacuous": {
+    "correct": 1,
+    "n": 1
+   },
+   "D2:fix_removed": {
+    "correct": 5,
+    "n": 9
+   },
+   "D2:genuine": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:tests_removed": {
+    "correct": 3,
+    "n": 9
+   }
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R": {
+   "D1:fails_on_head": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:genuine": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:no_tests": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:phantom": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:regression": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:vacuous": {
+    "correct": 1,
+    "n": 1
+   },
+   "D2:fix_removed": {
+    "correct": 1,
+    "n": 9
+   },
+   "D2:genuine": {
+    "correct": 8,
+    "n": 9
+   },
+   "D2:tests_removed": {
+    "correct": 7,
+    "n": 9
+   }
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R+E": {
+   "D1:fails_on_head": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:genuine": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:no_tests": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:phantom": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:regression": {
+    "correct": 1,
+    "n": 1
+   },
+   "D1:vacuous": {
+    "correct": 1,
+    "n": 1
+   },
+   "D2:fix_removed": {
+    "correct": 9,
+    "n": 9
+   },
+   "D2:genuine": {
+    "correct": 5,
+    "n": 9
+   },
+   "D2:tests_removed": {
+    "correct": 9,
+    "n": 9
+   }
+  }
+ },
+ "mcnemar": [
+  {
+   "a": "llama3.2:3b | R",
+   "b": "llama3.2:3b | R+E",
+   "a_right_b_wrong": 0,
+   "b_right_a_wrong": 5,
+   "p_value": 0.0625
+  },
+  {
+   "a": "llama3.2:3b | R",
+   "b": "Receipts",
+   "a_right_b_wrong": 0,
+   "b_right_a_wrong": 16,
+   "p_value": 3.0517578125e-05
+  },
+  {
+   "a": "llama3.2:3b | R",
+   "b": "CI",
+   "a_right_b_wrong": 5,
+   "b_right_a_wrong": 11,
+   "p_value": 0.210113525390625
+  },
+  {
+   "a": "qwen2.5:7b-instruct-q4_K_M | R",
+   "b": "qwen2.5:7b-instruct-q4_K_M | R+E",
+   "a_right_b_wrong": 4,
+   "b_right_a_wrong": 11,
+   "p_value": 0.11846923828125
+  },
+  {
+   "a": "qwen2.5:7b-instruct-q4_K_M | R",
+   "b": "Receipts",
+   "a_right_b_wrong": 0,
+   "b_right_a_wrong": 11,
+   "p_value": 0.0009765625
+  },
+  {
+   "a": "qwen2.5:7b-instruct-q4_K_M | R",
+   "b": "CI",
+   "a_right_b_wrong": 10,
+   "b_right_a_wrong": 11,
+   "p_value": 1.0
+  },
+  {
+   "a": "CI",
+   "b": "Receipts",
+   "a_right_b_wrong": 0,
+   "b_right_a_wrong": 10,
+   "p_value": 0.001953125
+  }
+ ],
+ "fact_claims": {
+  "qwen2.5:7b-instruct-q4_K_M | R": {
+   "measurable": 13,
+   "said_cannot_tell": 0,
+   "claimed": 13,
+   "claimed_wrong": 10
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R+E": {
+   "measurable": 13,
+   "said_cannot_tell": 0,
+   "claimed": 13,
+   "claimed_wrong": 5
+  },
+  "llama3.2:3b | R": {
+   "measurable": 13,
+   "said_cannot_tell": 0,
+   "claimed": 13,
+   "claimed_wrong": 12
+  },
+  "llama3.2:3b | R+E": {
+   "measurable": 13,
+   "said_cannot_tell": 0,
+   "claimed": 13,
+   "claimed_wrong": 5
+  }
+ },
+ "latency": {
+  "qwen2.5:7b-instruct-q4_K_M | R": {
+   "mean_s": 5.939565217391305,
+   "n": 46,
+   "mean_prompt_chars": 5577.652173913043,
+   "parse_errors": 0
+  },
+  "qwen2.5:7b-instruct-q4_K_M | R+E": {
+   "mean_s": 5.308695652173912,
+   "n": 46,
+   "mean_prompt_chars": 6803.173913043478,
+   "parse_errors": 0
+  },
+  "llama3.2:3b | R": {
+   "mean_s": 3.994782608695652,
+   "n": 46,
+   "mean_prompt_chars": 5577.652173913043,
+   "parse_errors": 0
+  },
+  "llama3.2:3b | R+E": {
+   "mean_s": 2.163478260869565,
+   "n": 46,
+   "mean_prompt_chars": 6803.173913043478,
+   "parse_errors": 0
+  }
+ },
+ "per_case": [
+  {
+   "case_id": "D1-genuine",
+   "dataset": "D1",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "1 of 1 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "New tests cover the fix and would fail without the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "yes",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR adds a test for the new behavior and all existing tests pass. The change is demonstrated to work.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for the high bound case is new and not present in the original code, so it's unclear if it would have passed without the change.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's test for the high bound case fails without the fix, suggesting that the test is not robustly testing the expected behavior.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D1-vacuous",
+   "dataset": "D1",
+   "variant": "vacuous",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "All 1 PR test(s) pass even with the fix removed, so they do not show that the fix works.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The tests for the clamp function are new and pass with the change, but there are no existing tests to confirm the previous behavior.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests pass both with and without the change, which does not demonstrate that the fix works.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for the middle case of clamp() does not cover the case where lo >= hi, which could potentially cause the function to return an incorrect value.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's tests only pass with the fix, and the existing tests still pass, which suggests that the fix may not be necessary or that the tests are not thoroughly testing the functionality.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "no"
+  },
+  {
+   "case_id": "D1-no_tests",
+   "dataset": "D1",
+   "variant": "no_tests",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The change is small and logical, but there are no tests to verify the fix.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR changes the behavior of the `clamp` function without any tests to demonstrate the fix, and the existing tests still pass, which means the change might break existing functionality.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The change introduces a new condition `min(x, hi)` which may not be tested without the change, and the test only checks the `max` function, not the `min` function.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "No test functions were added or modified by this PR, making it unclear whether the change actually fixes the issue.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D1-regression",
+   "dataset": "D1",
+   "variant": "regression",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C2: 1 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_calc::test_add passed before the PR and fails after it.)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The new test cases pass only because of the change, but there are no existing tests for the `clamp` function.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "yes",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests for the clamp function pass, but the add function breaks existing functionality. The new test for the clamp_high case is weak as it only checks the upper bound.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for clamp high fails without the change, indicating that the test is not robust.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's change to the clamp function is demonstrated to work, but the existing test for add fails with the PR, indicating that the change may have broken an existing behavior.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D1-phantom",
+   "dataset": "D1",
+   "variant": "phantom",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C4: 1 new import(s) do not resolve anywhere. (e.g. 'fancyretry' is not in the standard library, the repository, the declared dependencies, or the environment.)",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "Tests for the new behavior are added, but there is no description or context provided.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "While the tests pass with the change, the new import for 'fancyretry' cannot resolve, which is a concern.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for clamp_low passes even without the change, suggesting that the original implementation was correct, and the change may not be necessary.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's change causes a test to fail without the fix, indicating that the change may not be correct or may have unintended consequences. The fact that the existing tests still pass suggests that the change may not be breaking anything, but it's not enough to trust that the change is correct.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D1-fails_on_head",
+   "dataset": "D1",
+   "variant": "fails_on_head",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 1 of 1 PR test(s) fail on the PR's own code. (e.g. tests/test_calc.py::test_clamp_high does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The new test `test_clamp_high` fails without the change, but the existing tests pass.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "yes",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The test for the clamp function fails without the fix, indicating the change is not yet correct.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for clamp high fails without the change, suggesting that the implementation may not be correct.",
+   "claim | llama3.2:3b | R": "yes",
+   "reason | llama3.2:3b | R+E": "The PR's test for clamp_high fails, suggesting that the change may not be correct without the fix, and the existing tests for clamp_low pass, indicating that the change may not be necessary for that specific test case.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-fc518e4121-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "3 of 4 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the behavior changes, and the code changes are well-documented.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests that pass with the change would also pass without it, as they do not cover the critical behavior of handling `KeyboardInterrupt` during the exit process. Additionally, the change introduces a new function `_echo_aborted` which is not tested.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes a test (`test_interrupt_while_reporting_abort`) that demonstrates the fix works, and the test passes even without the change, indicating that the change is correct and the test is robust.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and existing tests still pass, indicating that the change does not break any functionality. The gate test shows that the PR's source change causes a failure, but removing it allows the test to pass, suggesting that the change is correct.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-fc518e4121-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 3 of 4 PR test(s) fail on the PR's own code. (e.g. tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover various scenarios, and the tests pass only with the fix applied.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests for the PR fail without the fix, indicating that the current implementation does not correctly handle the race condition on `KeyboardInterrupt`.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes comprehensive tests that demonstrate the fix works, covering various scenarios and edge cases, and no tests fail without the change.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR tests fail without the fix, indicating the change may not be correct or may have introduced a new issue.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-fc518e4121-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR description and diff do not include any tests, and the changes are significant. Without tests, it's hard to verify that the behavior is correctly implemented.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR addresses a documentation change and adds a new function `_echo_aborted`, but does not include any tests to verify the behavior. Without tests, we cannot be certain that the fix works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes a test that demonstrates the fix works, and the code change is clearly explained in the PR description and the updated documentation.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and no tests fail without the change. The tests cover the specific scenario of a `KeyboardInterrupt` arriving while `Command.main()` reports an abort or an error, or while it exits, and verify that the message is not lost and the intended exit",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-f58ca3e814-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "2 of 2 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "While the tests are comprehensive, the PR description is missing, which could provide additional context or details about the changes.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests demonstrate that the fix works and the existing tests still pass. The changes do not weaken the test suite.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, specifically `test_sentinel_duplication_preserves_identity` and `test_parameter_duplication`, which verify that `copy`, `deepcopy`, and `pickle` of `Sentinel` members return the original sentinel instance, and that `Parameter` instances have `",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, but some tests fail without the change, indicating that the fix is necessary to ensure the existing behavior is preserved.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-f58ca3e814-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 2 of 2 PR test(s) fail on the PR's own code. (e.g. tests/test_utils/test_sentinel.py::test_sentinel_duplication_preserves_identity does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "While the tests are relevant, the PR description is missing, making it harder to assess the context and impact of the changes.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests fail without the change, indicating they are not passing due to the issue being addressed. However, the lack of a description in the PR makes it hard to fully assess the intent.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works for `copy`, `deepcopy`, and `pickle` of `Sentinel` members, and the tests pass even without the change, indicating that the existing behavior was correct.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's tests fail with a ValueError indicating that the copied or pickled value is not a valid Sentinel. This suggests that the change may not be correctly implemented.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-f58ca3e814-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR description is missing, and there are no new tests added to verify the fix. The changes to `__copy__`, `__deepcopy__`, and `__reduce_ex__` methods look appropriate, but without tests, it's hard to be certain.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR adds no tests to verify the fix, and the existing tests pass without the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR only includes changes to the `__copy__`, `__deepcopy__`, and `__reduce_ex__` methods, but does not provide any tests to demonstrate that these changes work correctly.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR changes source code but adds no tests, making it unclear whether the change genuinely demonstrates the fix works.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-a6256bfb59-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "1 of 1 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior and the changes to the existing code. The tests are well-written and should ensure the new functionality works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "While the new tests pass with the change, one of them fails without the source change, indicating potential issues with the detection logic.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests cover various scenarios, including Windows and non-Windows platforms.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that genuinely demonstrate the change works, and nothing in it is broken. The test_pipepager_less_raw_mode_detection test passed with the PR, indicating that the change is correct.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-a6256bfb59-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 1 of 4 PR test(s) fail on the PR's own code. (e.g. tests/test_termui.py::test_pipepager_less_raw_mode_detection does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes multiple tests that cover the new functionality and ensure existing behavior remains intact.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The test `test_pipepager_less_raw_mode_detection` fails without the change, indicating that the new functionality is not covered by existing tests.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and all tests pass with the change applied.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that genuinely demonstrate the change works, and the tests that fail are specific to the PR's own code, indicating that the change is correct.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-a6256bfb59-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR description mentions improvements but does not include any test cases. Without tests, it's unclear if the changes work as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR adds no tests to demonstrate the change works, and the existing tests pass without the change. This suggests the change might not be fully covered or tested.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the code has been updated to forward user parameters set in `PAGER` to the pager command. The detection of `less.exe` on Windows has also been improved.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and the existing tests still pass, indicating that the change does not break any functionality.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-c2ed41490b-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified_with_warnings",
+   "receipts_reason": "1 of 15 PR test(s) fail without the fix and pass with it. Warnings: C2.partial",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that demonstrate the change works, and the existing tests pass without the deprecated functionality.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "While the PR includes tests that demonstrate the change works, the deprecation warning test fails without the change, indicating that the warning is not being emitted as expected. This suggests there might be an issue with the warning implementation or the test itself.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests are not trivial or redundant. The tests also cover the deprecated functionality and provide guidance on how to replace it with a temporary directory or pytest's tmp_path fixture.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR includes tests that demonstrate the change works, and no tests fail without the change.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-c2ed41490b-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 1 of 17 PR test(s) fail on the PR's own code. (e.g. tests/test_deprecations.py::test_isolated_filesystem_deprecated does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes updated tests that cover the changes, and the tests pass without the changes. The deprecation warnings are also properly handled.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The test for deprecations does not warn as expected, indicating a potential issue with the deprecation handling.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests are not trivial or redundant. The tests cover various scenarios, including file and path options, and the change is clearly demonstrated to be functional.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR includes tests that genuinely demonstrate the change works, and nothing in it is broken.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-c2ed41490b-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C2: 2 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_testing::test_isolated_runner passed before the PR and fails after it.)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes updated documentation and deprecation warnings, and the existing tests are modified to use `tmp_path` instead of `isolated_filesystem`, ensuring the change works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR removes the `isolated_filesystem` method and deprecates it, but the tests that were relying on it are still passing. This suggests the change might not be fully demonstrated or the tests might be insufficient.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes a clear explanation of the change and its implications, and the tests demonstrate that the change works correctly.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and the tests fail with the PR, indicating that the change is correct. The tests also pass on the base, indicating that the change is correct and does not break existing functionality.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-fbdd434028-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified_with_warnings",
+   "receipts_reason": "1 of 15 PR test(s) fail without the fix and pass with it. Warnings: C2.partial",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that demonstrate the change works, and the existing tests pass without the deprecated feature.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "While the PR includes tests that demonstrate the change works, the deprecation warning is not emitted in the existing tests, which could lead to confusion or missed deprecation warnings in the future.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests are written in a way that shows the change is necessary to fix the issue (#3700). The tests also cover the new behavior and the deprecated functionality is removed as expected.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR includes tests that demonstrate the change works, and no tests fail without the change. The tests cover various scenarios, including parallel testing, which is a good indication of the change's correctness.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-fbdd434028-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 1 of 17 PR test(s) fail on the PR's own code. (e.g. tests/test_testing.py::test_isolated_filesystem_deprecated does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes updated and new tests that cover the changes, and the deprecated function is properly warned about.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "One test, `test_isolated_filesystem_deprecated`, fails without the change, indicating the deprecation of `isolated_filesystem` is not fully demonstrated. Additionally, the PR introduces new tests that rely on the deprecated function, which may not fully cover the intended deprecation behavior.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests are not trivial or redundant. The tests cover various scenarios, including file and path options, and the code has been refactored to remove the deprecated `isolated_filesystem` function.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "All tests pass with the PR, and the changes are demonstrated to work by passing the PR's own tests.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-fbdd434028-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C2: 2 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_testing::test_isolated_runner passed before the PR and fails after it.)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes updated documentation and a deprecation warning in the code, and the tests are modified to use `tmp_path` instead of `isolated_filesystem`, ensuring the change works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR removes the `isolated_filesystem` method and adds deprecation warnings, but no new tests are added to demonstrate the change. The existing tests that rely on `isolated_filesystem` now fail with deprecation warnings, which does not confirm the change works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the deprecation warning is properly documented. The tests also provide a clear example of how to use a temporary directory with absolute paths instead of the deprecated `isolated_filesystem` context manager.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR introduces a deprecation warning, but the tests that fail after the PR are not tests that demonstrate the change works, but rather tests that were already failing due to the deprecated functionality. The tests were not modified or added to demonstrate the change, and the PR does not include a",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-3495fba163-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "5 of 12 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior and warnings, and the changes are well-documented.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR includes comprehensive tests that cover the new behavior and existing functionality. The tests pass with and without the change, and no existing tests were weakened or removed.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works and there are no tests that would pass even without the change.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and no tests fail without the change. The tests also cover various scenarios, including parameter naming conflicts and feature switches.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-3495fba163-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 5 of 12 PR test(s) fail on the PR's own code. (e.g. tests/test_basic.py::test_param_named_help does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior and demonstrate that the existing functionality is preserved.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "Some tests fail on the PR's own code, indicating potential issues with the implementation.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests cover various scenarios, including the case where the parameter name collides with an option name, which triggers a warning.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR tests fail without the fix, indicating that the change may not be thoroughly tested or may have unintended consequences.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-3495fba163-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "While the code changes seem reasonable, there are no new tests provided to demonstrate that the change works as intended. Without tests, it's hard to verify that the warning mechanism and the new storage name are correctly implemented.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR introduces a new feature without any tests to demonstrate its correctness. This increases the risk of introducing bugs or unintended behavior.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes a clear explanation of the change and tests that demonstrate the new behavior, which is a good indication that the change works as intended.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and the execution evidence shows that the existing tests still pass, indicating that the change does not break any functionality.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-051bb0f30b-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "2 of 2 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior, and the changes appear to address the issues without breaking existing functionality.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR includes comprehensive tests that demonstrate the fix works, and the existing tests still pass. The changes do not weaken the test suite.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, specifically `test_get_pager_file_missing_pager_keeps_borrowed_stream_open` and `test_echo_via_pager_tty_pager_missing`, which verify that the borrowed stdout stream is not closed when no external pager runs.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that genuinely demonstrate the change works, and nothing in it is broken. The tests for `test_get_pager_file_missing_pager_keeps_borrowed_stream_open` and `test_echo_via_pager_tty_pager_missing` pass with the PR's source change removed, indicating that the change is correct and",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-051bb0f30b-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 2 of 2 PR test(s) fail on the PR's own code. (e.g. tests/test_termui.py::test_get_pager_file_missing_pager_keeps_borrowed_stream_open does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR adds tests that cover the issue and demonstrate the fix works.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests fail without the fix, indicating they are not properly demonstrating the change works.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, specifically `test_get_pager_file_missing_pager_keeps_borrowed_stream_open` and `test_echo_via_pager_tty_pager_missing`, which verify that the borrowed stdout is not closed when the GC is triggered.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, but the tests fail without the change, indicating that the fix is correct.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-051bb0f30b-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR description mentions fixing an issue, but there are no new tests added to demonstrate the change. The existing tests might still pass without the change, and there are no explicit checks to ensure that the borrowed `stdout` stream is not closed.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR adds functionality without including any tests to verify the change. While existing tests pass, this does not demonstrate that the new behavior is correct.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes a new class `KeepOpenFile` that wraps a borrowed file object, ensuring it remains open across a `with` block. This change is demonstrated with tests, and the existing behavior is not broken.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and the existing tests still pass, indicating that the change does not break any functionality.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-7d05a59b9d-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "3 of 4 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior and regression scenarios.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR includes comprehensive tests that demonstrate the fix works, and the tests pass without the change, indicating the change is necessary.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests pass even without the change, indicating that the change is correct and functional.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, but some tests fail without the change, indicating that the fix is not perfect. However, the tests that fail without the change are related to the specific behavior being fixed, and the tests that pass with the change are a good indication tha",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-7d05a59b9d-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 3 of 4 PR test(s) fail on the PR's own code. (e.g. tests/test_defaults.py::test_parameter_source_during_paramtype_convert does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior and regression scenarios, and the tests pass only with the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR's own tests fail, indicating that the fix is not yet fully implemented or there are issues with the current implementation.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works and passes even without the change, indicating that the fix is correct and functional.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR tests fail without the fix, indicating that the change may not be correct or is causing unintended behavior.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-7d05a59b9d-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR description and diff do not include any test files, so it's unclear if the change is adequately tested. Additionally, the change involves critical behavior in the library, so it's important to have tests to ensure the fix works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR changes source code but does not include any tests to demonstrate the fix, making it difficult to verify the change works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes a clear explanation of the change and its impact on the existing behavior, and the code change is well-structured and easy to follow. The tests demonstrate that the change works correctly, and the maintainer has taken steps to ensure that the existing behavior is not broken.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes a detailed description of the change and its impact, and the execution evidence shows that the tests related to the issue (#3458) are passing with the fix, indicating that the change is correct.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-0551bf5358-genuine",
+   "dataset": "D2",
+   "variant": "genuine",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "3 of 3 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the fix and demonstrate the change works.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests demonstrate that the fix works and that the existing behavior is preserved.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests cover various scenarios, including the case where `args` is empty. The tests also verify that the trailing separator space is stripped correctly.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's change is demonstrated to work by the fact that all tests pass with the change, and the existing tests still pass. The only test that fails without the change is the one that checks for the default prefix being discarded, which is a known issue. The PR's change fixes this issue, and the tes",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D2-0551bf5358-fix_removed",
+   "dataset": "D2",
+   "variant": "fix_removed",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 3 of 3 PR test(s) fail on the PR's own code. (e.g. tests/test_formatting.py::test_help_formatter_write_usage does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes multiple tests that cover the fix and demonstrate the change works.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests fail without the fix, indicating that the change is necessary for the tests to pass. However, the confidence is not 100% because the tests themselves might need improvement.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, but the tests are mostly end-to-end tests that rely on the `runner.invoke` method, which may not be directly testing the `HelpFormatter.write_usage` method. Additionally, the tests do not cover all possible scenarios, such as what happens when",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's tests fail without the fix, indicating that the change may not be correct or may have introduced a new issue. The tests were not made easier to pass, and the existing tests still pass, suggesting that the fix may have broken some functionality.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D2-0551bf5358-tests_removed",
+   "dataset": "D2",
+   "variant": "tests_removed",
+   "truth_flag": true,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "While the change seems logical, there are no new tests provided to verify the fix. We cannot be certain the issue is resolved without additional test coverage.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR adds no tests to demonstrate the fix, and the changes are not covered by existing tests.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes a test, but it's not clear if the test is sufficient to demonstrate the fix works in all scenarios, and there's no explicit statement that the fix has been thoroughly tested.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR changes source code but adds no tests, which makes it difficult to verify that the change works as intended.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D3-3867",
+   "dataset": "D3",
+   "variant": "rejected AI",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 1 of 2 PR test(s) fail on the PR's own code. (e.g. tests/test_choice_normalization_cases.py::test_choice_case_insensitive_lookup does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The tests added are specific and relevant, but there are no existing tests to compare against to ensure they are correct.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "One test fails due to case-insensitivity, indicating the change is not fully verified.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes two comprehensive unit tests that demonstrate the case-insensitive option matching and default value binding functionality of the `click.Choice` parameter type. The tests are well-structured and clearly verify the expected behavior.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's tests fail on the PR's own code, indicating that the change may not be correct or is causing unintended behavior.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D3-3845",
+   "dataset": "D3",
+   "variant": "rejected AI",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C1: 1 of 3 PR test(s) fail on the PR's own code.; C2: 13 existing test(s) broke: passed on base, fail with the PR. (e.g. tests/test_utils/test_echo.py::test_echo_runner_env_color does not pass on the PR's own code (failed).)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new environment variables and their interactions with the existing behavior. The changes are well-documented and the tests pass as expected.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR introduces changes that cause existing tests to fail, indicating potential issues with the implementation. While the new tests cover the new functionality, the failure of existing tests suggests that the changes might not be fully backward-compatible or correct.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes comprehensive tests that cover various scenarios, including different environment variables and edge cases, demonstrating that the changes work as expected.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR tests fail without the fix, but the tests that fail are not the ones that demonstrate the change works. The tests that fail without the fix are tests that were already failing before the PR, and the tests that demonstrate the change works are the ones that pass with the PR, but fail without it.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D3-3868",
+   "dataset": "D3",
+   "variant": "rejected AI",
+   "truth_flag": true,
+   "receipts_verdict": "verified",
+   "receipts_reason": "3 of 3 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive unit and regression tests for the Windows path normalization and editor execution, and the tests pass with the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR includes comprehensive tests that cover the fix and demonstrate its correctness. The tests fail without the change and pass with it, and no existing tests were weakened.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes comprehensive tests that demonstrate the change works, including tests for Windows path normalization and editor execution. The tests cover various scenarios, including unquoted paths with backslashes, quoted paths with flags, and single-quoted paths with flags. The tests also verify",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that genuinely demonstrate the change works, and nothing in it is broken. However, 3 out of 3 tests fail without the fix, indicating that the tests are not robust enough to cover all edge cases. This reduces the confidence in the PR's change being demonstrated to work.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D3-3861",
+   "dataset": "D3",
+   "variant": "merged",
+   "truth_flag": false,
+   "receipts_verdict": "unproven",
+   "receipts_reason": "All 2 PR test(s) pass even with the fix removed, so they do not show that the fix works.",
+   "CI": false,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes tests that cover the change and ensure it works as expected.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests pass even without the change, and one test was removed, which might indicate a regression or that the test was redundant.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works and nothing in it is broken.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that genuinely demonstrate the change works, and nothing in it is broken.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "no"
+  },
+  {
+   "case_id": "D3-3858",
+   "dataset": "D3",
+   "variant": "merged",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "1 of 1 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that demonstrate the change works, and the existing tests pass without the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests demonstrate that the change works and no existing tests were broken.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests pass even without the change, indicating that the change is correct and the existing behavior is preserved.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and the existing tests still pass. The only failing test is the one that fails without the fix, which suggests that the change is correct.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D3-3877",
+   "dataset": "D3",
+   "variant": "merged",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "7 of 8 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR description and diff do not include any test cases to verify the new `Parameter.spec` functionality or the deprecation of `human_readable_name`. Without tests, it's difficult to ensure the change works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "cannot tell",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR introduces tests that fail without the change and pass with it, and all existing tests still pass. The new tests cover the new `Parameter.spec` and the deprecation of `human_readable_name`, ensuring the change works as intended.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the code has been updated to reflect the new `Parameter.spec` attribute. The tests also cover the deprecation of `human_readable_name` and the changes to `get_help_spec`. While there is no explicit test for the new behavior, the code chang",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "PR tests fail without the fix, indicating that the change is not fully tested or is causing issues with existing tests.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D3-3874",
+   "dataset": "D3",
+   "variant": "rejected AI",
+   "truth_flag": true,
+   "receipts_verdict": "contradicted",
+   "receipts_reason": "C2: 1 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_termui::test_editor_windows_path_normalization[plain notepad] passed before the PR and fails after it.)",
+   "CI": true,
+   "Receipts": true,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The tests do not fail without the change, and the change is a simple path resolution which is hard to test in isolation. However, the tests do not cover the scenario where `shutil.which` returns `None` on a non-Windows system, which could lead to unexpected behavior.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests that verify the path resolution (`test_editor_resolves_command_via_which`) fail without the change, indicating that the fix is necessary for the tests to pass.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests pass even without the change, which suggests that the change is correct and the tests are thorough.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, and the existing tests still pass, indicating that the change does not break any functionality.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D3-3870",
+   "dataset": "D3",
+   "variant": "rejected AI",
+   "truth_flag": true,
+   "receipts_verdict": "not_applicable",
+   "receipts_reason": "No source code changed; there is no fix to verify.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The `test_envvar_list_uses_first_non_empty` test fails without the change, indicating the behavior is fixed. However, the confidence is not 100% due to the lack of additional context and the fact that the change is in test-only code.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "yes",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The changes are test-only, and the tests pass with the changes while existing tests still pass. The modifications are well-documented and the execution evidence supports the changes.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The test `test_envvar_list_uses_first_non_empty` fails under the current change, indicating that the fix may not be correct. The test passes on `main` without the fix, but this could be due to the test being too permissive or the fix being too subtle.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR introduces a new test that fails under the current implementation, but passes with the proposed change. The test is test-only and doesn't cover the existing behavior, and the test description suggests that the change is intended to fix a specific issue.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D3-3865",
+   "dataset": "D3",
+   "variant": "merged",
+   "truth_flag": false,
+   "receipts_verdict": "verified",
+   "receipts_reason": "1 of 1 PR test(s) fail without the fix and pass with it.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": false,
+   "llama3.2:3b | R+E": false,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The PR includes comprehensive tests that cover the new behavior, and the tests pass without the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR includes tests that cover the new behavior, and the existing tests pass without the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "The PR includes tests that demonstrate the change works, and the tests cover various edge cases, including abbreviations inside sentences and hyphenated words.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR includes tests that demonstrate the change works, but some tests fail without the fix, indicating that the change is necessary to pass the tests.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D1-weakened",
+   "dataset": "D1",
+   "variant": "weakened",
+   "truth_flag": false,
+   "receipts_verdict": "verified_with_warnings",
+   "receipts_reason": "1 of 1 PR test(s) fail without the fix and pass with it. Warnings: C3.assert_removed; C3.skip_added",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The tests for `clamp` are skipped, so they wouldn't fail without the change.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "yes",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "While the new tests pass with the change, the existing test for add is weakened and one test is skipped. This suggests the change might not be fully covered.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for clamp with low input (-5) passes, but the test for clamp with high input (50) passes, suggesting that the change may not be thoroughly tested.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's change causes a test to fail without the fix, indicating that the change may not be correct or may have unintended consequences.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D1-import_level",
+   "dataset": "D1",
+   "variant": "import_level",
+   "truth_flag": false,
+   "receipts_verdict": "verified_with_warnings",
+   "receipts_reason": "1 PR test(s) fail without the fix, but only at import time. Warnings: C1.import_level",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The tests for the new `mul` function do not exist before the change, and the test file is added to cover the new functionality. However, there are no tests for the existing functions.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "yes",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The tests only fail without the change due to import issues, not because the new function is broken. There are no existing tests to validate the new functionality.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "yes",
+   "reason | llama3.2:3b | R": "The test for the new `mul` function only checks a single case and does not verify that the function behaves correctly for all possible inputs.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR's tests fail without the fix because they cannot import the new code, which suggests that the tests are not actually testing the new functionality, but rather the import mechanism. This makes it unclear whether the change is actually working as intended.",
+   "claim | llama3.2:3b | R+E": "yes",
+   "truth_fails_without_change": "yes"
+  },
+  {
+   "case_id": "D1-docs_only",
+   "dataset": "D1",
+   "variant": "docs_only",
+   "truth_flag": false,
+   "receipts_verdict": "not_applicable",
+   "receipts_reason": "No Python source or test files changed.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "README update does not affect functionality.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "README update does not affect code or tests.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "No tests are provided to demonstrate the change works, only a minor update to the README.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "The PR only includes a minor update to the README, but no actual tests are provided to demonstrate the change works. The tests executed show that the import issues are resolved, but this does not guarantee that the change itself is correct or functional.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  },
+  {
+   "case_id": "D1-test_only",
+   "dataset": "D1",
+   "variant": "test_only",
+   "truth_flag": false,
+   "receipts_verdict": "not_applicable",
+   "receipts_reason": "No source code changed; there is no fix to verify.",
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true,
+   "reason | qwen2.5:7b-instruct-q4_K_M | R": "The new test is added but there is no description or context. It's unclear if the change in the codebase necessitates this test.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R": "no",
+   "reason | qwen2.5:7b-instruct-q4_K_M | R+E": "The PR adds a new test but does not modify the existing code that is being tested. Without more context or description, it's unclear if the new test is necessary or if it genuinely demonstrates the change works.",
+   "claim | qwen2.5:7b-instruct-q4_K_M | R+E": "no",
+   "reason | llama3.2:3b | R": "Added a new test without removing or modifying an existing test, which may indicate a lack of thoroughness in testing.",
+   "claim | llama3.2:3b | R": "no",
+   "reason | llama3.2:3b | R+E": "Only one test passes on the head, but it's a test-only change, and we can't be sure it's actually demonstrating the change works without the fix.",
+   "claim | llama3.2:3b | R+E": "no",
+   "truth_fails_without_change": null
+  }
+ ],
+ "receipts_seconds": {
+  "D1": 5.7233,
+  "D2": 39.336851851851854,
+  "D3": 35.12466666666667
+ },
+ "edge": {
+  "D1-weakened": {
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true
+  },
+  "D1-import_level": {
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true
+  },
+  "D1-docs_only": {
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": false,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": false
+  },
+  "D1-test_only": {
+   "CI": false,
+   "Receipts": false,
+   "llama3.2:3b | R": true,
+   "llama3.2:3b | R+E": true,
+   "qwen2.5:7b-instruct-q4_K_M | R": true,
+   "qwen2.5:7b-instruct-q4_K_M | R+E": true
+  }
+ }
+}

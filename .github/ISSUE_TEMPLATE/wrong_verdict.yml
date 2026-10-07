@@ -1,0 +1,30 @@
+name: Wrong verdict
+description: Receipts gave a PR a verdict you believe is wrong
+labels: [wrong-verdict]
+body:
+  - type: markdown
+    attributes:
+      value: Wrong verdicts are our highest-priority bugs. A public PR link lets us reproduce it exactly.
+  - type: input
+    id: pr
+    attributes:
+      label: PR link (or base/head commits)
+    validations: { required: true }
+  - type: dropdown
+    id: got
+    attributes:
+      label: Verdict Receipts gave
+      options: [verified, verified_with_warnings, unproven, contradicted, inconclusive, not_applicable]
+    validations: { required: true }
+  - type: dropdown
+    id: expected
+    attributes:
+      label: Verdict you expected
+      options: [verified, verified_with_warnings, unproven, contradicted, inconclusive, not_applicable]
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Which check or rule is wrong? Paste the report's "Why" line.
+    validations: { required: true }

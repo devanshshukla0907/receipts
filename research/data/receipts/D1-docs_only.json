@@ -1,0 +1,57 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:17:20.237753Z",
+ "verdict": "not_applicable",
+ "rule": {
+  "rule": 1,
+  "verdict": "not_applicable",
+  "reason": "No Python source or test files changed."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\research\\work\\calc",
+  "base_ref": "main",
+  "head_ref": "docs_only",
+  "base_sha": "ae24562a5c85b9db6cd3665f48c2b8a4b091b7a2",
+  "head_sha": "bafe45d509ea2ccbcb98edfd02b6ac85a9d8ed3e",
+  "merge_base_sha": "ae24562a5c85b9db6cd3665f48c2b8a4b091b7a2",
+  "source_files": [],
+  "test_files": [],
+  "other_files": [
+   "README.md"
+  ],
+  "pr_test_ids": []
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": "docs",
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "skipped",
+   "summary": "No existing test file was modified or deleted.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 0,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 0.0,
+ "backend": "subprocess"
+}

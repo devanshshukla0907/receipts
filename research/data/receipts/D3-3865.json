@@ -1,0 +1,130 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:40:57.787756Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "1 of 1 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "6d5bac5c712195cbfa9666ba0ecbf0573cdea356",
+  "head_ref": "f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e",
+  "base_sha": "6d5bac5c712195cbfa9666ba0ecbf0573cdea356",
+  "head_sha": "f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e",
+  "merge_base_sha": "6d5bac5c712195cbfa9666ba0ecbf0573cdea356",
+  "source_files": [
+   "src/click/utils.py"
+  ],
+  "test_files": [
+   "tests/test_utils/test_make_default_short_help.py"
+  ],
+  "other_files": [
+   "CHANGES.md"
+  ],
+  "pr_test_ids": [
+   "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "1 of 1 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'Weigh apples vs.' == 'Weigh apples vs. pears.' - Weigh apples vs. pears. ? ------- + Weigh apples vs."
+    }
+   ],
+   "duration_seconds": 4.761,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.058
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'Weigh apples vs.' == 'Weigh apples vs. pears.' - Weigh apples vs. pears. ? ------- + Weigh apples vs.",
+      "duration_seconds": 0.06
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 1,
+    "revealing_behavioural": 1,
+    "revealing_import_level": 0,
+    "pass_without_fix": 0,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "68 related existing test(s) in 3 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 14.087,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 3,
+    "files_compared": 3,
+    "files_not_covered": 0,
+    "passed_on_base": 68,
+    "regressions": 0,
+    "selected": "tests/test_deprecations.py, tests/test_utils/test_echo.py, tests/test_testing.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.183,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.491,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 20.252,
+ "backend": "subprocess"
+}

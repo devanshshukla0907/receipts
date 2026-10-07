@@ -1,0 +1,54 @@
+# Trusted half: posts the report as a PR comment. Runs from the default branch,
+# NEVER checks out or executes PR code, and treats the artifact as untrusted:
+#
+# * the PR number is accepted only if that PR's current head SHA equals the SHA
+#   the Receipts run was triggered for, so a malicious PR cannot redirect the
+#   comment to a different PR;
+# * the body is size-capped and posted via --body-file (no shell interpolation).
+name: Receipts comment
+
+on:
+  workflow_run:
+    workflows: [Receipts]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: receipts-report
+          path: receipts-out
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post or update comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr="$(tr -cd '0-9' < receipts-out/pr_number | head -c 10)"
+          [ -n "$pr" ] || { echo "no PR number"; exit 0; }
+          actual="$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)"
+          if [ "$actual" != "$RUN_SHA" ]; then
+            echo "::warning::PR #$pr head is $actual, run was for $RUN_SHA; not commenting."
+            exit 0
+          fi
+          head -c 60000 receipts-out/report.md > body.md
+          marker='<!-- receipts-report -->'
+          existing="$(gh api "repos/$REPO/issues/$pr/comments" --paginate \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty")"
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$pr/comments" -F body=@body.md > /dev/null
+          fi

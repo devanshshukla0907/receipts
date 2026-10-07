@@ -1,0 +1,22 @@
+name: Bug report
+description: Receipts crashed or behaved unexpectedly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations: { required: true }
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The `receipts ...` command and its output (use --format json if you can).
+      render: text
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: receipts version / OS / Python
+      placeholder: "0.1.0 / Ubuntu 24.04 / 3.12"
+    validations: { required: true }

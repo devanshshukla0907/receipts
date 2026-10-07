@@ -1,0 +1,281 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:40:12.414101Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "7 of 8 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+  "head_ref": "9f0bcdf0d868edfc71435cd0aac2dcc08cf94828",
+  "base_sha": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+  "head_sha": "9f0bcdf0d868edfc71435cd0aac2dcc08cf94828",
+  "merge_base_sha": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+  "source_files": [
+   "src/click/core.py"
+  ],
+  "test_files": [
+   "tests/test_arguments.py",
+   "tests/test_deprecations.py",
+   "tests/test_options.py"
+  ],
+  "other_files": [
+   "CHANGES.md",
+   "docs/parameters.md",
+   "docs/upgrade-guides.md"
+  ],
+  "pr_test_ids": [
+   "tests/test_arguments.py::test_spec_and_help_spec",
+   "tests/test_arguments.py::test_help_spec_matches_help_record",
+   "tests/test_deprecations.py::test_parameter_human_readable_name_deprecated",
+   "tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated",
+   "tests/test_deprecations.py::test_parameter_subclass_without_override_is_silent",
+   "tests/test_options.py::test_spec",
+   "tests/test_options.py::test_spec_with_explicit_name",
+   "tests/test_options.py::test_deprecated_warning"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "7 of 8 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_arguments.py::test_spec_and_help_spec passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AttributeError: 'Argument' object has no attribute 'spec'"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_arguments.py::test_help_spec_matches_help_record passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AttributeError: 'Argument' object has no attribute 'get_help_spec'. Did you mean: 'get_help_record'?"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_deprecations.py::test_parameter_human_readable_name_deprecated passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: []."
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: []."
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_options.py::test_spec passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AttributeError: 'Option' object has no attribute 'spec'"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_options.py::test_spec_with_explicit_name passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AttributeError: 'Option' object has no attribute 'spec'"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_options.py::test_deprecated_warning passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "assert \"option '--my-option' is deprecated\" in \"DeprecationWarning: The option 'my_option' is deprecated.\\nhello\\n\" + where \"DeprecationWarning: The option 'my_option' is deprecated.\\nhello\\n\" = <Result okay>.output"
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_deprecations.py::test_parameter_subclass_without_override_is_silent passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 7.933,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_arguments.py::test_spec_and_help_spec",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.006
+     },
+     {
+      "node_id": "tests/test_arguments.py::test_help_spec_matches_help_record",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_parameter_human_readable_name_deprecated",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_parameter_subclass_without_override_is_silent",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.006
+     },
+     {
+      "node_id": "tests/test_options.py::test_spec",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.008
+     },
+     {
+      "node_id": "tests/test_options.py::test_spec_with_explicit_name",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.001
+     },
+     {
+      "node_id": "tests/test_options.py::test_deprecated_warning",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.005
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_arguments.py::test_spec_and_help_spec",
+      "outcome": "failed",
+      "message": "AttributeError: 'Argument' object has no attribute 'spec'",
+      "duration_seconds": 0.007
+     },
+     {
+      "node_id": "tests/test_arguments.py::test_help_spec_matches_help_record",
+      "outcome": "failed",
+      "message": "AttributeError: 'Argument' object has no attribute 'get_help_spec'. Did you mean: 'get_help_record'?",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_parameter_human_readable_name_deprecated",
+      "outcome": "failed",
+      "message": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: [].",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_parameter_human_readable_name_override_deprecated",
+      "outcome": "failed",
+      "message": "Failed: DID NOT WARN. No warnings of type (<class 'DeprecationWarning'>,) were emitted. Emitted warnings: [].",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_deprecations.py::test_parameter_subclass_without_override_is_silent",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_options.py::test_spec",
+      "outcome": "failed",
+      "message": "AttributeError: 'Option' object has no attribute 'spec'",
+      "duration_seconds": 0.011
+     },
+     {
+      "node_id": "tests/test_options.py::test_spec_with_explicit_name",
+      "outcome": "failed",
+      "message": "AttributeError: 'Option' object has no attribute 'spec'",
+      "duration_seconds": 0.001
+     },
+     {
+      "node_id": "tests/test_options.py::test_deprecated_warning",
+      "outcome": "failed",
+      "message": "assert \"option '--my-option' is deprecated\" in \"DeprecationWarning: The option 'my_option' is deprecated.\\nhello\\n\" + where \"DeprecationWarning: The option 'my_option' is deprecated.\\nhello\\n\" = <Result okay>.output",
+      "duration_seconds": 0.007
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 8,
+    "revealing_behavioural": 7,
+    "revealing_import_level": 0,
+    "pass_without_fix": 1,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "192 related existing test(s) in 4 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 16.268,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 4,
+    "files_compared": 4,
+    "files_not_covered": 0,
+    "passed_on_base": 192,
+    "regressions": 0,
+    "selected": "tests/test_deprecations.py, tests/test_defaults.py, tests/test_shell_completion.py, tests/test_context.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "3 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.826,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 3,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 2 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.505,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 2,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 26.437,
+ "backend": "subprocess"
+}

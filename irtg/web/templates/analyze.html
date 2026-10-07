@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Analyze{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Is this PR's fix real?</h1>
+  <p class="lead">Receipts removes the PR's code change and reruns the PR's own tests. A real fix has a
+    test that fails without it. Rule-based verdicts, every one backed by executed tests.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" class="tab active" aria-selected="true" data-tab="gh">GitHub</button>
+    <button role="tab" class="tab" aria-selected="false" data-tab="local">Local repository</button>
+  </div>
+
+  <form id="gh-form" class="card tabpanel" data-panel="gh" autocomplete="off">
+    <label for="target">GitHub pull request or repository</label>
+    <div class="row">
+      <input id="target" name="target" type="text" required
+             placeholder="owner/repo#123, https://github.com/owner/repo/pull/123, or owner/repo">
+      <button class="btn primary" type="submit" id="analyze-btn">Analyze</button>
+    </div>
+    <p class="hint">A PR link starts an analysis right away. A repository opens its pull request list.</p>
+    <div class="examples">
+      <span class="muted">Try:</span>
+      <button type="button" class="chip-btn" data-example="pallets/click">pallets/click</button>
+      <button type="button" class="chip-btn" data-example="psf/requests">psf/requests</button>
+      <button type="button" class="chip-btn" data-example="pallets/flask">pallets/flask</button>
+    </div>
+  </form>
+
+  <form id="local-form" class="card tabpanel" data-panel="local" hidden autocomplete="off">
+    <div class="grid3">
+      <div><label for="lpath">Repository path</label>
+        <input id="lpath" required placeholder="C:\path\to\repo"></div>
+      <div><label for="lbase">Base (target branch)</label>
+        <input id="lbase" required value="main"></div>
+      <div><label for="lhead">Head (PR branch)</label>
+        <input id="lhead" required value="HEAD"></div>
+    </div>
+    <div class="row end"><button class="btn primary" type="submit">Analyze local change</button></div>
+    <p class="hint">Uses this machine's Python. Good for offline demos: <code>receipts demo --path DIR</code>
+      creates a sample repo with 10 kinds of PR.</p>
+  </form>
+
+  <div class="callout warn" id="exec-warning" hidden>
+    <strong>Heads up:</strong> in <em>local</em> mode the PR's tests run on this computer. Only analyze PRs you
+    would run yourself, or switch to <a href="/settings#run">static-only or Docker mode</a>.
+  </div>
+</section>
+
+<section>
+  <div class="stats" id="stats" aria-label="Verdict totals"></div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>Recent analyses</h2>
+    <a href="/history" class="btn ghost small">See all</a>
+  </div>
+  <div id="recent" class="list"><div class="skeleton"></div></div>
+</section>
+{% endblock %}

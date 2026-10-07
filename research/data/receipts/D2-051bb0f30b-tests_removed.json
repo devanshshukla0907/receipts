@@ -1,0 +1,104 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:34:30.918172Z",
+ "verdict": "unproven",
+ "rule": {
+  "rule": 6,
+  "verdict": "unproven",
+  "reason": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+  "head_ref": "cb11d7ec67a69d41246db82ea06c643c8072e05d",
+  "base_sha": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+  "head_sha": "cb11d7ec67a69d41246db82ea06c643c8072e05d",
+  "merge_base_sha": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+  "source_files": [
+   "src/click/_termui_impl.py",
+   "src/click/utils.py"
+  ],
+  "test_files": [],
+  "other_files": [
+   "CHANGES.rst"
+  ],
+  "pr_test_ids": []
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "unproven",
+   "summary": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "findings": [
+    {
+     "code": "C1.no_tests",
+     "message": "No test functions were added or modified by this PR.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "303 related existing test(s) in 2 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 18.452,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 2,
+    "files_compared": 2,
+    "files_not_covered": 0,
+    "passed_on_base": 303,
+    "regressions": 0,
+    "selected": "tests/test_utils.py, tests/test_termui.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "skipped",
+   "summary": "No existing test file was modified or deleted.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 0,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 1.183,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 20.114,
+ "backend": "subprocess"
+}

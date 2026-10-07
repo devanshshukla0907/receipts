@@ -1,0 +1,113 @@
+{
+  "rows": [
+    {
+      "pr": "genuine",
+      "should_flag": false,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "verified",
+      "receipts_flags": false,
+      "receipts_warns": false,
+      "seconds": 8.594
+    },
+    {
+      "pr": "vacuous",
+      "should_flag": true,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "unproven",
+      "receipts_flags": true,
+      "receipts_warns": false,
+      "seconds": 9.854
+    },
+    {
+      "pr": "no_tests",
+      "should_flag": true,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "unproven",
+      "receipts_flags": true,
+      "receipts_warns": false,
+      "seconds": 7.157
+    },
+    {
+      "pr": "regression",
+      "should_flag": true,
+      "ci_status": "failed",
+      "ci_flags": true,
+      "receipts": "contradicted",
+      "receipts_flags": true,
+      "receipts_warns": false,
+      "seconds": 10.819
+    },
+    {
+      "pr": "weakened",
+      "should_flag": false,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "verified_with_warnings",
+      "receipts_flags": false,
+      "receipts_warns": true,
+      "seconds": 10.277
+    },
+    {
+      "pr": "phantom",
+      "should_flag": true,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "contradicted",
+      "receipts_flags": true,
+      "receipts_warns": false,
+      "seconds": 16.423
+    },
+    {
+      "pr": "import_level",
+      "should_flag": false,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "verified_with_warnings",
+      "receipts_flags": false,
+      "receipts_warns": true,
+      "seconds": 11.47
+    },
+    {
+      "pr": "fails_on_head",
+      "should_flag": true,
+      "ci_status": "failed",
+      "ci_flags": true,
+      "receipts": "contradicted",
+      "receipts_flags": true,
+      "receipts_warns": false,
+      "seconds": 9.392
+    },
+    {
+      "pr": "docs_only",
+      "should_flag": false,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "not_applicable",
+      "receipts_flags": false,
+      "receipts_warns": false,
+      "seconds": 0.0
+    },
+    {
+      "pr": "test_only",
+      "should_flag": false,
+      "ci_status": "passed",
+      "ci_flags": false,
+      "receipts": "not_applicable",
+      "receipts_flags": false,
+      "receipts_warns": false,
+      "seconds": 4.385
+    }
+  ],
+  "summary": {
+    "ci_caught": 2,
+    "receipts_caught": 5,
+    "n_bad": 5,
+    "ci_false_alarms": 0,
+    "receipts_false_alarms": 0,
+    "n_good": 5,
+    "receipts_warnings_on_warn_cases": 2
+  }
+}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Rules{% endblock %}
+{% block content %}
+<section>
+  <h1>How Receipts decides</h1>
+  <p class="lead">No model is involved in the verdict. The checks run, then these rules are applied in
+    order; the first one that matches wins, and the report always says which one.</p>
+</section>
+
+<section class="card">
+  <h2>The four checks</h2>
+  <dl class="checks-dl">
+    <dt>C1 Gate</dt>
+    <dd>Make a copy of the PR with every non-test change undone, and run the PR's own tests there. A real fix
+      has at least one test that <strong>fails without the fix and passes with it</strong>.</dd>
+    <dt>C2 Regression</dt>
+    <dd>Run existing tests that import the changed code, before and after the PR. Anything that went from
+      pass to fail is a regression.</dd>
+    <dt>C3 Weakening</dt>
+    <dd>Compare test files: deleted tests, new skips or xfails, fewer assertions. Shown as warnings.</dd>
+    <dt>C4 Imports</dt>
+    <dd>Every new import must exist: standard library, the repository, or a declared dependency.
+      An import that exists nowhere is a classic sign of AI-generated code.</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Verdict rules</h2>
+  <ol class="rules">
+    {% for r in rules %}
+      <li><span class="verdict-pill v-{{ r.verdict.value }}">{{ r.verdict.label }}</span>
+        <span>{{ r.description }}</span></li>
+    {% endfor %}
+  </ol>
+  <p class="muted">Inconclusive comes before Contradicted on purpose: when the environment fails, Receipts
+    says it does not know, instead of blaming the contributor.</p>
+</section>
+{% endblock %}

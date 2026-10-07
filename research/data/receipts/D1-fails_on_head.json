@@ -1,0 +1,114 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:17:19.744735Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 1 of 1 PR test(s) fail on the PR's own code. (e.g. tests/test_calc.py::test_clamp_high does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\research\\work\\calc",
+  "base_ref": "main",
+  "head_ref": "fails_on_head",
+  "base_sha": "ae24562a5c85b9db6cd3665f48c2b8a4b091b7a2",
+  "head_sha": "3536d8e73aae560d4ae61c2fd72f29ebfa9027fe",
+  "merge_base_sha": "ae24562a5c85b9db6cd3665f48c2b8a4b091b7a2",
+  "source_files": [
+   "calc/__init__.py"
+  ],
+  "test_files": [
+   "tests/test_calc.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_calc.py::test_clamp_high"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": "fix",
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "1 of 1 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_calc.py::test_clamp_high does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "assert 10 == 11 + where 10 = clamp(50, 0, 10)"
+    }
+   ],
+   "duration_seconds": 1.602,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_calc.py::test_clamp_high",
+      "outcome": "failed",
+      "message": "assert 10 == 11 + where 10 = clamp(50, 0, 10)",
+      "duration_seconds": 0.002
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "2 related existing test(s) in 1 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 2.889,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 1,
+    "files_compared": 1,
+    "files_not_covered": 0,
+    "passed_on_base": 2,
+    "regressions": 0,
+    "selected": "tests/test_calc.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.137,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "The PR adds no new imports.",
+   "findings": [],
+   "duration_seconds": 0.397,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 0,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 5.401,
+ "backend": "subprocess"
+}

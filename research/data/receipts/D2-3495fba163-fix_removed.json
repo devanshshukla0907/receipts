@@ -1,0 +1,208 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:33:24.014977Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 5 of 12 PR test(s) fail on the PR's own code. (e.g. tests/test_basic.py::test_param_named_help does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "8a4ce842564ae94ab050062db8525196ad476c19",
+  "head_ref": "d1dac361e030d6539aaae0b9017b2099bf75090b",
+  "base_sha": "8a4ce842564ae94ab050062db8525196ad476c19",
+  "head_sha": "d1dac361e030d6539aaae0b9017b2099bf75090b",
+  "merge_base_sha": "8a4ce842564ae94ab050062db8525196ad476c19",
+  "source_files": [],
+  "test_files": [
+   "tests/test_basic.py",
+   "tests/test_info_dict.py",
+   "tests/test_options.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_basic.py::test_param_named_help",
+   "tests/test_basic.py::test_param_squatting_help_option_name",
+   "tests/test_basic.py::test_option_reusing_help_flag",
+   "tests/test_info_dict.py::test_parameter",
+   "tests/test_info_dict.py::test_command",
+   "tests/test_info_dict.py::test_context",
+   "tests/test_info_dict.py::test_paramtype_no_name",
+   "tests/test_info_dict.py::test_argument_to_info_dict_help",
+   "tests/test_info_dict.py::test_argument_to_info_dict_nargs",
+   "tests/test_info_dict.py::test_command_to_info_dict_multiple_arguments",
+   "tests/test_options.py::test_argument_sharing_param_name_warning",
+   "tests/test_options.py::test_options_sharing_name_no_warning"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "5 of 12 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_basic.py::test_param_named_help does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'help' == '_click_default_help' - _click_default_help + help"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_basic.py::test_param_squatting_help_option_name does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted. Emitted warnings: []."
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_info_dict.py::test_command does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert {'name': 'hel...g': None, ...} == {'name': 'hel...g': None, ...} Omitting 6 identical items, use -vv to show Differing items: {'params': [{'name': 'number', 'param_type_name': 'option', 'opts': ['-c', '--count'], 'secondary_opts': [], ...}, {'name': 'help', 'param_type_name': 'option', 'opts': ['--help'], 'secondary_opts': [], ...}]} != {'params': [{'name': 'number', 'param_"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_info_dict.py::test_context does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert {'command': {...s': True, ...} == {'command': {...s': True, ...} Omitting 5 identical items, use -vv to show Differing items: {'command': {'name': 'hello', 'params': [{'name': 'number', 'param_type_name': 'option', 'opts': ['-c', '--count'], 's...elp', 'param_type_name': 'option', 'opts': ['--help'], 'secondary_opts': [], ...}], 'help': None, 'epilog': None, ...}} != {'comma"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_options.py::test_argument_sharing_param_name_warning does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted. Emitted warnings: []."
+    }
+   ],
+   "duration_seconds": 2.964,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_basic.py::test_param_named_help",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'help' == '_click_default_help' - _click_default_help + help",
+      "duration_seconds": 0.01
+     },
+     {
+      "node_id": "tests/test_basic.py::test_param_squatting_help_option_name",
+      "outcome": "failed",
+      "message": "Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted. Emitted warnings: [].",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_basic.py::test_option_reusing_help_flag",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_parameter",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.022
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_command",
+      "outcome": "failed",
+      "message": "AssertionError: assert {'name': 'hel...g': None, ...} == {'name': 'hel...g': None, ...} Omitting 6 identical items, use -vv to show Differing items: {'params': [{'name': 'number', 'param_type_name': 'option', 'opts': ['-c', '--count'], 'secondary_opts': [], ...}, {'name': 'help', 'param_type_name': 'option', 'opts': ['--help'], 'secondary_opts': [], ...}]} != {'params': [{'name': 'number', 'param_",
+      "duration_seconds": 0.008
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_context",
+      "outcome": "failed",
+      "message": "AssertionError: assert {'command': {...s': True, ...} == {'command': {...s': True, ...} Omitting 5 identical items, use -vv to show Differing items: {'command': {'name': 'hello', 'params': [{'name': 'number', 'param_type_name': 'option', 'opts': ['-c', '--count'], 's...elp', 'param_type_name': 'option', 'opts': ['--help'], 'secondary_opts': [], ...}], 'help': None, 'epilog': None, ...}} != {'comma",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_paramtype_no_name",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.001
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_argument_to_info_dict_help",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_argument_to_info_dict_nargs",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.001
+     },
+     {
+      "node_id": "tests/test_info_dict.py::test_command_to_info_dict_multiple_arguments",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.001
+     },
+     {
+      "node_id": "tests/test_options.py::test_argument_sharing_param_name_warning",
+      "outcome": "failed",
+      "message": "Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted. Emitted warnings: [].",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_options.py::test_options_sharing_name_no_warning",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "skipped",
+   "summary": "No source changes, so no regression risk to check.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "3 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.92,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 3,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 4.108,
+ "backend": "subprocess"
+}

@@ -1,0 +1,727 @@
+"""FastAPI application: JSON API under /api, HTML pages everywhere else.
+
+Every page is a thin server-rendered shell; all data comes from the same JSON
+API the pages call with `fetch`. That keeps one source of truth, and anything the
+UI can do, a script can do too (OpenAPI docs at /docs).
+
+Security for a local, single-user tool:
+* bind to 127.0.0.1 by default (see `serve`);
+* `Host` header allow-list -> blocks DNS-rebinding attacks from web pages;
+* every non-GET API call must carry `X-Receipts: 1`. Browsers cannot add custom
+  headers to cross-site form posts, and the custom header makes a cross-site
+  `fetch` a CORS preflight that we never approve -> blocks CSRF;
+* optional `IRTG_WEB_TOKEN`: when set, every request needs it (cookie set by
+  visiting `/?token=...`, or `Authorization: Bearer`). Required for non-local binds.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hmac
+import json
+import os
+import shutil
+import subprocess
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Literal
+
+import httpx
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import (
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+    StreamingResponse,
+)
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from markdown_it import MarkdownIt
+from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from irtg.config import get_settings
+from irtg.log import get_logger
+from irtg.receipts.models import TOOL_VERSION, ReceiptsReport, Verdict
+from irtg.receipts.render import COMMENT_MARKER, to_markdown
+from irtg.receipts.verdict import RULES
+from irtg.web import ai
+from irtg.web.db import WebStore
+from irtg.web.github import GitHub, GitHubError, RepoRef, gh_cli_token, parse_target
+from irtg.web.jobs import STEPS, JobManager, Paths
+
+log = get_logger(__name__)
+HERE = Path(__file__).parent
+_MD = MarkdownIt("commonmark", {"html": False, "linkify": False}).enable("table")
+
+
+
+# request bodies (module level so FastAPI can resolve the annotations)
+
+class Target(BaseModel):
+    target: str = Field(..., max_length=300)
+
+
+class TokenBody(BaseModel):
+    token: str = Field(..., min_length=10, max_length=300)
+
+
+class NewAnalysis(BaseModel):
+    source: Literal["github", "local"] = "github"
+    repo: str | None = Field(None, max_length=200)          # owner/name
+    pr_number: int | None = Field(None, ge=1)
+    path: str | None = Field(None, max_length=500)          # local
+    base: str | None = Field(None, max_length=200)
+    head: str | None = Field(None, max_length=200)
+    mode: Literal["local", "docker", "static"] | None = None
+
+
+class CommentBody(BaseModel):
+    include_ai: bool = False
+
+
+class RunSettings(BaseModel):
+    mode: Literal["local", "docker", "static"] = "local"
+    install_from: Literal["base", "head"] = "base"
+    install_deps: bool = True
+    timeout: int = Field(300, ge=30, le=3600)
+    regression_budget: int = Field(300, ge=0, le=3600)
+    max_regression_files: int = Field(10, ge=0, le=100)
+    parallel: int = Field(1, ge=1, le=4)
+    ai_on_complete: bool = True
+    gen_tests: bool = True
+
+
+class ProviderCfg(BaseModel):
+    enabled: bool = True
+    model: str = Field("", max_length=200)
+    base_url: str = Field("", max_length=300)
+    region: str = Field("", max_length=40)
+
+
+class AISettings(BaseModel):
+    enabled: bool = True
+    order: list[str]
+    providers: dict[str, ProviderCfg]
+
+
+class KeyBody(BaseModel):
+    key: str = Field(..., min_length=8, max_length=4000)
+    label: str = Field("", max_length=60)
+
+
+
+# ---------------------------------------------------------------------------
+# state
+# ---------------------------------------------------------------------------
+
+
+class State:
+    def __init__(self, data_dir: Path) -> None:
+        self.data_dir = data_dir
+        self.store = WebStore(data_dir / "web.sqlite3")
+        self.jobs = JobManager(
+            self.store,
+            Paths(data_dir=data_dir, repos=data_dir / "web-repos", envs=data_dir / "web-envs"),
+            self.github_token,
+        )
+        self._docker: tuple[float, bool, str] = (0.0, False, "")
+
+    def github_token(self) -> str | None:
+        rows = self.store.list_secrets(kind="github")
+        if rows:
+            try:
+                return self.store.reveal_secret(rows[-1]["id"])
+            except Exception:  # noqa: BLE001
+                log.warning("saved GitHub token cannot be decrypted")
+        return get_settings().github_token or os.environ.get("GITHUB_TOKEN") or None
+
+    def github_source(self) -> str:
+        if self.store.list_secrets(kind="github"):
+            return "saved"
+        if get_settings().github_token or os.environ.get("GITHUB_TOKEN"):
+            return "environment"
+        return "none"
+
+    def docker(self) -> tuple[bool, str]:
+        ts, ok, msg = self._docker
+        if time.time() - ts < 30:
+            return ok, msg
+        exe = shutil.which("docker")
+        if not exe:
+            ok, msg = False, "Docker is not installed."
+        else:
+            try:
+                proc = subprocess.run([exe, "info", "--format", "{{.ServerVersion}}"],
+                                      capture_output=True, timeout=6, check=False,
+                                      stdin=subprocess.DEVNULL)
+                ok = proc.returncode == 0
+                msg = (f"Docker {proc.stdout.decode().strip()}" if ok
+                       else "Docker is installed but the daemon is not running.")
+            except (OSError, subprocess.TimeoutExpired):
+                ok, msg = False, "Docker did not respond."
+        self._docker = (time.time(), ok, msg)
+        return ok, msg
+
+
+def _allowed_hosts() -> list[str]:
+    extra = [h.strip() for h in os.environ.get("IRTG_WEB_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    return ["127.0.0.1", "localhost", "[::1]", "testserver", *extra]
+
+
+def create_app(data_dir: Path | None = None) -> FastAPI:
+    data_dir = Path(data_dir or get_settings().data_dir).resolve()
+    state = State(data_dir)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):  # noqa: ANN202
+        state.jobs.resume()
+        yield
+        state.jobs.shutdown()
+
+    app = FastAPI(
+        title="Receipts",
+        version=TOOL_VERSION,
+        summary="Execution evidence for pull requests.",
+        lifespan=lifespan,
+    )
+    app.state.receipts = state
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_allowed_hosts())
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    templates = Jinja2Templates(directory=HERE / "templates")
+    web_token = os.environ.get("IRTG_WEB_TOKEN") or ""
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):  # noqa: ANN001, ANN202
+        path = request.url.path
+        if web_token and not path.startswith("/static"):
+            supplied = (
+                request.cookies.get("receipts_token")
+                or request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+                or request.query_params.get("token", "")
+            )
+            if not hmac.compare_digest(supplied, web_token):
+                return PlainTextResponse("Unauthorized: open /?token=<IRTG_WEB_TOKEN>", 401)
+        if path.startswith("/api/") and request.method not in ("GET", "HEAD", "OPTIONS"):
+            if request.headers.get("x-receipts") != "1":
+                return JSONResponse({"detail": "missing X-Receipts header"}, 403)
+        response = await call_next(request)
+        if web_token and request.query_params.get("token") == web_token:
+            response.set_cookie("receipts_token", web_token, httponly=True, samesite="strict")
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' https://avatars.githubusercontent.com data:; "
+            "style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+        )
+        return response
+
+    @app.exception_handler(GitHubError)
+    async def github_error(_: Request, exc: GitHubError) -> JSONResponse:
+        status = exc.status if exc.status in (401, 403, 404, 422, 429) else 502
+        return JSONResponse({"detail": str(exc), "hint": exc.hint}, status_code=status)
+
+    # ------------------------------------------------------------------ pages
+    def page(name: str, request: Request, **ctx: Any) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, f"{name}.html", {"page": name, "version": TOOL_VERSION, **ctx}
+        )
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def p_home(request: Request) -> HTMLResponse:
+        return page("analyze", request)
+
+    @app.get("/repos", response_class=HTMLResponse, include_in_schema=False)
+    def p_repos(request: Request) -> HTMLResponse:
+        return page("repos", request)
+
+    @app.get("/r/{owner}/{repo}", response_class=HTMLResponse, include_in_schema=False)
+    def p_repo(request: Request, owner: str, repo: str) -> HTMLResponse:
+        return page("repo", request, owner=owner, repo=repo)
+
+    @app.get("/a/{aid}", response_class=HTMLResponse, include_in_schema=False)
+    def p_analysis(request: Request, aid: str) -> HTMLResponse:
+        if not state.store.get_analysis(aid):
+            raise HTTPException(404, "analysis not found")
+        return page("analysis", request, aid=aid, steps=STEPS)
+
+    @app.get("/history", response_class=HTMLResponse, include_in_schema=False)
+    def p_history(request: Request) -> HTMLResponse:
+        return page("history", request)
+
+    @app.get("/rules", response_class=HTMLResponse, include_in_schema=False)
+    def p_rules(request: Request) -> HTMLResponse:
+        return page("rules", request, rules=RULES)
+
+    @app.get("/research", response_class=HTMLResponse, include_in_schema=False)
+    def p_research(request: Request) -> HTMLResponse:
+        return page("research", request)
+
+    @app.get("/settings", response_class=HTMLResponse, include_in_schema=False)
+    def p_settings(request: Request) -> HTMLResponse:
+        return page("settings", request)
+
+    @app.get("/healthz", include_in_schema=False)
+    def healthz() -> dict[str, str]:
+        return {"status": "ok", "version": TOOL_VERSION}
+
+    # ------------------------------------------------------------------ status
+    @app.get("/api/status", tags=["status"])
+    def status() -> dict[str, Any]:
+        """What the top bar shows: GitHub, AI, execution mode, docker."""
+        docker_ok, docker_msg = state.docker()
+        providers = ai.provider_status(state.store)
+        cfg = ai.load_config(state.store)
+        first = next((p for p in providers if p["enabled"] and p["ready"]), None)
+        return {
+            "version": TOOL_VERSION,
+            "github": {
+                "connected": state.github_source() != "none",
+                "source": state.github_source(),
+                "user": state.store.get_setting("github_user"),
+                "device_flow": bool(os.environ.get("IRTG_GITHUB_OAUTH_CLIENT_ID")),
+                "gh_cli": bool(shutil.which("gh")),
+            },
+            "ai": {
+                "enabled": cfg["enabled"],
+                "primary": first and {"name": first["name"], "label": first["label"],
+                                      "model": first["model"]},
+                "chain": [p["name"] for p in providers if p["enabled"] and p["ready"]],
+            },
+            "run": state.jobs.settings(),
+            "docker": {"available": docker_ok, "message": docker_msg},
+            "stats": state.store.stats(),
+        }
+
+    # ------------------------------------------------------------------ github
+
+    @app.post("/api/resolve", tags=["github"])
+    def resolve(body: Target) -> dict[str, Any]:
+        """Parse whatever the user pasted into owner/repo(/PR)."""
+        ref = parse_target(body.target)
+        return {"owner": ref.owner, "repo": ref.name, "pr": ref.pr, "full_name": ref.full}
+
+    def gh() -> GitHub:
+        return GitHub(state.github_token())
+
+    @app.get("/api/github/repos/{owner}/{repo}", tags=["github"])
+    def gh_repo(owner: str, repo: str) -> dict[str, Any]:
+        client = gh()
+        try:
+            data = client.repo(RepoRef(owner, repo))
+            data["rate"] = client.rate
+            return data
+        finally:
+            client.close()
+
+    @app.get("/api/github/repos/{owner}/{repo}/pulls", tags=["github"])
+    def gh_pulls(
+        owner: str, repo: str,
+        state_: Literal["open", "closed", "all"] = Query("open", alias="state"),
+        page: int = Query(1, ge=1, le=100),
+    ) -> dict[str, Any]:
+        client = gh()
+        try:
+            pulls = client.pulls(RepoRef(owner, repo), state=state_, page=page)
+            rate = client.rate
+        finally:
+            client.close()
+        latest = state.store.latest_by_pr(f"{owner}/{repo}")
+        for p in pulls:
+            a = latest.get(p["number"])
+            p["analysis"] = a and {
+                "id": a["id"], "status": a["status"], "verdict": a["verdict"],
+                "stale": a["head_sha"] not in ("", p["head_sha"]),
+            }
+        return {"pulls": pulls, "page": page, "has_more": len(pulls) == 25, "rate": rate}
+
+    @app.get("/api/github/me/repos", tags=["github"])
+    def gh_my_repos(q: str = "", page: int = Query(1, ge=1, le=50)) -> dict[str, Any]:
+        client = gh()
+        try:
+            return {"repos": client.my_repos(page=page, q=q), "page": page}
+        finally:
+            client.close()
+
+
+    def _save_github_token(token: str) -> dict[str, Any]:
+        client = GitHub(token)
+        try:
+            user = client.viewer()
+        finally:
+            client.close()
+        state.store.delete_secrets("github")
+        state.store.add_secret("github", "github", token, label=user["login"])
+        state.store.set_setting("github_user", user)
+        return {"connected": True, "user": user}
+
+    @app.post("/api/github/token", tags=["github"])
+    def gh_set_token(body: TokenBody) -> dict[str, Any]:
+        """Save a personal access token after verifying it with GitHub."""
+        return _save_github_token(body.token.strip())
+
+    @app.post("/api/github/import-gh-cli", tags=["github"])
+    def gh_import_cli() -> dict[str, Any]:
+        """Use the token of a local `gh auth login`."""
+        token = gh_cli_token()
+        if not token:
+            raise HTTPException(404, "GitHub CLI is not installed or not logged in "
+                                     "(run `gh auth login` first).")
+        return _save_github_token(token)
+
+    @app.delete("/api/github/token", tags=["github"])
+    def gh_disconnect() -> dict[str, Any]:
+        state.store.delete_secrets("github")
+        state.store.set_setting("github_user", None)
+        return {"connected": state.github_source() != "none", "source": state.github_source()}
+
+    @app.post("/api/github/device/start", tags=["github"])
+    def gh_device_start() -> dict[str, Any]:
+        """OAuth device flow (needs IRTG_GITHUB_OAUTH_CLIENT_ID of a GitHub OAuth app)."""
+        client_id = os.environ.get("IRTG_GITHUB_OAUTH_CLIENT_ID")
+        if not client_id:
+            raise HTTPException(400, "Set IRTG_GITHUB_OAUTH_CLIENT_ID to enable Sign in with GitHub.")
+        r = httpx.post("https://github.com/login/device/code",
+                       data={"client_id": client_id, "scope": "repo read:user"},
+                       headers={"Accept": "application/json"}, timeout=15)
+        data = r.json()
+        if "device_code" not in data:
+            raise HTTPException(502, data.get("error_description", "GitHub refused the request"))
+        state.store.set_setting("device_code", data["device_code"])
+        return {k: data[k] for k in ("user_code", "verification_uri", "interval", "expires_in")}
+
+    @app.post("/api/github/device/poll", tags=["github"])
+    def gh_device_poll() -> dict[str, Any]:
+        client_id = os.environ.get("IRTG_GITHUB_OAUTH_CLIENT_ID")
+        code = state.store.get_setting("device_code")
+        if not client_id or not code:
+            raise HTTPException(400, "Start the sign-in first.")
+        r = httpx.post(
+            "https://github.com/login/oauth/access_token",
+            data={"client_id": client_id, "device_code": code,
+                  "grant_type": "urn:ietf:params:oauth:grant-type:device_code"},
+            headers={"Accept": "application/json"}, timeout=15,
+        )
+        data = r.json()
+        if "access_token" in data:
+            state.store.set_setting("device_code", None)
+            return _save_github_token(data["access_token"])
+        return {"connected": False, "pending": data.get("error") in ("authorization_pending",
+                                                                       "slow_down"),
+                "error": data.get("error_description") or data.get("error")}
+
+    # ------------------------------------------------------------------ analyses
+
+    @app.post("/api/analyses", tags=["analyses"], status_code=201)
+    def create_analysis(body: NewAnalysis) -> dict[str, Any]:
+        """Queue an analysis. Returns immediately; follow `/api/analyses/{id}/stream`."""
+        mode = body.mode or state.jobs.settings()["mode"]
+        if mode == "docker" and not state.docker()[0]:
+            raise HTTPException(400, state.docker()[1] + " Choose local or static mode.")
+        if body.source == "github":
+            if not body.repo or not body.pr_number:
+                raise HTTPException(422, "repo (owner/name) and pr_number are required")
+            ref = parse_target(body.repo)
+            aid = state.store.create_analysis(
+                source="github", repo=ref.full, pr_number=body.pr_number, mode=mode,
+                title=f"{ref.full}#{body.pr_number}",
+                url=f"https://github.com/{ref.full}/pull/{body.pr_number}",
+            )
+        else:
+            if not body.path or not body.base:
+                raise HTTPException(422, "path and base are required for a local analysis")
+            path = Path(body.path).expanduser()
+            if not (path / ".git").exists():
+                raise HTTPException(422, f"{path} is not a git repository")
+            head = body.head or "HEAD"
+            aid = state.store.create_analysis(
+                source="local", repo=str(path.resolve()), mode=mode, base_ref=body.base,
+                head_ref=head, title=f"{path.name}: {body.base}..{head}",
+            )
+        state.store.add_event(aid, "queued", f"Queued ({mode} mode).")
+        state.jobs.submit(aid)
+        return {"id": aid, "url": f"/a/{aid}"}
+
+    @app.get("/api/analyses", tags=["analyses"])
+    def list_analyses(
+        verdict: str | None = None, q: str | None = None, repo: str | None = None,
+        limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
+    ) -> dict[str, Any]:
+        return {"analyses": state.store.list_analyses(limit=limit, offset=offset,
+                                                      verdict=verdict, q=q, repo=repo),
+                "stats": state.store.stats()}
+
+    def _get(aid: str) -> dict[str, Any]:
+        row = state.store.get_analysis(aid)
+        if not row:
+            raise HTTPException(404, "analysis not found")
+        return row
+
+    @app.get("/api/analyses/{aid}", tags=["analyses"])
+    def get_analysis(aid: str) -> dict[str, Any]:
+        row = _get(aid)
+        if row.get("ai") and row["ai"].get("text"):
+            row["ai"]["html"] = _MD.render(row["ai"]["text"])
+            if row["ai"].get("quality") is None:
+                row["ai"]["quality"] = ai.parse_quality(row["ai"]["text"])
+            if row["ai"].get("quality") is not None:
+                row["ai"]["text"] = row["ai"]["text"].replace(
+                    "Code quality: N/10", f"Code quality: {row['ai']['quality']:g}/10")
+            row["ai"]["html"] = _MD.render(row["ai"]["text"])
+        if row.get("report"):
+            row["verdict_label"] = Verdict(row["report"]["verdict"]).label
+        row["steps"] = STEPS
+        return row
+
+    @app.get("/api/analyses/{aid}/events", tags=["analyses"])
+    def get_events(aid: str, after: int = 0) -> dict[str, Any]:
+        _get(aid)
+        return {"events": state.store.events(aid, after)}
+
+    @app.get("/api/analyses/{aid}/stream", tags=["analyses"])
+    async def stream(aid: str, request: Request, after: int = 0) -> StreamingResponse:
+        """Server-sent events: `event` messages, then one `end` when the run finishes."""
+        _get(aid)
+
+        resume = request.headers.get("last-event-id", "")
+        start = max(after, int(resume)) if resume.isdigit() else after
+
+        async def gen():  # noqa: ANN202
+            last = start
+            idle = 0
+            while True:
+                if await request.is_disconnected():
+                    return
+                rows = await asyncio.to_thread(state.store.events, aid, last)
+                for ev in rows:
+                    last = ev["seq"]
+                    yield f"id: {ev['seq']}\nevent: log\ndata: {json.dumps(ev)}\n\n"
+                row = await asyncio.to_thread(state.store.get_analysis, aid)
+                if row is None:
+                    return
+                if row["status"] in ("done", "failed", "cancelled") and not rows:
+                    yield f"event: end\ndata: {json.dumps({'status': row['status']})}\n\n"
+                    return
+                idle = 0 if rows else idle + 1
+                if idle and idle % 15 == 0:
+                    yield ": keep-alive\n\n"
+                await asyncio.sleep(1.0)
+
+        return StreamingResponse(gen(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    @app.post("/api/analyses/{aid}/cancel", tags=["analyses"])
+    def cancel(aid: str) -> dict[str, str]:
+        row = _get(aid)
+        if row["status"] not in ("queued", "running"):
+            raise HTTPException(409, f"analysis is already {row['status']}")
+        state.jobs.cancel(aid)
+        state.store.add_event(aid, row["step"], "Cancel requested; stopping at the next step.",
+                              "warn")
+        return {"status": "cancelling"}
+
+    @app.post("/api/analyses/{aid}/rerun", tags=["analyses"], status_code=201)
+    def rerun(aid: str) -> dict[str, Any]:
+        row = _get(aid)
+        if row["source"] == "github":
+            return create_analysis(NewAnalysis(source="github", repo=row["repo"],
+                                               pr_number=row["pr_number"], mode=row["mode"]))
+        return create_analysis(NewAnalysis(source="local", path=row["repo"], base=row["base_ref"],
+                                           head=row["head_ref"], mode=row["mode"]))
+
+    @app.post("/api/analyses/{aid}/explain", tags=["analyses"])
+    async def explain(aid: str) -> dict[str, Any]:
+        """Re-run only the AI explanation (e.g. after adding a key)."""
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "the analysis has no report yet")
+        payload = await asyncio.to_thread(state.jobs.explain, aid)
+        if payload.get("text"):
+            payload["html"] = _MD.render(payload["text"])
+        return payload
+
+    @app.get("/api/analyses/{aid}/markdown", tags=["analyses"], response_class=PlainTextResponse)
+    def markdown(aid: str) -> str:
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "no report yet")
+        return to_markdown(ReceiptsReport.model_validate(row["report"]))
+
+    @app.get("/api/analyses/{aid}/report.json", tags=["analyses"])
+    def report_json(aid: str) -> Response:
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "no report yet")
+        return Response(json.dumps(row["report"], indent=2), media_type="application/json",
+                        headers={"Content-Disposition": f'attachment; filename="receipts-{aid}.json"'})
+
+
+    @app.get("/api/analyses/{aid}/report.html", tags=["analyses"])
+    def report_html(aid: str) -> Response:
+        """Self-contained HTML report (verdict, evidence, AI tests, explanation, full log)."""
+        from irtg.web.export import report_html as build
+
+        row = _get(aid)
+        body = build(row, state.store.events(aid))
+        return Response(body, media_type="text/html; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="receipts-{aid}.html"'})
+
+    @app.get("/api/analyses/{aid}/log.txt", tags=["analyses"])
+    def log_txt(aid: str) -> Response:
+        from irtg.web.export import log_text
+
+        row = _get(aid)
+        return Response(log_text(row, state.store.events(aid)), media_type="text/plain; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="receipts-{aid}.log"'})
+
+    @app.post("/api/analyses/{aid}/generate-tests", tags=["analyses"])
+    async def generate_tests(aid: str) -> dict[str, Any]:
+        """Ask the AI to write tests for the change and run them with and without it."""
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "the analysis has no report yet")
+        if row["mode"] == "static":
+            raise HTTPException(409, "static-only mode never runs code")
+        return await asyncio.to_thread(state.jobs.generate_tests, aid)
+
+    @app.post("/api/analyses/{aid}/comment", tags=["analyses"])
+    def post_comment(aid: str, body: CommentBody) -> dict[str, str]:
+        """Post (or update) the report as a comment on the PR. Needs a connected token."""
+        row = _get(aid)
+        if row["source"] != "github" or not row.get("report"):
+            raise HTTPException(409, "only finished GitHub analyses can be posted")
+        md = to_markdown(ReceiptsReport.model_validate(row["report"]))
+        if body.include_ai and row.get("ai") and row["ai"].get("text"):
+            md += ("\n<details><summary>AI explanation (does not affect the verdict)</summary>"
+                   f"\n\n{row['ai']['text'][:6000]}\n\n</details>\n")
+        owner, name = row["repo"].split("/", 1)
+        client = gh()
+        try:
+            url = client.upsert_comment(RepoRef(owner, name), row["pr_number"], md, COMMENT_MARKER)
+        finally:
+            client.close()
+        state.store.add_event(aid, "done", f"Posted the report to {url}", "ok")
+        return {"url": url}
+
+    @app.delete("/api/analyses/{aid}", tags=["analyses"])
+    def delete(aid: str) -> dict[str, bool]:
+        row = _get(aid)
+        if row["status"] in ("queued", "running"):
+            raise HTTPException(409, "cancel the analysis before deleting it")
+        state.store.delete_analysis(aid)
+        return {"deleted": True}
+
+    @app.delete("/api/history", tags=["analyses"])
+    def clear_history() -> dict[str, bool]:
+        state.store.clear_history()
+        return {"cleared": True}
+
+    # ------------------------------------------------------------------ settings
+    @app.get("/api/settings", tags=["settings"])
+    def get_settings_() -> dict[str, Any]:
+        cfg = ai.load_config(state.store)
+        return {
+            "run": state.jobs.settings(),
+            "ai": {"enabled": cfg["enabled"], "providers": ai.provider_status(state.store)},
+            "github": {"source": state.github_source(),
+                       "user": state.store.get_setting("github_user"),
+                       "saved": [{"id": s["id"], "masked": s["masked"], "label": s["label"]}
+                                 for s in state.store.list_secrets(kind="github")]},
+        }
+
+
+    @app.put("/api/settings/run", tags=["settings"])
+    def put_run(body: RunSettings) -> dict[str, Any]:
+        state.store.set_setting("run", body.model_dump())
+        return state.jobs.settings()
+
+
+
+    @app.put("/api/settings/ai", tags=["settings"])
+    def put_ai(body: AISettings) -> dict[str, Any]:
+        unknown = (set(body.order) | set(body.providers)) - set(ai.PROVIDERS)
+        if unknown:
+            raise HTTPException(422, f"unknown providers: {sorted(unknown)}")
+        for name, cfg in body.providers.items():
+            if cfg.base_url and not cfg.base_url.startswith(("http://", "https://")):
+                raise HTTPException(422, f"{name}: base URL must start with http(s)://")
+        ai.save_config(state.store, {
+            "enabled": body.enabled, "order": body.order,
+            "providers": {k: v.model_dump() for k, v in body.providers.items()},
+        })
+        return {"providers": ai.provider_status(state.store)}
+
+
+    @app.post("/api/settings/ai/{provider}/keys", tags=["settings"], status_code=201)
+    def add_key(provider: str, body: KeyBody) -> dict[str, Any]:
+        if provider not in ai.PROVIDERS or not ai.PROVIDERS[provider]["needs_key"]:
+            raise HTTPException(404, "unknown provider or provider needs no key")
+        sid = state.store.add_secret("ai", provider, body.key.strip(), body.label)
+        return {"id": sid, "providers": ai.provider_status(state.store)}
+
+    @app.delete("/api/settings/ai/keys/{sid}", tags=["settings"])
+    def delete_key(sid: str) -> dict[str, Any]:
+        state.store.delete_secret(sid)
+        return {"providers": ai.provider_status(state.store)}
+
+    @app.post("/api/settings/ai/{provider}/test", tags=["settings"])
+    async def test_provider(provider: str) -> dict[str, Any]:
+        """Send a tiny prompt through every key of one provider."""
+        if provider not in ai.PROVIDERS:
+            raise HTTPException(404, "unknown provider")
+        result = await asyncio.to_thread(
+            ai.complete, state.store, "Answer in at most five words.",
+            "Say: Receipts connection OK", max_tokens=20, only=provider,
+        )
+        return result.as_dict()
+
+    @app.post("/api/settings/ai/reset-cooldowns", tags=["settings"])
+    def reset_cooldowns() -> dict[str, bool]:
+        ai.reset_cooldowns()
+        return {"ok": True}
+
+    @app.get("/api/ai/ollama/models", tags=["settings"])
+    def ollama_models() -> dict[str, Any]:
+        base = ai.load_config(state.store)["providers"]["ollama"]["base_url"]
+        models = ai.ollama_models(base)
+        return {"models": models, "reachable": bool(models)}
+
+    # ------------------------------------------------------------------ misc
+    @app.get("/api/rules", tags=["status"])
+    def rules() -> list[dict[str, Any]]:
+        return [{"number": r.number, "verdict": r.verdict.value, "label": r.verdict.label,
+                 "description": r.description} for r in RULES]
+
+    @app.get("/api/research", tags=["status"])
+    def research() -> dict[str, Any]:
+        """IRTG benchmark runs (the research engine Receipts is built on)."""
+        try:
+            from irtg.db import get_store
+
+            store = get_store()
+            runs = store.list_runs()[:20]
+            out = []
+            for run in runs:
+                metrics = store.load_metrics(run["run_id"])
+                out.append({
+                    "run_id": run["run_id"], "dataset": run["dataset"],
+                    "n_instances": run["n_instances"], "started_at": run.get("started_at"),
+                    "generation_backend": run.get("generation_backend"),
+                    "conditions": [{"condition": str(m.condition), "n": m.n_instances,
+                                    "fault_revealing_rate": m.fault_revealing_rate,
+                                    "n_tests": m.n_tests} for m in metrics],
+                })
+            return {"runs": out}
+        except Exception as exc:  # noqa: BLE001
+            return {"runs": [], "error": str(exc)}
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> RedirectResponse:
+        return RedirectResponse("/static/favicon.svg")
+
+    return app

@@ -1,0 +1,145 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:27:07.015249Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C2: 2 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_testing::test_isolated_runner passed before the PR and fails after it.)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "head_ref": "e01c792e56752b1b40e1025554823a6102400f85",
+  "base_sha": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "head_sha": "e01c792e56752b1b40e1025554823a6102400f85",
+  "merge_base_sha": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+  "source_files": [
+   "src/click/testing.py"
+  ],
+  "test_files": [],
+  "other_files": [
+   "CHANGES.md",
+   "docs/testing.md",
+   "docs/upgrade-guides.md"
+  ],
+  "pr_test_ids": []
+ },
+ "claims": {
+  "issue_refs": [
+   3700
+  ],
+  "conventional_type": null,
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "unproven",
+   "summary": "The PR changes source code but adds or changes no tests, so nothing shows the change does what it claims.",
+   "findings": [
+    {
+     "code": "C1.no_tests",
+     "message": "No test functions were added or modified by this PR.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "fail",
+   "summary": "2 existing test(s) broke: passed on base, fail with the PR.",
+   "findings": [
+    {
+     "code": "C2.regression",
+     "message": "tests.test_testing::test_isolated_runner passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead."
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_testing::test_isolated_runner_custom_tempdir passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead."
+    },
+    {
+     "code": "C2.partial",
+     "message": "1 related test file(s) did not finish within the 300s budget and were not compared.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": "tests/test_stream_lifecycle.py"
+    }
+   ],
+   "duration_seconds": 166.671,
+   "outcomes": {
+    "regressions": [
+     {
+      "node_id": "tests.test_testing::test_isolated_runner",
+      "outcome": "failed",
+      "message": "DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_testing::test_isolated_runner_custom_tempdir",
+      "outcome": "failed",
+      "message": "DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.",
+      "duration_seconds": 0.0
+     }
+    ]
+   },
+   "facts": {
+    "files_selected": 3,
+    "files_compared": 2,
+    "files_not_covered": 1,
+    "passed_on_base": 679,
+    "regressions": 2,
+    "selected": "tests/test_testing.py, tests/test_stream_lifecycle.py, tests/test_options.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "skipped",
+   "summary": "No existing test file was modified or deleted.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 0,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 1.049,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 168.489,
+ "backend": "subprocess"
+}

@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "irtg"
+version = "0.1.0"
+description = "Intelligent Regression Test Generation: LLM-generated, provably fault-revealing regression tests from code diffs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+dependencies = [
+    # core
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "typer>=0.12",
+    "rich>=13.7",
+    "httpx>=0.27",
+    "tenacity>=8.2",
+    "python-dotenv>=1.0",
+    "PyYAML>=6.0",
+    # diff / vcs
+    "unidiff>=0.7.5",
+    "GitPython>=3.1.43",
+    # parsing
+    "tree-sitter>=0.21",
+    "tree-sitter-python>=0.21",
+    # generation
+    "groq>=0.11",
+    # orchestration
+    "langgraph>=0.2.20",
+    # reporting / api
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "markdown-it-py>=3.0",
+    "cryptography>=42",
+    "PyGithub>=2.3",
+    # analysis
+    "coverage>=7.5",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+rag = ["chromadb>=0.5.3"]
+dataset = ["datasets>=2.20", "pydriller>=2.6"]
+mutation = ["mutmut>=2.5"]
+dashboard = ["streamlit>=1.36", "pandas>=2.2", "altair>=5.3"]
+jev = ["typesafe-sdk>=0.6"]
+embeddings = ["sentence-transformers>=3.0"]
+dev = ["pytest>=8.2", "pytest-timeout>=2.3", "ruff>=0.5"]
+all = [
+    "chromadb>=0.5.3",
+    "datasets>=2.20",
+    "pydriller>=2.6",
+    "mutmut>=2.5",
+    "streamlit>=1.36",
+    "pandas>=2.2",
+    "altair>=5.3",
+    "sentence-transformers>=3.0",
+    "pytest>=8.2",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+irtg = "irtg.cli:app"
+receipts = "irtg.receipts.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["irtg*"]
+
+[tool.setuptools.package-data]
+"irtg.web" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "slow: touches real git worktrees and runs pytest in a subprocess",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008"]

@@ -1,0 +1,172 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:39:06.262817Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "3 of 3 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_ref": "425104296015c9ffb63fbbe4d9db12d3ae0ef12a",
+  "base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_sha": "425104296015c9ffb63fbbe4d9db12d3ae0ef12a",
+  "merge_base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "source_files": [
+   "src/click/_termui_impl.py"
+  ],
+  "test_files": [
+   "tests/test_termui.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_termui.py::test_editor_windows_path_normalization",
+   "tests/test_termui.py::test_editor_windows_executable_resolution",
+   "tests/test_termui.py::test_editor_windows_real_launch"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3840
+  ],
+  "conventional_type": "fix",
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "3 of 3 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_termui.py::test_editor_windows_path_normalization passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert ['C:WindowsSy...exe', 'f.txt'] == ['C:\\\\Windows...exe', 'f.txt'] At index 0 diff: 'C:WindowsSystem32notepad.exe' != 'C:\\\\Windows\\\\System32\\\\notepad.exe' Use -v to get more diff"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_termui.py::test_editor_windows_executable_resolution passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "assert None is not None"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_termui.py::test_editor_windows_real_launch passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "click.exceptions.ClickException: C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.venv\\Scripts\\python.exe C:\\Users\\boxer\\AppData\\Local\\Temp\\pytest-of-boxer\\pytest-184\\test_editor_windows_real_launc0\\editor.py: Editing failed: [WinError 2] The system cannot find the file specified"
+    }
+   ],
+   "duration_seconds": 6.616,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_termui.py::test_editor_windows_path_normalization",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.022
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_windows_executable_resolution",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.011
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_windows_real_launch",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.197
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_termui.py::test_editor_windows_path_normalization",
+      "outcome": "failed",
+      "message": "AssertionError: assert ['C:WindowsSy...exe', 'f.txt'] == ['C:\\\\Windows...exe', 'f.txt'] At index 0 diff: 'C:WindowsSystem32notepad.exe' != 'C:\\\\Windows\\\\System32\\\\notepad.exe' Use -v to get more diff",
+      "duration_seconds": 0.015
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_windows_executable_resolution",
+      "outcome": "failed",
+      "message": "assert None is not None",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_termui.py::test_editor_windows_real_launch",
+      "outcome": "failed",
+      "message": "click.exceptions.ClickException: C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.venv\\Scripts\\python.exe C:\\Users\\boxer\\AppData\\Local\\Temp\\pytest-of-boxer\\pytest-184\\test_editor_windows_real_launc0\\editor.py: Editing failed: [WinError 2] The system cannot find the file specified",
+      "duration_seconds": 0.024
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 3,
+    "revealing_behavioural": 3,
+    "revealing_import_level": 0,
+    "pass_without_fix": 0,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "261 related existing test(s) in 2 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 13.885,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 2,
+    "files_compared": 2,
+    "files_not_covered": 0,
+    "passed_on_base": 261,
+    "regressions": 0,
+    "selected": "tests/test_utils/test_echo.py, tests/test_termui.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.322,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 2 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.519,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 2,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 22.036,
+ "backend": "subprocess"
+}

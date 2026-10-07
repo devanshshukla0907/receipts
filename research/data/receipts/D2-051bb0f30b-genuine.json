@@ -1,0 +1,152 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:34:05.190743Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "2 of 2 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+  "head_ref": "051bb0f30b545cf7426deef819811815297c2798",
+  "base_sha": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+  "head_sha": "051bb0f30b545cf7426deef819811815297c2798",
+  "merge_base_sha": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+  "source_files": [
+   "src/click/_termui_impl.py",
+   "src/click/utils.py"
+  ],
+  "test_files": [
+   "tests/test_termui.py"
+  ],
+  "other_files": [
+   "CHANGES.rst"
+  ],
+  "pr_test_ids": [
+   "tests/test_termui.py::test_get_pager_file_missing_pager_keeps_borrowed_stream_open",
+   "tests/test_termui.py::test_echo_via_pager_tty_pager_missing"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "2 of 2 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_termui.py::test_get_pager_file_missing_pager_keeps_borrowed_stream_open passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "assert not True + where True = <_io.BytesIO object at 0x000001889B52A7F0>.closed"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_termui.py::test_echo_via_pager_tty_pager_missing passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "ValueError: I/O operation on closed file."
+    }
+   ],
+   "duration_seconds": 4.983,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_termui.py::test_get_pager_file_missing_pager_keeps_borrowed_stream_open",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.058
+     },
+     {
+      "node_id": "tests/test_termui.py::test_echo_via_pager_tty_pager_missing",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.042
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_termui.py::test_get_pager_file_missing_pager_keeps_borrowed_stream_open",
+      "outcome": "failed",
+      "message": "assert not True + where True = <_io.BytesIO object at 0x000001889B52A7F0>.closed",
+      "duration_seconds": 0.063
+     },
+     {
+      "node_id": "tests/test_termui.py::test_echo_via_pager_tty_pager_missing",
+      "outcome": "failed",
+      "message": "ValueError: I/O operation on closed file.",
+      "duration_seconds": 0.043
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 2,
+    "revealing_behavioural": 2,
+    "revealing_import_level": 0,
+    "pass_without_fix": 0,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "303 related existing test(s) in 2 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 18.088,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 2,
+    "files_compared": 2,
+    "files_not_covered": 0,
+    "passed_on_base": 303,
+    "regressions": 0,
+    "selected": "tests/test_utils.py, tests/test_termui.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.274,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.7,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 24.939,
+ "backend": "subprocess"
+}

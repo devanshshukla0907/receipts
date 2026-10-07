@@ -1,0 +1,98 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:40:36.851620Z",
+ "verdict": "not_applicable",
+ "rule": {
+  "rule": 7,
+  "verdict": "not_applicable",
+  "reason": "No source code changed; there is no fix to verify."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_ref": "52cce63927b28c475be0949336924485b6ae6d8d",
+  "base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_sha": "52cce63927b28c475be0949336924485b6ae6d8d",
+  "merge_base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "source_files": [],
+  "test_files": [
+   "tests/test_chain.py",
+   "tests/test_options.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_chain.py::test_group_chaining",
+   "tests/test_options.py::test_envvar_list_uses_first_non_empty"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "skipped",
+   "summary": "Test-only change: 1 PR test(s) pass on head; nothing to revert.",
+   "findings": [],
+   "duration_seconds": 3.178,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_chain.py::test_group_chaining",
+      "outcome": "skipped",
+      "message": "",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_options.py::test_envvar_list_uses_first_non_empty",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     }
+    ]
+   },
+   "facts": {
+    "mode": "test_only"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "skipped",
+   "summary": "No source changes, so no regression risk to check.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "2 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.536,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 2,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 3.975,
+ "backend": "subprocess"
+}

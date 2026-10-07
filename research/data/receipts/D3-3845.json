@@ -1,0 +1,324 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:38:43.488113Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 1 of 3 PR test(s) fail on the PR's own code.; C2: 13 existing test(s) broke: passed on base, fail with the PR. (e.g. tests/test_utils/test_echo.py::test_echo_runner_env_color does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "36baa15ff831b939a22bc527cd76ce653ef6f66d",
+  "head_ref": "47c878239f560eb636beacf7e0f090784aefbb1f",
+  "base_sha": "36baa15ff831b939a22bc527cd76ce653ef6f66d",
+  "head_sha": "47c878239f560eb636beacf7e0f090784aefbb1f",
+  "merge_base_sha": "36baa15ff831b939a22bc527cd76ce653ef6f66d",
+  "source_files": [
+   "src/click/_compat.py",
+   "src/click/globals.py",
+   "src/click/testing.py"
+  ],
+  "test_files": [
+   "tests/test_utils/test_echo.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_utils/test_echo.py::test_echo_force_color",
+   "tests/test_utils/test_echo.py::test_echo_no_color",
+   "tests/test_utils/test_echo.py::test_echo_runner_env_color"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3022
+  ],
+  "conventional_type": "feat",
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "1 of 3 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_utils/test_echo.py::test_echo_runner_env_color does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'hello\\n' == '\\x1b[32mhello\\x1b[0m\\n' - #x1B[32mhello#x1B[0m + hello"
+    }
+   ],
+   "duration_seconds": 2.304,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_utils/test_echo.py::test_echo_force_color",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.015
+     },
+     {
+      "node_id": "tests/test_utils/test_echo.py::test_echo_no_color",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.009
+     },
+     {
+      "node_id": "tests/test_utils/test_echo.py::test_echo_runner_env_color",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'hello\\n' == '\\x1b[32mhello\\x1b[0m\\n' - #x1B[32mhello#x1B[0m + hello",
+      "duration_seconds": 0.004
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "fail",
+   "summary": "13 existing test(s) broke: passed on base, fail with the PR.",
+   "findings": [
+    {
+     "code": "C2.regression",
+     "message": "tests.test_testing::test_with_color passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'hello world\\n' == '\\x1b[34mhello world\\x1b[0m\\n' - #x1B[34mhello world#x1B[0m + hello world"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_testing::test_with_color_errors passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'Error: Red error\\n' == 'Error: \\x1b[...rror\\x1b[0m\\n' - Error: #x1B[31mRed error#x1B[0m ? ----- ---- + Error: Red error"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_utils.test_echo::test_echo_color_flag passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'foo\\n' == '\\x1b[31mfoo\\x1b[0m\\n' - #x1B[31mfoo#x1B[0m + foo"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-None] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=None, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ansi + where <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\Ap"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-stream1] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<_pytest.capture.DontReadFromInput object at 0x0000024F3B431550>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ans"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-stream2] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B3AFED0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-stream3] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B4316A0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-None] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=None, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ansi + where <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\Ap"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-stream1] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<_pytest.capture.DontReadFromInput object at 0x0000024F3B431550>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ans"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-stream2] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B3AFED0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-stream3] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B4316A0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[confirm-color] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'Hello World! [y/N]: y\\n' == '\\x1b[32mHell...0m [y/N]: y\\n' - #x1B[32mHello World!#x1B[0m [y/N]: y ? ----- ---- + Hello World! [y/N]: y"
+    },
+    {
+     "code": "C2.regression",
+     "message": "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[prompt-color] passed before the PR and fails after it.",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'Name: Bob\\n' == '\\x1b[32mName\\x1b[0m: Bob\\n' - #x1B[32mName#x1B[0m: Bob + Name: Bob"
+    },
+    {
+     "code": "C2.partial",
+     "message": "1 related test file(s) did not finish within the 300s budget and were not compared.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": "tests/test_stream_lifecycle.py"
+    }
+   ],
+   "duration_seconds": 180.135,
+   "outcomes": {
+    "regressions": [
+     {
+      "node_id": "tests.test_testing::test_with_color",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'hello world\\n' == '\\x1b[34mhello world\\x1b[0m\\n' - #x1B[34mhello world#x1B[0m + hello world",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_testing::test_with_color_errors",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'Error: Red error\\n' == 'Error: \\x1b[...rror\\x1b[0m\\n' - Error: #x1B[31mRed error#x1B[0m ? ----- ---- + Error: Red error",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_utils.test_echo::test_echo_color_flag",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'foo\\n' == '\\x1b[31mfoo\\x1b[0m\\n' - #x1B[31mfoo#x1B[0m + foo",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-None]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=None, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ansi + where <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\Ap",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-stream1]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<_pytest.capture.DontReadFromInput object at 0x0000024F3B431550>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ans",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-stream2]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B3AFED0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[True-False-False-None-None-stream3]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B4316A0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-None]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=None, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ansi + where <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\Ap",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-stream1]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<_pytest.capture.DontReadFromInput object at 0x0000024F3B431550>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\head\\\\src\\\\click\\\\_compat.py'>.should_strip_ans",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-stream2]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B3AFED0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_compat::test_should_strip_ansi[False-True-False-None-None-stream3]",
+      "outcome": "failed",
+      "message": "AssertionError: assert True == False + where True = <function should_strip_ansi at 0x0000024F3CCC0AE0>(stream=<EncodedFile name='<tempfile._TemporaryFileWrapper object at 0x0000024F3B4316A0>' mode='r+' encoding='utf-8'>, color=None) + where <function should_strip_ansi at 0x0000024F3CCC0AE0> = <module 'click._compat' from 'C:\\\\Users\\\\boxer\\\\AppData\\\\Local\\\\Temp\\\\receipts-worktrees\\\\4c9270775cf5\\\\he",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[confirm-color]",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'Hello World! [y/N]: y\\n' == '\\x1b[32mHell...0m [y/N]: y\\n' - #x1B[32mHello World!#x1B[0m [y/N]: y ? ----- ---- + Hello World! [y/N]: y",
+      "duration_seconds": 0.0
+     },
+     {
+      "node_id": "tests.test_termui::test_prompt_and_confirm_ansi_respects_color[prompt-color]",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'Name: Bob\\n' == '\\x1b[32mName\\x1b[0m: Bob\\n' - #x1B[32mName#x1B[0m: Bob + Name: Bob",
+      "duration_seconds": 0.0
+     }
+    ]
+   },
+   "facts": {
+    "files_selected": 10,
+    "files_compared": 9,
+    "files_not_covered": 1,
+    "passed_on_base": 521,
+    "regressions": 13,
+    "selected": "tests/test_testing.py, tests/test_imports.py, tests/test_utils/test_prompt.py, tests/test_utils/test_open_file.py, tests/test_utils/test_echo.py, tests/test_compat.py, tests/test_utils/test_echo_via_pager.py, tests/test_stream_lifecycle.py, tests/test_formatting.py, tests/test_termui.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.223,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "All 1 new import(s) resolve.",
+   "findings": [],
+   "duration_seconds": 0.686,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 1,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 184.041,
+ "backend": "subprocess"
+}

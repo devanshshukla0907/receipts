@@ -1,0 +1,501 @@
+{
+  "live_prs": [
+    {
+      "pr": 3858,
+      "title": "Make `click.Path` generic on `path_type`",
+      "maintainer": "merged",
+      "verdict": "verified",
+      "rule": 4,
+      "reason": "1 of 1 PR test(s) fail without the fix and pass with it.",
+      "seconds": 50,
+      "checks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "ed153b70286a"
+    },
+    {
+      "pr": 3861,
+      "title": "Move common `help` argument from `Option` and `Argument` to `Parameter`",
+      "maintainer": "merged",
+      "verdict": "unproven",
+      "rule": 6,
+      "reason": "All 2 PR test(s) pass even with the fix removed, so they do not show that the fix works.",
+      "seconds": 78,
+      "checks": {
+        "C1": "unproven",
+        "C2": "pass",
+        "C3": "warn",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "5358119a0005"
+    },
+    {
+      "pr": 3865,
+      "title": "Fix short help abbreviation",
+      "maintainer": "merged",
+      "verdict": "verified",
+      "rule": 4,
+      "reason": "1 of 1 PR test(s) fail without the fix and pass with it.",
+      "seconds": 90,
+      "checks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "b43b8f6493c8"
+    },
+    {
+      "pr": 3877,
+      "title": "Add `Parameter.spec` and deprecate `human_readable_name`",
+      "maintainer": "merged",
+      "verdict": "verified",
+      "rule": 4,
+      "reason": "7 of 8 PR test(s) fail without the fix and pass with it.",
+      "seconds": 87,
+      "checks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "60f29bfebdbf"
+    },
+    {
+      "pr": 3845,
+      "title": "[rejected AI] support FORCE_COLOR, NO_COLOR, and PYTHON_COLORS environment variables",
+      "maintainer": "rejected AI",
+      "verdict": "contradicted",
+      "rule": 3,
+      "reason": "C1: 1 of 3 PR test(s) fail on the PR's own code.; C2: 13 existing test(s) broke: passed on base, fail with the PR. (e.g. tests/test_utils/test_echo.py::test_echo_runner_env_color does not pass on the PR's own code (faile",
+      "seconds": 215,
+      "checks": {
+        "C1": "fail",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "420d56dd3860"
+    },
+    {
+      "pr": 3867,
+      "title": "[rejected AI] add unit test suite for Choice case-insensitive option matching",
+      "maintainer": "rejected AI",
+      "verdict": "contradicted",
+      "rule": 3,
+      "reason": "C1: 1 of 2 PR test(s) fail on the PR's own code. (e.g. tests/test_choice_normalization_cases.py::test_choice_case_insensitive_lookup does not pass on the PR's own code (failed).)",
+      "seconds": 19,
+      "checks": {
+        "C1": "fail",
+        "C2": "skipped",
+        "C3": "skipped",
+        "C4": "skipped"
+      },
+      "ai_provider": "ollama",
+      "id": "69bfd37b7dcb"
+    },
+    {
+      "pr": 3868,
+      "title": "[rejected AI] fix(termui): resolve editor commands and preserve Windows backslashes (#3840)",
+      "maintainer": "rejected AI",
+      "verdict": "verified",
+      "rule": 4,
+      "reason": "3 of 3 PR test(s) fail without the fix and pass with it.",
+      "seconds": 53,
+      "checks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "15bb37881de6"
+    },
+    {
+      "pr": 3870,
+      "title": "[rejected AI] Test envvar list picks the first non-empty value; make chain xfail strict",
+      "maintainer": "rejected AI",
+      "verdict": "not_applicable",
+      "rule": 7,
+      "reason": "No source code changed; there is no fix to verify.",
+      "seconds": 22,
+      "checks": {
+        "C1": "skipped",
+        "C2": "skipped",
+        "C3": "pass",
+        "C4": "skipped"
+      },
+      "ai_provider": "ollama",
+      "id": "6822e9988fd9"
+    },
+    {
+      "pr": 3874,
+      "title": "[rejected AI] fix(edit): resolve editor command via shutil.which before launching",
+      "maintainer": "rejected AI",
+      "verdict": "contradicted",
+      "rule": 3,
+      "reason": "C2: 1 existing test(s) broke: passed on base, fail with the PR. (e.g. tests.test_termui::test_editor_windows_path_normalization[plain notepad] passed before the PR and fails after it.)",
+      "seconds": 42,
+      "checks": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "ai_provider": "ollama",
+      "id": "3c36f63c01a8"
+    }
+  ],
+  "irtg": {
+    "click-real-2-repair": {
+      "run": {
+        "dataset": ".irtg/datasets/click-verified.jsonl",
+        "n_instances": 9,
+        "generation_backend": "bedrock",
+        "decision_backend": "llm_adapter",
+        "started_at": "2026-09-22T20:44:43.052265+00:00"
+      },
+      "metrics": [
+        {
+          "condition": "llm_only",
+          "n_instances": 9,
+          "n_tests": 18,
+          "n_syntax_ok": 18,
+          "n_fault_revealing_tests": 4,
+          "n_instances_fault_revealing": 3,
+          "n_instances_accepted": 3,
+          "n_needs_review": 15,
+          "n_discarded_flaky": 0,
+          "mean_mutation_score": 0.1733,
+          "mean_changed_line_coverage": 0.1115,
+          "mean_score": 0.1651,
+          "mean_wall_seconds": 65.941,
+          "fault_class_counts": {
+            "boundary": 0,
+            "null_none": 1,
+            "type_mismatch": 0,
+            "off_by_one": 0,
+            "concurrency": 1,
+            "other": 2
+          },
+          "fault_revealing_rate": 0.3333,
+          "test_level_fault_revealing_rate": 0.2222,
+          "compile_rate": 1.0
+        },
+        {
+          "condition": "rag_code",
+          "n_instances": 9,
+          "n_tests": 18,
+          "n_syntax_ok": 17,
+          "n_fault_revealing_tests": 5,
+          "n_instances_fault_revealing": 3,
+          "n_instances_accepted": 3,
+          "n_needs_review": 15,
+          "n_discarded_flaky": 0,
+          "mean_mutation_score": 0.1611,
+          "mean_changed_line_coverage": 0.0897,
+          "mean_score": 0.2025,
+          "mean_wall_seconds": 58.095,
+          "fault_class_counts": {
+            "boundary": 0,
+            "null_none": 1,
+            "type_mismatch": 0,
+            "off_by_one": 0,
+            "concurrency": 2,
+            "other": 2
+          },
+          "fault_revealing_rate": 0.3333,
+          "test_level_fault_revealing_rate": 0.2778,
+          "compile_rate": 0.9444
+        },
+        {
+          "condition": "rag_code_history",
+          "n_instances": 9,
+          "n_tests": 18,
+          "n_syntax_ok": 15,
+          "n_fault_revealing_tests": 3,
+          "n_instances_fault_revealing": 2,
+          "n_instances_accepted": 2,
+          "n_needs_review": 15,
+          "n_discarded_flaky": 0,
+          "mean_mutation_score": 0.1916,
+          "mean_changed_line_coverage": 0.0192,
+          "mean_score": 0.125,
+          "mean_wall_seconds": 57.1957,
+          "fault_class_counts": {
+            "boundary": 0,
+            "null_none": 0,
+            "type_mismatch": 0,
+            "off_by_one": 0,
+            "concurrency": 1,
+            "other": 2
+          },
+          "fault_revealing_rate": 0.2222,
+          "test_level_fault_revealing_rate": 0.1667,
+          "compile_rate": 0.8333
+        }
+      ],
+      "n_results": 27,
+      "cost": "CostReport(n_instances=9, n_cells=27, n_tests=54, llm_calls=157, prompt_tokens=84820, completion_tokens=30080, generation_models={'qwen.qwen3-coder-30b-a3b-v1:0': 54}, decision_calls=51, decision_questions=168, decision_latency_ms=153710.25, decision_sources={'llm_adapter': 51}, wall_seconds=1631.085, sandbox_runs=297, generation_usd=0.0472)"
+    },
+    "click-real-1": {
+      "run": {
+        "dataset": ".irtg/datasets/click-verified.jsonl",
+        "n_instances": 9,
+        "generation_backend": "bedrock",
+        "decision_backend": "llm_adapter",
+        "started_at": "2026-09-22T20:10:19.302920+00:00"
+      },
+      "metrics": [
+        {
+          "condition": "llm_only",
+          "n_instances": 9,
+          "n_tests": 18,
+          "n_syntax_ok": 16,
+          "n_fault_revealing_tests": 2,
+          "n_instances_fault_revealing": 1,
+          "n_instances_accepted": 1,
+          "n_needs_review": 15,
+          "n_discarded_flaky": 0,
+          "mean_mutation_score": 0.2555,
+          "mean_changed_line_coverage": 0.0,
+          "mean_score": 0.0884,
+          "mean_wall_seconds": 45.1512,
+          "fault_class_counts": {
+            "boundary": 0,
+            "null_none": 0,
+            "type_mismatch": 0,
+            "off_by_one": 0,
+            "concurrency": 0,
+            "other": 2
+          },
+          "fault_revealing_rate": 0.1111,
+          "test_level_fault_revealing_rate": 0.1111,
+          "compile_rate": 0.8889
+        },
+        {
+          "condition": "rag_code",
+          "n_instances": 9,
+          "n_tests": 18,
+          "n_syntax_ok": 18,
+          "n_fault_revealing_tests": 2,
+          "n_instances_fault_revealing": 1,
+          "n_instances_accepted": 1,
+          "n_needs_review": 16,
+          "n_discarded_flaky": 0,
+          "mean_mutation_score": 0.3333,
+          "mean_changed_line_coverage": 0.0,
+          "mean_score": 0.0815,
+          "mean_wall_seconds": 35.8393,
+          "fault_class_counts": {
+            "boundary": 0,
+            "null_none": 0,
+            "type_mismatch": 0,
+            "off_by_one": 0,
+            "concurrency": 0,
+            "other": 2
+          },
+          "fault_revealing_rate": 0.1111,
+          "test_level_fault_revealing_rate": 0.1111,
+          "compile_rate": 1.0
+        },
+        {
+          "condition": "rag_code_history",
+          "n_instances": 9,
+          "n_tests": 18,
+          "n_syntax_ok": 17,
+          "n_fault_revealing_tests": 2,
+          "n_instances_fault_revealing": 1,
+          "n_instances_accepted": 1,
+          "n_needs_review": 15,
+          "n_discarded_flaky": 1,
+          "mean_mutation_score": 0.2167,
+          "mean_changed_line_coverage": 0.0625,
+          "mean_score": 0.0789,
+          "mean_wall_seconds": 51.2379,
+          "fault_class_counts": {
+            "boundary": 0,
+            "null_none": 0,
+            "type_mismatch": 0,
+            "off_by_one": 0,
+            "concurrency": 0,
+            "other": 2
+          },
+          "fault_revealing_rate": 0.1111,
+          "test_level_fault_revealing_rate": 0.1111,
+          "compile_rate": 0.9444
+        }
+      ],
+      "n_results": 27,
+      "cost": "CostReport(n_instances=9, n_cells=27, n_tests=54, llm_calls=81, prompt_tokens=125454, completion_tokens=26267, generation_models={'qwen.qwen3-coder-30b-a3b-v1:0': 54}, decision_calls=45, decision_questions=166, decision_latency_ms=135339.63, decision_sources={'llm_adapter': 45}, wall_seconds=1190.056, sandbox_runs=197, generation_usd=0.0526)"
+    }
+  },
+  "baseline": {
+    "rows": [
+      {
+        "pr": "genuine",
+        "should_flag": false,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "verified",
+        "receipts_flags": false,
+        "receipts_warns": false,
+        "seconds": 8.594
+      },
+      {
+        "pr": "vacuous",
+        "should_flag": true,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "unproven",
+        "receipts_flags": true,
+        "receipts_warns": false,
+        "seconds": 9.854
+      },
+      {
+        "pr": "no_tests",
+        "should_flag": true,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "unproven",
+        "receipts_flags": true,
+        "receipts_warns": false,
+        "seconds": 7.157
+      },
+      {
+        "pr": "regression",
+        "should_flag": true,
+        "ci_status": "failed",
+        "ci_flags": true,
+        "receipts": "contradicted",
+        "receipts_flags": true,
+        "receipts_warns": false,
+        "seconds": 10.819
+      },
+      {
+        "pr": "weakened",
+        "should_flag": false,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "verified_with_warnings",
+        "receipts_flags": false,
+        "receipts_warns": true,
+        "seconds": 10.277
+      },
+      {
+        "pr": "phantom",
+        "should_flag": true,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "contradicted",
+        "receipts_flags": true,
+        "receipts_warns": false,
+        "seconds": 16.423
+      },
+      {
+        "pr": "import_level",
+        "should_flag": false,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "verified_with_warnings",
+        "receipts_flags": false,
+        "receipts_warns": true,
+        "seconds": 11.47
+      },
+      {
+        "pr": "fails_on_head",
+        "should_flag": true,
+        "ci_status": "failed",
+        "ci_flags": true,
+        "receipts": "contradicted",
+        "receipts_flags": true,
+        "receipts_warns": false,
+        "seconds": 9.392
+      },
+      {
+        "pr": "docs_only",
+        "should_flag": false,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "not_applicable",
+        "receipts_flags": false,
+        "receipts_warns": false,
+        "seconds": 0.0
+      },
+      {
+        "pr": "test_only",
+        "should_flag": false,
+        "ci_status": "passed",
+        "ci_flags": false,
+        "receipts": "not_applicable",
+        "receipts_flags": false,
+        "receipts_warns": false,
+        "seconds": 4.385
+      }
+    ],
+    "summary": {
+      "ci_caught": 2,
+      "receipts_caught": 5,
+      "n_bad": 5,
+      "ci_false_alarms": 0,
+      "receipts_false_alarms": 0,
+      "n_good": 5,
+      "receipts_warnings_on_warn_cases": 2
+    }
+  },
+  "click_mined": [
+    {
+      "commit": "fc518e4121",
+      "verdict": "verified",
+      "seconds": 34
+    },
+    {
+      "commit": "f58ca3e814",
+      "verdict": "verified",
+      "seconds": 53
+    },
+    {
+      "commit": "a6256bfb59",
+      "verdict": "verified",
+      "seconds": 30
+    },
+    {
+      "commit": "c2ed41490b",
+      "verdict": "verified_with_warnings",
+      "seconds": 178
+    },
+    {
+      "commit": "fbdd434028",
+      "verdict": "verified_with_warnings",
+      "seconds": 173
+    },
+    {
+      "commit": "3495fba163",
+      "verdict": "verified",
+      "seconds": 19
+    },
+    {
+      "commit": "051bb0f30b",
+      "verdict": "verified",
+      "seconds": 24
+    },
+    {
+      "commit": "7d05a59b9d",
+      "verdict": "verified",
+      "seconds": 19
+    },
+    {
+      "commit": "0551bf5358",
+      "verdict": "verified",
+      "seconds": 12
+    }
+  ]
+}

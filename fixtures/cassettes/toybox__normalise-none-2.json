@@ -1,0 +1,34 @@
+[
+  {
+    "key": "toybox__normalise-none-2:understand",
+    "role": "reasoning",
+    "model": "recorded-llama-3.3-70b",
+    "note": "Hand-recorded completion for offline harness verification. NOT a model measurement.",
+    "tags": ["fixture", "understand"],
+    "text": "SUMMARY: normalise_name() calls name.split() without checking for None, so a missing name raises AttributeError instead of normalising to an empty string.\nBUGGY: normalise_name(None) raises AttributeError: 'NoneType' object has no attribute 'split', and slugify(None) propagates the same error because it delegates to normalise_name.\nFIXED: a None name returns the empty string from normalise_name, and slugify inherits that, returning the empty string as well.\nTRIGGERS:\n- normalise_name(None), as produced by a NULL column\n- slugify(None), which calls normalise_name internally\nSYMBOLS: toybox.naming.normalise_name, toybox.naming.slugify\nIMPORTS: from toybox.naming import normalise_name, slugify\n"
+  },
+  {
+    "key": "toybox__normalise-none-2:gen0",
+    "role": "codegen",
+    "model": "recorded-qwen-2.5-coder-32b",
+    "note": "Hand-recorded completion for offline harness verification. NOT a model measurement.",
+    "tags": ["fixture", "generate"],
+    "text": "```python\nfrom toybox.naming import normalise_name\n\n\ndef test_normalise_name_treats_none_as_empty():\n    \"\"\"A NULL name must normalise to the empty string, not raise.\"\"\"\n    assert normalise_name(None) == \"\"\n```\nRATIONALE: None reaches name.split() in the unfixed code and raises AttributeError, so asserting the empty-string result both proves the crash is gone and pins the replacement value.\n"
+  },
+  {
+    "key": "toybox__normalise-none-2:gen1",
+    "role": "codegen",
+    "model": "recorded-qwen-2.5-coder-32b",
+    "note": "Hand-recorded completion for offline harness verification. NOT a model measurement.",
+    "tags": ["fixture", "generate"],
+    "text": "```python\nfrom toybox.naming import slugify\n\n\ndef test_slugify_inherits_none_handling():\n    \"\"\"slugify delegates to normalise_name, so it must survive None too.\"\"\"\n    assert slugify(None) == \"\"\n```\nRATIONALE: slugify calls normalise_name before substituting, so the same missing value crashes it one frame deeper; asserting through the public helper covers the caller path.\n"
+  },
+  {
+    "key": "toybox__normalise-none-2:gen2",
+    "role": "codegen",
+    "model": "recorded-qwen-2.5-coder-32b",
+    "note": "Deliberately flaky candidate: exercises the Jev flakiness gate.",
+    "tags": ["fixture", "generate", "negative-control"],
+    "text": "```python\nimport random\n\nfrom toybox.naming import normalise_name\n\n\ndef test_normalise_name_none_randomised():\n    \"\"\"Checks None handling alongside a randomly chosen name.\"\"\"\n    name = random.choice([None, \"  Ada  Lovelace \"])\n    assert normalise_name(name) in (\"\", \"ada lovelace\")\n```\nRATIONALE: exercises both the missing-name path and a normal name.\n"
+  }
+]

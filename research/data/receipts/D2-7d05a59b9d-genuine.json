@@ -1,0 +1,194 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:34:49.731648Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "3 of 4 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "4b24a6c8f6658ef89fd6db4dcaf8ee88eef75dfa",
+  "head_ref": "7d05a59b9d46a415d85937630d1d812cf477f60a",
+  "base_sha": "4b24a6c8f6658ef89fd6db4dcaf8ee88eef75dfa",
+  "head_sha": "7d05a59b9d46a415d85937630d1d812cf477f60a",
+  "merge_base_sha": "4b24a6c8f6658ef89fd6db4dcaf8ee88eef75dfa",
+  "source_files": [
+   "src/click/core.py"
+  ],
+  "test_files": [
+   "tests/test_defaults.py",
+   "tests/test_options.py"
+  ],
+  "other_files": [
+   "CHANGES.rst"
+  ],
+  "pr_test_ids": [
+   "tests/test_defaults.py::test_parameter_source_during_paramtype_convert",
+   "tests/test_defaults.py::test_parameter_source_during_eager_callback",
+   "tests/test_defaults.py::test_flask_debug_env_not_stomped_by_default_flag",
+   "tests/test_options.py::test_bool_flag_group_parameter_source"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": null,
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "3 of 4 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_defaults.py::test_parameter_source_during_paramtype_convert passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "assert \"'source': None}\" not in \" {'value': ...urce': None}\" \"'source': None}\" is contained here: {'value': '/tmp/file', 'source': None} ? +++++++++++++++"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_defaults.py::test_parameter_source_during_eager_callback passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'callback source=DEFAULT' in 'callback source=None\\nfinal source=DEFAULT\\n' + where 'callback source=None\\nfinal source=DEFAULT\\n' = <Result okay>.output"
+    },
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_defaults.py::test_flask_debug_env_not_stomped_by_default_flag passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'APP_DEBUG=0' == 'APP_DEBUG=1' - APP_DEBUG=1 ? ^ + APP_DEBUG=0 ? ^"
+    },
+    {
+     "code": "C1.vacuous",
+     "message": "tests/test_options.py::test_bool_flag_group_parameter_source passes with or without the fix; it does not test the change.",
+     "severity": "warning",
+     "path": null,
+     "line": null,
+     "detail": ""
+    }
+   ],
+   "duration_seconds": 5.623,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_defaults.py::test_parameter_source_during_paramtype_convert",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.005
+     },
+     {
+      "node_id": "tests/test_defaults.py::test_parameter_source_during_eager_callback",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_defaults.py::test_flask_debug_env_not_stomped_by_default_flag",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_options.py::test_bool_flag_group_parameter_source",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.009
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_defaults.py::test_parameter_source_during_paramtype_convert",
+      "outcome": "failed",
+      "message": "assert \"'source': None}\" not in \" {'value': ...urce': None}\" \"'source': None}\" is contained here: {'value': '/tmp/file', 'source': None} ? +++++++++++++++",
+      "duration_seconds": 0.004
+     },
+     {
+      "node_id": "tests/test_defaults.py::test_parameter_source_during_eager_callback",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'callback source=DEFAULT' in 'callback source=None\\nfinal source=DEFAULT\\n' + where 'callback source=None\\nfinal source=DEFAULT\\n' = <Result okay>.output",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_defaults.py::test_flask_debug_env_not_stomped_by_default_flag",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'APP_DEBUG=0' == 'APP_DEBUG=1' - APP_DEBUG=1 ? ^ + APP_DEBUG=0 ? ^",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_options.py::test_bool_flag_group_parameter_source",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.008
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 4,
+    "revealing_behavioural": 3,
+    "revealing_import_level": 0,
+    "pass_without_fix": 1,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "84 related existing test(s) in 2 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 10.005,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 2,
+    "files_compared": 2,
+    "files_not_covered": 0,
+    "passed_on_base": 84,
+    "regressions": 0,
+    "selected": "tests/test_shell_completion.py, tests/test_context.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "2 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.738,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 2,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "The PR adds no new imports.",
+   "findings": [],
+   "duration_seconds": 0.646,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 0,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 17.77,
+ "backend": "subprocess"
+}

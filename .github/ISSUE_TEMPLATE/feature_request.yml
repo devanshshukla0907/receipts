@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a new check, language, or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What maintainer pain does this solve? Real PR examples help most.
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How would it be checked deterministically (what is executed or parsed)?
+    validations: { required: true }

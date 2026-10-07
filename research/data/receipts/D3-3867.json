@@ -1,0 +1,104 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:35:38.774562Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 1 of 2 PR test(s) fail on the PR's own code. (e.g. tests/test_choice_normalization_cases.py::test_choice_case_insensitive_lookup does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_ref": "e87809d434994ca574bf10a08fb202bac2d0f6e2",
+  "base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "head_sha": "e87809d434994ca574bf10a08fb202bac2d0f6e2",
+  "merge_base_sha": "6aabf099bfdd4c1e75fe8d0e0d4241372b988ab1",
+  "source_files": [],
+  "test_files": [
+   "tests/test_choice_normalization_cases.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_choice_normalization_cases.py::test_choice_normalization_whitespace_handling",
+   "tests/test_choice_normalization_cases.py::test_choice_case_insensitive_lookup"
+  ]
+ },
+ "claims": {
+  "issue_refs": [],
+  "conventional_type": "test",
+  "claims_fix": false
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "1 of 2 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_choice_normalization_cases.py::test_choice_case_insensitive_lookup does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "AssertionError: assert 'Env: production' in 'Env: Production\\n' + where 'Env: Production\\n' = <Result okay>.output"
+    }
+   ],
+   "duration_seconds": 2.373,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_choice_normalization_cases.py::test_choice_normalization_whitespace_handling",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_choice_normalization_cases.py::test_choice_case_insensitive_lookup",
+      "outcome": "failed",
+      "message": "AssertionError: assert 'Env: production' in 'Env: Production\\n' + where 'Env: Production\\n' = <Result okay>.output",
+      "duration_seconds": 0.002
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "skipped",
+   "summary": "No source changes, so no regression risk to check.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "skipped",
+   "summary": "No existing test file was modified or deleted.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 0,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 2.627,
+ "backend": "subprocess"
+}

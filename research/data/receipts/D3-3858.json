@@ -1,0 +1,133 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:39:45.108776Z",
+ "verdict": "verified",
+ "rule": {
+  "rule": 4,
+  "verdict": "verified",
+  "reason": "1 of 1 PR test(s) fail without the fix and pass with it."
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\web-repos\\pallets__click",
+  "base_ref": "7944461a80b780d060899c8835acab3c273a04a6",
+  "head_ref": "22177f857a34e3c35ba957553853a37f23feb37e",
+  "base_sha": "7944461a80b780d060899c8835acab3c273a04a6",
+  "head_sha": "22177f857a34e3c35ba957553853a37f23feb37e",
+  "merge_base_sha": "7944461a80b780d060899c8835acab3c273a04a6",
+  "source_files": [
+   "src/click/types.py"
+  ],
+  "test_files": [
+   "tests/test_types/test_Path.py",
+   "tests/typing/typing_path.py"
+  ],
+  "other_files": [
+   "CHANGES.md"
+  ],
+  "pr_test_ids": [
+   "tests/test_types/test_Path.py::test_path_converted_type_parameter_at_runtime"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3822
+  ],
+  "conventional_type": null,
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "pass",
+   "summary": "1 of 1 PR test(s) fail without the fix and pass with it.",
+   "findings": [
+    {
+     "code": "C1.revealing",
+     "message": "tests/test_types/test_Path.py::test_path_converted_type_parameter_at_runtime passes with the fix and fails without it.",
+     "severity": "info",
+     "path": null,
+     "line": null,
+     "detail": "TypeError: <class 'click.types.Path'> is not a generic class"
+    }
+   ],
+   "duration_seconds": 4.178,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_types/test_Path.py::test_path_converted_type_parameter_at_runtime",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.002
+     }
+    ],
+    "reverted": [
+     {
+      "node_id": "tests/test_types/test_Path.py::test_path_converted_type_parameter_at_runtime",
+      "outcome": "failed",
+      "message": "TypeError: <class 'click.types.Path'> is not a generic class",
+      "duration_seconds": 0.002
+     }
+    ]
+   },
+   "facts": {
+    "pr_tests": 1,
+    "revealing_behavioural": 1,
+    "revealing_import_level": 0,
+    "pass_without_fix": 0,
+    "strength": "behavioural"
+   }
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "pass",
+   "summary": "86 related existing test(s) in 2 file(s) still pass.",
+   "findings": [],
+   "duration_seconds": 10.04,
+   "outcomes": {
+    "regressions": []
+   },
+   "facts": {
+    "files_selected": 2,
+    "files_compared": 2,
+    "files_not_covered": 0,
+    "passed_on_base": 86,
+    "regressions": 0,
+    "selected": "tests/test_info_dict.py, tests/test_shell_completion.py",
+    "budget_seconds": 300
+   }
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "pass",
+   "summary": "1 modified test file(s); no test removed, skipped or weakened.",
+   "findings": [],
+   "duration_seconds": 0.158,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 1,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "pass",
+   "summary": "The PR adds no new imports.",
+   "findings": [],
+   "duration_seconds": 0.447,
+   "outcomes": {},
+   "facts": {
+    "imports_checked": 0,
+    "phantoms": 0,
+    "undeclared": 0,
+    "dependency_metadata": true
+   }
+  }
+ ],
+ "duration_seconds": 15.607,
+ "backend": "subprocess"
+}

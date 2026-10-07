@@ -1,0 +1,136 @@
+{
+ "schema_version": "1",
+ "tool_version": "0.1.0",
+ "created_at": "2026-10-06T23:17:55.185938Z",
+ "verdict": "contradicted",
+ "rule": {
+  "rule": 3,
+  "verdict": "contradicted",
+  "reason": "C1: 3 of 4 PR test(s) fail on the PR's own code. (e.g. tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort does not pass on the PR's own code (failed).)"
+ },
+ "subject": {
+  "repo_path": "C:\\Users\\boxer\\OneDrive\\Desktop\\SEM7\\DevOps\\PROJ\\.irtg\\repos\\pallets__click",
+  "base_ref": "08a7bc6d2a2af02268b09b3b5fd8079546c81c03",
+  "head_ref": "066744f9043ec01ea715cf0798d3d12e440f3f33",
+  "base_sha": "08a7bc6d2a2af02268b09b3b5fd8079546c81c03",
+  "head_sha": "066744f9043ec01ea715cf0798d3d12e440f3f33",
+  "merge_base_sha": "08a7bc6d2a2af02268b09b3b5fd8079546c81c03",
+  "source_files": [],
+  "test_files": [
+   "tests/test_abort_interrupt.py"
+  ],
+  "other_files": [],
+  "pr_test_ids": [
+   "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort",
+   "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+   "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+   "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success"
+  ]
+ },
+ "claims": {
+  "issue_refs": [
+   3802
+  ],
+  "conventional_type": null,
+  "claims_fix": true
+ },
+ "checks": [
+  {
+   "check_id": "C1",
+   "name": "Gate: PR tests fail without the fix",
+   "status": "fail",
+   "summary": "3 of 4 PR test(s) fail on the PR's own code.",
+   "findings": [
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "Failed: KeyboardInterrupt escaped Command.main()"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "Failed: KeyboardInterrupt escaped Command.main()"
+    },
+    {
+     "code": "C1.fails_on_head",
+     "message": "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success does not pass on the PR's own code (failed).",
+     "severity": "error",
+     "path": null,
+     "line": null,
+     "detail": "Failed: KeyboardInterrupt escaped Command.main()"
+    }
+   ],
+   "duration_seconds": 3.389,
+   "outcomes": {
+    "head": [
+     {
+      "node_id": "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort",
+      "outcome": "failed",
+      "message": "Failed: KeyboardInterrupt escaped Command.main()",
+      "duration_seconds": 0.014
+     },
+     {
+      "node_id": "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+      "outcome": "failed",
+      "message": "Failed: KeyboardInterrupt escaped Command.main()",
+      "duration_seconds": 0.002
+     },
+     {
+      "node_id": "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+      "outcome": "passed",
+      "message": "",
+      "duration_seconds": 0.003
+     },
+     {
+      "node_id": "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+      "outcome": "failed",
+      "message": "Failed: KeyboardInterrupt escaped Command.main()",
+      "duration_seconds": 0.003
+     }
+    ]
+   },
+   "facts": {}
+  },
+  {
+   "check_id": "C2",
+   "name": "Regression: existing tests still pass",
+   "status": "skipped",
+   "summary": "No source changes, so no regression risk to check.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  },
+  {
+   "check_id": "C3",
+   "name": "Weakening: tests were not made easier to pass",
+   "status": "skipped",
+   "summary": "No existing test file was modified or deleted.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {
+    "files_examined": 0,
+    "weakenings": 0
+   }
+  },
+  {
+   "check_id": "C4",
+   "name": "Imports: every new import resolves",
+   "status": "skipped",
+   "summary": "No Python source added or changed.",
+   "findings": [],
+   "duration_seconds": 0.0,
+   "outcomes": {},
+   "facts": {}
+  }
+ ],
+ "duration_seconds": 3.617,
+ "backend": "subprocess"
+}
