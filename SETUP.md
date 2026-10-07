@@ -17,7 +17,7 @@ Check: `python --version` and `git --version` both print a version.
 ## B. Get the code
 
 ```bash
-git clone https://github.com/<OWNER>/receipts.git
+git clone https://github.com/devanshshukla0907/receipts.git
 cd receipts
 git config --global core.autocrlf false     # important on Windows
 ```
