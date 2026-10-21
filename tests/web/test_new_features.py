@@ -20,7 +20,8 @@ def test_security_patterns() -> None:
     assert _hits("yaml.load(f, Loader=yaml.SafeLoader)", CODE_RULES) == set()
     assert _hits("requests.get(u, verify=False)", CODE_RULES) == {"C6.tls"}
     assert _hits("model.evaluate(x)", CODE_RULES) == set()       # not eval(
-    assert _hits('API_KEY = "sk-abcdefghijklmnop"', SECRET_RULES) == {"C6.secret"}
+    assert _hits('API_KEY = "sk-abcdefghijklmnop"', SECRET_RULES) == {"C6.secret_generic"}
+    assert _hits('k = "AKIA' + 'ABCDEFGHIJKLMNOP"', SECRET_RULES) == {"C6.secret"}
     assert _hits("key = os.environ['API_KEY']", SECRET_RULES) == set()
 
 
@@ -43,3 +44,51 @@ def test_exports_escape_untrusted_text() -> None:
     out = report_html(row, events)
     assert "<script>alert" not in out and "&lt;script&gt;" in out
     assert "fetch" in log_text(row, events)
+
+
+def test_jury_cascade_majority_and_cost(tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    """Rules settle certain findings; two small jurors vote in one call each; the
+    foreman is only asked about the disputed finding; cost beats the naive baseline."""
+    import json as _json
+
+    from irtg.web import jury
+    from irtg.web.db import WebStore
+
+    store = WebStore(tmp_path / "w.sqlite3")
+    monkeypatch.setattr(jury.ai, "ollama_models", lambda base: ["qwen2.5:3b-instruct", "llama3.2:3b",
+                                                                "qwen2.5:7b-instruct-q4_K_M"])
+    det = lambda conf: _json.dumps({"text": "x = 1", "confidence": conf, "layer": "code"})  # noqa: E731
+    report = {"subject": {"repo_path": str(tmp_path), "head_sha": "HEAD"}, "checks": [{
+        "check_id": "C6", "findings": [
+            {"code": "C6.secret", "message": "AWS key", "severity": "error", "path": None, "line": None,
+             "detail": det("HIGH")},
+            {"code": "C6.B608", "message": "SQL", "severity": "warning", "path": None, "line": None,
+             "detail": det("LOW")},
+            {"code": "C6.B108", "message": "tmp", "severity": "warning", "path": None, "line": None,
+             "detail": det("MEDIUM")},
+        ]}]}
+    calls = []
+
+    def fake(provider, cfg, key, system, prompt, max_tokens, timeout):  # noqa: ANN001
+        calls.append(cfg["model"])
+        if cfg["model"] == "qwen2.5:3b-instruct":
+            return '[{"id":1,"verdict":"real","severity":"high","reason":"injection"},' \
+                   '{"id":2,"verdict":"false_positive","severity":"low","reason":"constant"}]'
+        if cfg["model"] == "llama3.2:3b":
+            return '[{"id":1,"verdict":"real","severity":"high","reason":"injection"},' \
+                   '{"id":2,"verdict":"real","severity":"low","reason":"shared tmp"}]'
+        return '[{"id":1,"verdict":"false_positive","severity":"low","reason":"test cache only"}]'
+
+    monkeypatch.setattr(jury.ai, "_call", fake)
+    res = jury.deliberate(store, report)
+    final = {i["code"]: (i["final"], i["decided_by"]) for i in res["items"]}
+    assert final["C6.secret"] == ("real", "rule")
+    assert final["C6.B608"] == ("real", "jury")
+    assert final["C6.B108"] == ("false_positive", "foreman")
+    assert calls == ["qwen2.5:3b-instruct", "llama3.2:3b", "qwen2.5:7b-instruct-q4_K_M"]
+    assert res["cost"]["calls"] == 3 < res["cost"]["naive_calls"] == 9
+    assert res["cost"]["saved_pct"] > 50
+    # second run: both answers come from the cache, zero model calls
+    calls.clear()
+    again = jury.deliberate(store, report)
+    assert calls == [] and again["stages"]["cache"] == 2

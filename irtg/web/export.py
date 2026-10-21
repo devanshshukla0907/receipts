@@ -90,6 +90,20 @@ decided from executed tests, not AI</span><p><b>Why:</b> {E(rep['rule']['reason'
             out.append("</table>")
         if gen.get("code"):
             out.append(f"<pre>{E(gen['code'])}</pre>")
+    jury = (row.get("meta") or {}).get("jury") or {}
+    if jury.get("items"):
+        c = jury.get("cost", {})
+        out.append(f"<h2>Security jury</h2><p>{E(jury.get('summary', ''))}</p>"
+                   f"<p class='muted'>Jurors: {E(', '.join(jury.get('jurors') or []))} · foreman: "
+                   f"{E(str(jury.get('foreman')))} · {c.get('calls', 0)} call(s) vs {c.get('naive_calls', 0)} naive · "
+                   f"{c.get('saved_pct', 0)}% less compute</p>"
+                   "<table><tr><th>Finding</th><th>Where</th><th>Decision</th><th>By</th><th>Reason</th><th>Fix</th></tr>")
+        for it in jury["items"]:
+            out.append(f"<tr><td><b>{E(it['code'])}</b><br>{E(it['message'])}</td>"
+                       f"<td><code>{E(str(it.get('path') or ''))}:{it.get('line') or ''}</code></td>"
+                       f"<td>{E(it['final'])}</td><td>{E(it['decided_by'])}</td><td>{E(it.get('reason', ''))}</td>"
+                       f"<td>{E(it.get('fix', ''))}</td></tr>")
+        out.append("</table>")
     if ai.get("text"):
         out.append(f"<h2>AI explanation <span class='muted' style='font-size:13px'>({E(str(ai.get('provider')))} · "
                    f"{E(str(ai.get('model')))} · does not change the verdict)</span></h2>{_MD.render(ai['text'])}")

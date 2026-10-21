@@ -36,7 +36,8 @@ RULES: tuple[Rule, ...] = (
         3,
         Verdict.CONTRADICTED,
         "Evidence against the PR: an existing test broke (C2), a PR test fails on the PR's "
-        "own code (C1), or a new import resolves nowhere (C4).",
+        "own code (C1), a new import resolves nowhere (C4), or the PR adds a secret or a "
+        "vulnerable/malicious dependency (C6).",
     ),
     Rule(
         4,

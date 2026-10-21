@@ -43,6 +43,7 @@ STEPS = [
     ("regression", "C2 Regression"),
     ("verdict", "Verdict"),
     ("gentests", "AI tests"),
+    ("jury", "Security jury"),
     ("ai", "AI explanation"),
 ]
 
@@ -210,6 +211,9 @@ class JobManager:
             if (settings.get("gen_tests", True) and mode != "static" and subject.source_files
                     and report.verdict.value == "unproven"):
                 self.generate_tests(aid, report=report_dict, python=python)
+            c6 = next((c for c in report_dict["checks"] if c["check_id"] == "C6"), None)
+            if c6 and c6.get("findings"):
+                self.run_jury(aid, report=report_dict)
             if settings.get("ai_on_complete", True):
                 self.explain(aid, pr=pr, report=report_dict, diff=subject.patch)
             self.store.update_analysis(aid, status="done", step="done", finished_at=time.time())
@@ -290,6 +294,29 @@ class JobManager:
         self.store.update_analysis(aid, meta=meta)
         return result
 
+    # ------------------------------------------------------------ security jury
+    def run_jury(self, aid: str, *, report: dict[str, Any] | None = None) -> dict[str, Any]:
+        from irtg.web import jury
+
+        row = self.store.get_analysis(aid)
+        assert row is not None
+        report = report or row.get("report")
+        if not report:
+            raise ValueError("no report yet")
+        self.store.update_analysis(aid, step="jury")
+        self.event(aid, "jury", "Security jury: rules first, then small AI jurors, foreman only on disagreement")
+        try:
+            result = jury.deliberate(self.store, report,
+                                     log_step=lambda level, msg: self.event(aid, "jury", msg, level))
+        except Exception as exc:  # noqa: BLE001
+            log.exception("jury failed for %s", aid)
+            result = {"summary": f"Jury failed: {type(exc).__name__}: {exc}", "items": []}
+            self.event(aid, "jury", result["summary"], "error")
+        meta = dict((self.store.get_analysis(aid) or {}).get("meta") or {})
+        meta["jury"] = result
+        self.store.update_analysis(aid, meta=meta)
+        return result
+
     # ------------------------------------------------------------ AI
     def explain(self, aid: str, *, pr: dict[str, Any] | None = None,
                 report: dict[str, Any] | None = None, diff: str | None = None) -> dict[str, Any]:
@@ -313,9 +340,15 @@ class JobManager:
                 self.event(aid, "ai", f"{a.provider} key {a.key}: {a.status} - "
                            f"{a.message[:140]}; trying the next one", "warn")
 
-        generated = ((self.store.get_analysis(aid) or {}).get("meta") or {}).get("generated")
-        result = ai.complete(self.store, ai.system_for(report),
-                             ai.build_prompt(report, pr, diff, generated),
+        meta_now = (self.store.get_analysis(aid) or {}).get("meta") or {}
+        generated = meta_now.get("generated")
+        jury_res = meta_now.get("jury") or {}
+        prompt = ai.build_prompt(report, pr, diff, generated)
+        if jury_res.get("items"):
+            prompt += "\n\nSECURITY JURY (AI jurors reviewed the C6 findings):\n" + "\n".join(
+                f"  * {it['code']} at {it.get('path')}:{it.get('line')}: {it['final']} ({it['decided_by']}) - "
+                f"{it.get('reason', '')}" for it in jury_res["items"][:10])
+        result = ai.complete(self.store, ai.system_for(report), prompt,
                              on_attempt=on_attempt, max_tokens=1400)
         payload = result.as_dict()
         payload["quality"] = ai.parse_quality(result.text)

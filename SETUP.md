@@ -130,3 +130,17 @@ python docs/report/run_study.py           # re-run the 62-PR study (server must 
 
 More: [docs/RECEIPTS.md](docs/RECEIPTS.md) (CLI, rules, JSON) · [docs/WEB_UI.md](docs/WEB_UI.md) (web app) ·
 [SECURITY.md](SECURITY.md).
+
+## N. Security checks and the AI jury
+
+C6 scans only what the PR adds: Bandit (code), secret patterns, new dependencies against
+osv.dev (CVEs, malicious packages, typosquats) and GitHub workflow risks. Uncertain findings
+go to a jury of local models:
+
+```bash
+ollama pull qwen2.5:3b-instruct      # juror 1 (~1.9 GB)
+ollama pull llama3.2:3b              # juror 2 (~2.0 GB)
+ollama pull qwen2.5:7b-instruct-q4_K_M   # foreman, only asked when jurors disagree
+python docs/report/security_eval.py  # benchmark: 16 vulnerable/safe PR pairs + 4 tricky cases
+```
+Demo PRs: `receipts demo` now includes `sec_secret`, `sec_risky`, `sec_dep`.

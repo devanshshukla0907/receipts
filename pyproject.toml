@@ -36,6 +36,7 @@ dependencies = [
     "jinja2>=3.1",
     "markdown-it-py>=3.0",
     "cryptography>=42",
+    "bandit>=1.9.4",
     "PyGithub>=2.3",
     # analysis
     "coverage>=7.5",

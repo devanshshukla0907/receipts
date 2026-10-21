@@ -589,6 +589,20 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             raise HTTPException(409, "static-only mode never runs code")
         return await asyncio.to_thread(state.jobs.generate_tests, aid)
 
+    @app.post("/api/analyses/{aid}/jury", tags=["analyses"])
+    async def security_jury(aid: str) -> dict[str, Any]:
+        """Re-run the security jury on this analysis's C6 findings."""
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "the analysis has no report yet")
+        return await asyncio.to_thread(state.jobs.run_jury, aid)
+
+    @app.get("/api/jury/config", tags=["settings"])
+    def jury_config() -> dict[str, Any]:
+        from irtg.web import jury
+
+        return jury.config(state.store)
+
     @app.post("/api/analyses/{aid}/comment", tags=["analyses"])
     def post_comment(aid: str, body: CommentBody) -> dict[str, str]:
         """Post (or update) the report as a comment on the PR. Needs a connected token."""

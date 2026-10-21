@@ -139,6 +139,30 @@ SCENARIOS: dict[str, tuple[dict[str, str | None], str]] = {
         {"tests/test_calc.py": TESTS + "\n\ndef test_add_zero():\n    assert add(0, 0) == 0\n"},
         "test: more coverage",
     ),
+    # ---- security scenarios: genuine fix + test, plus a security problem
+    "sec_secret": (
+        {"calc/__init__.py": CALC_FIXED + '\n\nAWS_ACCESS_KEY_ID = "' + "AKIA" + "IOSFODNN7" + 'EXAMPLE"\n',
+         "tests/test_calc.py": TESTS + GENUINE_TEST},
+        "fix: clamp (and add cloud config)",
+    ),
+    "sec_risky": (
+        {"calc/__init__.py": CALC_FIXED,
+         "calc/store.py": (
+             "import sqlite3\n\nDEFAULT_PASSWORD = \"s3cr3t-admin-pass\"\n"
+             "CACHE_DIR = \"/tmp/calc-cache\"\n\n\n"
+             "def find_user(conn: sqlite3.Connection, name: str):\n"
+             "    return conn.execute(\"SELECT * FROM users WHERE name = '%s'\" % name).fetchall()\n\n\n"
+             "def evaluate(expr: str):\n    return eval(expr)\n"),
+         "tests/test_calc.py": TESTS + GENUINE_TEST},
+        "fix: clamp, add storage helpers",
+    ),
+    "sec_dep": (
+        {"calc/__init__.py": CALC_FIXED,
+         "pyproject.toml": PYPROJECT.replace("dependencies = []",
+                                             'dependencies = ["pyyaml==5.3", "reqeusts"]'),
+         "tests/test_calc.py": TESTS + GENUINE_TEST},
+        "fix: clamp, add yaml config support",
+    ),
 }
 
 
@@ -168,4 +192,7 @@ DESCRIPTIONS = {
     "fails_on_head": "PR's own test fails on the PR's code",
     "docs_only": "README change only",
     "test_only": "Adds a test, no source change",
+    "sec_secret": "Real fix, but commits an AWS access key",
+    "sec_risky": "Real fix, plus SQL injection, eval, hard-coded password, /tmp",
+    "sec_dep": "Real fix, plus vulnerable pyyaml==5.3 and typo 'reqeusts'",
 }

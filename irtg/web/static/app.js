@@ -118,6 +118,19 @@ function empty(title, text, ...actions) {
     actions.length ? h("div", { class: "row center" }, ...actions) : null);
 }
 
+function detailNodes(detail) {
+  if (!detail) return [];
+  if (detail.startsWith("{")) {
+    try {
+      const d = JSON.parse(detail);
+      return [d.text ? h("code", { class: "detail" }, d.text) : null,
+        d.fix ? h("div", { class: "muted" }, `Fix: ${d.fix}`) : null,
+        d.confidence ? h("span", { class: "badge" }, `${d.layer || ""} · confidence ${d.confidence}`) : null];
+    } catch { /* fall through */ }
+  }
+  return [h("code", { class: "detail" }, detail)];
+}
+
 function analysisItem(a) {
   const meta = [
     a.source === "github" ? (a.pr_number ? `${a.repo} #${a.pr_number}` : a.repo) : "local",
@@ -380,6 +393,9 @@ pages.analysis = async () => {
           toast("The AI is writing tests; Receipts will run them with and without the change…", "info");
           try { const g = await api(`/api/analyses/${aid}/generate-tests`, { method: "POST" }); row.meta = row.meta || {}; row.meta.generated = g; renderGen(); toast(g.summary || "Done.", g.counts && g.counts.proves_change ? "ok" : "warn"); } catch (e) { fail(e); }
         }) }, "Generate tests with AI"));
+        btns.push(h("button", { class: "btn small", onclick: async (ev) => busy(ev.currentTarget, async () => {
+          try { const j = await api(`/api/analyses/${aid}/jury`, { method: "POST" }); row.meta = row.meta || {}; row.meta.jury = j; renderJury(); toast(j.summary || "Jury done.", "ok"); } catch (e) { fail(e); }
+        }) }, "Run security jury"));
         if (row.source === "github") btns.push(h("button", { class: "btn small", onclick: async (ev) => {
           if (!await confirmDialog("Post to GitHub?", `This posts (or updates) a Receipts comment on ${row.repo}#${row.pr_number}, visible to everyone who can see the PR.`, "Post comment")) return;
           await busy(ev.currentTarget, async () => {
@@ -439,7 +455,7 @@ pages.analysis = async () => {
         h("p", { class: "muted" }, c.summary)];
       if (c.findings.length) parts.push(h("ul", { class: "findings" }, ...c.findings.map(f => h("li", { class: `sev-${f.severity}` },
         h("strong", {}, f.code), " ", f.message, f.path ? h("span", { class: "muted" }, ` (${f.path}${f.line ? ":" + f.line : ""})`) : null,
-        f.detail ? h("code", { class: "detail" }, f.detail) : null))));
+        ...detailNodes(f.detail)))));
       const outs = c.outcomes || {};
       const labels = Object.keys(outs).filter(k => outs[k].length);
       if (c.check_id === "C1" && outs.head && outs.head.length) {
@@ -489,6 +505,30 @@ pages.analysis = async () => {
     $("#gen-body").replaceChildren(...parts);
   }
 
+  function renderJury() {
+    const j = row.meta && row.meta.jury;
+    if (!j) { $("#jury-panel").hidden = true; return; }
+    $("#jury-panel").hidden = false;
+    const c = j.cost || {}, st = j.stages || {};
+    const parts = [h("div", { class: "callout" }, j.summary || "")];
+    if (j.cost) parts.push(h("div", { class: "row wrap" },
+      h("span", { class: "badge" }, `Rules: ${st.rule || 0}`), h("span", { class: "badge" }, `Cache: ${st.cache || 0}`),
+      h("span", { class: "badge" }, `Jury: ${st.jury || 0}`), h("span", { class: "badge" }, `Foreman: ${st.foreman || 0}`),
+      h("span", { class: "badge" }, `Calls ${c.calls}/${c.naive_calls}`), h("span", { class: "badge" }, `Tokens ${c.tokens}/${c.naive_tokens}`),
+      h("strong", { class: "st-pass" }, `${c.saved_pct}% less compute`)));
+    const label = { real: "Likely real", false_positive: "Likely false alarm", split: "Split", unknown: "No answer", unreviewed: "Not reviewed" };
+    const cls = { real: "o-failed", false_positive: "o-passed", split: "st-warn" };
+    if ((j.items || []).length) parts.push(h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Finding"), h("th", {}, "Where"), h("th", {}, "Decision"), h("th", {}, "By"), h("th", {}, "Votes / reason"), h("th", {}, "Fix"))),
+      h("tbody", {}, ...j.items.map(it => h("tr", {}, h("td", {}, h("strong", {}, it.code), h("div", { class: "muted" }, it.message)),
+        h("td", {}, h("code", {}, `${it.path || ""}${it.line ? ":" + it.line : ""}`), it.text ? h("div", {}, h("code", {}, it.text)) : null),
+        h("td", { class: cls[it.final] || "" }, label[it.final] || it.final), h("td", {}, it.decided_by),
+        h("td", {}, (it.votes || []).map(v => h("div", { class: "muted" }, `${v.model}: ${v.verdict} (${v.severity})`)), h("div", {}, it.reason || "")),
+        h("td", { class: "muted" }, it.fix || ""))))));
+    if ((j.ledger || []).length) parts.push(h("details", {}, h("summary", { class: "muted" }, "Model calls"),
+      h("ul", {}, ...j.ledger.map(l => h("li", {}, `${l.role} ${l.model} (${l.params_b}B): ${l.ok ? "ok" : "failed"}, ${l.tokens} tokens, ${l.seconds}s`)))));
+    $("#jury-body").replaceChildren(...parts);
+  }
+
   function renderFiles() {
     const files = (row.meta && row.meta.files) || [];
     const env = row.meta && row.meta.env;
@@ -503,7 +543,7 @@ pages.analysis = async () => {
 
   async function refresh() {
     try { row = await api(`/api/analyses/${aid}`); } catch (e) { fail(e); return; }
-    header(); actions(); paintSteps(); renderVerdict(); renderGen(); renderAI(); renderChecks(); renderFiles();
+    header(); actions(); paintSteps(); renderVerdict(); renderGen(); renderJury(); renderAI(); renderChecks(); renderFiles();
     document.title = `${row.verdict ? VERDICT_LABEL[row.verdict] : row.status} · ${row.title} · Receipts`;
   }
 
@@ -519,7 +559,7 @@ pages.analysis = async () => {
       if (ev.seq <= lastSeq) return;
       addLog(ev);
       if (row) { row.step = order.includes(ev.step) ? ev.step : row.step; paintSteps(); }
-      if (["verdict", "gentests", "ai"].includes(ev.step) || ev.level === "error") { clearTimeout(pending); pending = setTimeout(refresh, 300); }
+      if (["verdict", "gentests", "jury", "ai"].includes(ev.step) || ev.level === "error") { clearTimeout(pending); pending = setTimeout(refresh, 300); }
     });
     source.addEventListener("end", async (msg) => {
       source.close();

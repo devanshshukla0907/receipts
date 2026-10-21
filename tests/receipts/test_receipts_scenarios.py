@@ -49,7 +49,29 @@ EXPECTED = {
     "fails_on_head": (Verdict.CONTRADICTED, 3),
     "docs_only": (Verdict.NOT_APPLICABLE, 1),
     "test_only": (Verdict.NOT_APPLICABLE, 7),
+    "sec_secret": (Verdict.CONTRADICTED, 3),
+    "sec_risky": (Verdict.VERIFIED_WITH_WARNINGS, 5),
 }
+
+
+def test_security_dependency_scenario(reports) -> None:
+    """Contradicted when osv.dev is reachable (pyyaml 5.3 has CVEs); a warning offline."""
+    r = reports("sec_dep")
+    codes = {f.code for f in r.check("C6").findings}
+    assert "C6.typosquat" in codes
+    if r.check("C6").facts.get("osv") == "ok":
+        assert r.verdict is Verdict.CONTRADICTED and "C6.vuln_dep" in codes
+    else:
+        assert r.verdict is Verdict.VERIFIED_WITH_WARNINGS
+
+
+def test_security_only_new_issues_are_reported(reports) -> None:
+    r = reports("sec_risky")
+    c6 = r.check("C6")
+    assert c6.status.value == "warn"
+    assert {f.path for f in c6.findings} == {"calc/store.py"}
+    assert c6.facts["engine"] in ("bandit", "regex")
+    assert r.check("C6").facts["needs_review"] >= 1
 
 
 @pytest.mark.parametrize("branch", sorted(EXPECTED))

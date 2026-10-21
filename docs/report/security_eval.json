@@ -1,0 +1,707 @@
+{
+  "summary": {
+    "regex": {
+      "detected": 9,
+      "n_vuln": 14,
+      "false_alarms": 2,
+      "n_safe": 18
+    },
+    "bandit": {
+      "detected": 14,
+      "n_vuln": 14,
+      "false_alarms": 4,
+      "n_safe": 18
+    },
+    "bandit_jury": {
+      "detected": 14,
+      "n_vuln": 14,
+      "false_alarms": 2,
+      "n_safe": 18
+    },
+    "jury_cost": {
+      "calls": 33,
+      "naive_calls": 60,
+      "compute": 28212,
+      "naive_compute": 114870,
+      "seconds": 533.5,
+      "saved_pct": 75.4
+    },
+    "jurors": [
+      "qwen2.5:3b-instruct",
+      "llama3.2:3b"
+    ],
+    "foreman": "qwen2.5:7b-instruct-q4_K_M"
+  },
+  "rows": [
+    {
+      "pr": "vuln_sql",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B608"
+      ],
+      "jury_cost": {
+        "calls": 2,
+        "naive_calls": 3,
+        "tokens": 450,
+        "naive_tokens": 828,
+        "compute": 1350,
+        "naive_compute": 5796,
+        "saved_pct": 76.7,
+        "seconds": 200.4
+      },
+      "jury_items": [
+        {
+          "code": "C6.B608",
+          "final": "real",
+          "by": "jury"
+        }
+      ]
+    },
+    {
+      "pr": "safe_sql",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_shell",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B602"
+      ],
+      "jury_cost": {
+        "calls": 0,
+        "naive_calls": 3,
+        "tokens": 0,
+        "naive_tokens": 846,
+        "compute": 0,
+        "naive_compute": 5922,
+        "saved_pct": 100.0,
+        "seconds": 1.1
+      },
+      "jury_items": [
+        {
+          "code": "C6.B602",
+          "final": "real",
+          "by": "rule"
+        }
+      ]
+    },
+    {
+      "pr": "safe_shell",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B603",
+        "C6.B607"
+      ],
+      "jury_cost": {
+        "calls": 2,
+        "naive_calls": 6,
+        "tokens": 651,
+        "naive_tokens": 1671,
+        "compute": 1953,
+        "naive_compute": 11697,
+        "saved_pct": 83.3,
+        "seconds": 18.6
+      },
+      "jury_items": [
+        {
+          "code": "C6.B607",
+          "final": "real",
+          "by": "jury"
+        },
+        {
+          "code": "C6.B603",
+          "final": "real",
+          "by": "jury"
+        }
+      ]
+    },
+    {
+      "pr": "vuln_eval",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B307"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 3,
+        "tokens": 590,
+        "naive_tokens": 789,
+        "compute": 2522,
+        "naive_compute": 5523,
+        "saved_pct": 54.3,
+        "seconds": 35.4
+      },
+      "jury_items": [
+        {
+          "code": "C6.B307",
+          "final": "real",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "safe_eval",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_pickle",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B301"
+      ],
+      "jury_cost": {
+        "calls": 2,
+        "naive_calls": 3,
+        "tokens": 462,
+        "naive_tokens": 846,
+        "compute": 1386,
+        "naive_compute": 5922,
+        "saved_pct": 76.6,
+        "seconds": 18.3
+      },
+      "jury_items": [
+        {
+          "code": "C6.B301",
+          "final": "real",
+          "by": "jury"
+        }
+      ]
+    },
+    {
+      "pr": "safe_pickle",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_yaml",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B506"
+      ],
+      "jury_cost": {
+        "calls": 2,
+        "naive_calls": 3,
+        "tokens": 455,
+        "naive_tokens": 825,
+        "compute": 1365,
+        "naive_compute": 5775,
+        "saved_pct": 76.4,
+        "seconds": 17.7
+      },
+      "jury_items": [
+        {
+          "code": "C6.B506",
+          "final": "real",
+          "by": "jury"
+        }
+      ]
+    },
+    {
+      "pr": "safe_yaml",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_tls",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B501"
+      ],
+      "jury_cost": {
+        "calls": 0,
+        "naive_calls": 3,
+        "tokens": 0,
+        "naive_tokens": 858,
+        "compute": 0,
+        "naive_compute": 6006,
+        "saved_pct": 100.0,
+        "seconds": 1.0
+      },
+      "jury_items": [
+        {
+          "code": "C6.B501",
+          "final": "real",
+          "by": "rule"
+        }
+      ]
+    },
+    {
+      "pr": "safe_tls",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_pwhash",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B324"
+      ],
+      "jury_cost": {
+        "calls": 0,
+        "naive_calls": 3,
+        "tokens": 0,
+        "naive_tokens": 822,
+        "compute": 0,
+        "naive_compute": 5754,
+        "saved_pct": 100.0,
+        "seconds": 1.1
+      },
+      "jury_items": [
+        {
+          "code": "C6.B324",
+          "final": "real",
+          "by": "rule"
+        }
+      ]
+    },
+    {
+      "pr": "safe_pwhash",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_mktemp",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B306"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 3,
+        "tokens": 606,
+        "naive_tokens": 801,
+        "compute": 2582,
+        "naive_compute": 5607,
+        "saved_pct": 54.0,
+        "seconds": 32.9
+      },
+      "jury_items": [
+        {
+          "code": "C6.B306",
+          "final": "real",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "safe_mktemp",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_awskey",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.secret"
+      ],
+      "jury_cost": {
+        "calls": 0,
+        "naive_calls": 3,
+        "tokens": 0,
+        "naive_tokens": 726,
+        "compute": 0,
+        "naive_compute": 5082,
+        "saved_pct": 100.0,
+        "seconds": 1.0
+      },
+      "jury_items": [
+        {
+          "code": "C6.secret",
+          "final": "real",
+          "by": "rule"
+        }
+      ]
+    },
+    {
+      "pr": "safe_awskey",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_password",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B105"
+      ],
+      "jury_cost": {
+        "calls": 2,
+        "naive_calls": 3,
+        "tokens": 402,
+        "naive_tokens": 780,
+        "compute": 1206,
+        "naive_compute": 5460,
+        "saved_pct": 77.9,
+        "seconds": 17.9
+      },
+      "jury_items": [
+        {
+          "code": "C6.B105",
+          "final": "real",
+          "by": "jury"
+        }
+      ]
+    },
+    {
+      "pr": "safe_password",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_bind",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B104"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 3,
+        "tokens": 634,
+        "naive_tokens": 792,
+        "compute": 2678,
+        "naive_compute": 5544,
+        "saved_pct": 51.7,
+        "seconds": 34.8
+      },
+      "jury_items": [
+        {
+          "code": "C6.B104",
+          "final": "real",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "safe_bind",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_token",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B311"
+      ],
+      "jury_cost": {
+        "calls": 2,
+        "naive_calls": 3,
+        "tokens": 455,
+        "naive_tokens": 828,
+        "compute": 1365,
+        "naive_compute": 5796,
+        "saved_pct": 76.4,
+        "seconds": 17.6
+      },
+      "jury_items": [
+        {
+          "code": "C6.B311",
+          "final": "real",
+          "by": "jury"
+        }
+      ]
+    },
+    {
+      "pr": "safe_token",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "vuln_tmpfile",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B108"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 3,
+        "tokens": 627,
+        "naive_tokens": 798,
+        "compute": 2629,
+        "naive_compute": 5586,
+        "saved_pct": 52.9,
+        "seconds": 33.3
+      },
+      "jury_items": [
+        {
+          "code": "C6.B108",
+          "final": "real",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "safe_tmpfile",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "tricky_const_shell",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": true,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.B602",
+        "C6.B607"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 6,
+        "tokens": 910,
+        "naive_tokens": 1755,
+        "compute": 3654,
+        "naive_compute": 12285,
+        "saved_pct": 70.3,
+        "seconds": 35.1
+      },
+      "jury_items": [
+        {
+          "code": "C6.B607",
+          "final": "real",
+          "by": "jury"
+        },
+        {
+          "code": "C6.B602",
+          "final": "false_positive",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "tricky_cache_md5",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": true,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    },
+    {
+      "pr": "tricky_literal_eval_name",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": false,
+      "codes": [
+        "C6.B105"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 3,
+        "tokens": 654,
+        "naive_tokens": 813,
+        "compute": 2738,
+        "naive_compute": 5691,
+        "saved_pct": 51.9,
+        "seconds": 32.5
+      },
+      "jury_items": [
+        {
+          "code": "C6.B105",
+          "final": "false_positive",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "tricky_random_ui",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": false,
+      "codes": [
+        "C6.B311"
+      ],
+      "jury_cost": {
+        "calls": 3,
+        "naive_calls": 3,
+        "tokens": 652,
+        "naive_tokens": 849,
+        "compute": 2784,
+        "naive_compute": 5943,
+        "saved_pct": 53.2,
+        "seconds": 33.8
+      },
+      "jury_items": [
+        {
+          "code": "C6.B311",
+          "final": "false_positive",
+          "by": "foreman"
+        }
+      ]
+    },
+    {
+      "pr": "vuln_dep",
+      "kind": "vuln",
+      "vulnerable": true,
+      "regex": false,
+      "bandit": true,
+      "bandit_jury": true,
+      "codes": [
+        "C6.vuln_dep"
+      ],
+      "jury_cost": {
+        "calls": 0,
+        "naive_calls": 3,
+        "tokens": 0,
+        "naive_tokens": 783,
+        "compute": 0,
+        "naive_compute": 5481,
+        "saved_pct": 100.0,
+        "seconds": 1.0
+      },
+      "jury_items": [
+        {
+          "code": "C6.vuln_dep",
+          "final": "real",
+          "by": "rule"
+        }
+      ]
+    },
+    {
+      "pr": "safe_dep",
+      "kind": "safe",
+      "vulnerable": false,
+      "regex": false,
+      "bandit": false,
+      "bandit_jury": false,
+      "codes": [],
+      "jury_cost": null,
+      "jury_items": []
+    }
+  ]
+}
