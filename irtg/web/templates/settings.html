@@ -47,7 +47,7 @@
       <label for="r-mode">Mode</label>
       <select id="r-mode">
         <option value="local">Local: run tests on this machine</option>
-        <option value="docker">Docker: run tests in a container</option>
+        <option value="docker">Sandbox (Docker): isolated, recommended</option>
         <option value="static">Static only: never run PR code</option>
       </select>
       <p class="hint" id="docker-note"></p>
@@ -70,7 +70,11 @@
     <div><label for="r-parallel">Parallel analyses</label><input id="r-parallel" type="number" min="1" max="4">
       <p class="hint">Applies after a restart.</p></div>
   </form>
-  <div class="row end"><button class="btn primary" id="run-save">Save execution settings</button></div>
+  <div class="row end">
+    <button class="btn" id="sb-test">Prove the sandbox (escape test)</button>
+    <button class="btn primary" id="run-save">Save execution settings</button>
+  </div>
+  <div id="sb-result"></div>
 </section>
 
 <section class="card danger-zone">

@@ -674,6 +674,18 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         return Response(json.dumps(body, indent=2), media_type="application/sarif+json",
                         headers={"Content-Disposition": f'attachment; filename="receipts-{aid}.sarif"'})
 
+    @app.post("/api/sandbox/selftest", tags=["security"])
+    async def sandbox_selftest() -> dict[str, Any]:
+        """Try to escape the sandbox (internet, write source/system, root, docker socket, fork bomb)."""
+        from irtg.receipts import sandbox
+
+        ok, msg = sandbox.available()
+        if not ok:
+            raise HTTPException(400, msg)
+        result = await asyncio.to_thread(sandbox.selftest)
+        state.store.audit(moderator(), "sandbox.selftest", "sandbox", result)
+        return {"docker": msg, "image": sandbox.IMAGE, "checks": result}
+
     @app.get("/api/security/incidents", tags=["security"])
     def incidents() -> list[dict[str, Any]]:
         from irtg.web.intel import KB

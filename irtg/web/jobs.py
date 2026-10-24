@@ -17,6 +17,7 @@ from __future__ import annotations
 import threading
 import time
 import traceback
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -165,8 +166,11 @@ class JobManager:
 
             mode = row["mode"]
             python: str | None = None
+            sandbox_env: str | None = None
             needs_exec = bool(subject.source_files or subject.test_files) and mode != "static"
-            if needs_exec and row["source"] == "github" and settings["install_deps"]:
+            if needs_exec and mode == "docker":
+                sandbox_env = self._sandbox_env(aid, row, repo_path, subject, settings, meta)
+            elif needs_exec and row["source"] == "github" and settings["install_deps"]:
                 self._step(aid, "env", "Preparing a test environment for this repository")
                 commit = subject.merge_base if settings["install_from"] == "base" else subject.head_sha
                 env = ensure_env(
@@ -190,9 +194,10 @@ class JobManager:
 
             options = Options(
                 run=RunConfig(
-                    backend="docker" if mode == "docker" else "subprocess",
+                    backend="sandbox" if mode == "docker" else "subprocess",
                     timeout=int(settings["timeout"]),
                     python=python,
+                    sandbox_env=sandbox_env,
                 ),
                 title=pr.get("title", ""),
                 body=pr.get("body", ""),
@@ -230,6 +235,33 @@ class JobManager:
         except Exception as exc:  # noqa: BLE001 - surfaced to the user, logged in full
             log.exception("analysis %s crashed", aid)
             self._fail(aid, f"{type(exc).__name__}: {exc}", traceback.format_exc()[-1500:])
+
+    def _sandbox_env(self, aid: str, row: dict[str, Any], repo_path: Path, subject: Any,
+                     settings: dict[str, Any], meta: dict[str, Any]) -> str | None:
+        """Dependencies installed INSIDE the Docker sandbox, from the base commit, cached per repo."""
+        from irtg.receipts import sandbox
+        from irtg.vcs import add_worktree, remove_worktree
+        from irtg.web.envs import env_key
+
+        self._step(aid, "env", "Sandbox mode: PR code will run in an isolated container "
+                   "(no network, read-only source, non-root, resource limits)")
+        commit = subject.merge_base if settings["install_from"] == "base" else subject.head_sha
+        if not settings["install_deps"]:
+            sandbox.ensure_image(lambda lvl, msg: self.event(aid, "env", msg, lvl))
+            return None
+        tree = self.paths.envs / "_sbsrc" / uuid.uuid4().hex[:8]
+        try:
+            add_worktree(repo_path, commit, tree)
+            vol = sandbox.ensure_env(tree, row["repo"], env_key(repo_path, commit),
+                                     lambda lvl, msg: self.event(aid, "env", msg, lvl))
+        except Exception as exc:  # noqa: BLE001 - tests will then be Inconclusive, never a wrong verdict
+            self.event(aid, "env", f"Sandbox environment failed: {exc}", "error")
+            vol = None
+        finally:
+            remove_worktree(repo_path, tree)
+        meta["env"] = {"sandbox": True, "volume": vol, "image": sandbox.IMAGE, "ok": bool(vol)}
+        self.store.update_analysis(aid, meta=meta)
+        return vol
 
     def _fail(self, aid: str, message: str, detail: str = "") -> None:
         self.store.update_analysis(aid, status="failed", step="failed", error=message,
@@ -276,7 +308,7 @@ class JobManager:
         if not report:
             raise ValueError("no report yet")
         meta = dict(row.get("meta") or {})
-        if python is None:
+        if python is None and row["mode"] != "docker":
             python = (meta.get("env") or {}).get("python")
         self.store.update_analysis(aid, step="gentests")
         self.event(aid, "gentests", "The PR does not prove its change, so the AI will write tests "
@@ -285,6 +317,7 @@ class JobManager:
             result = gentests.generate(
                 self.store, report, python=python,
                 timeout=min(int(self.settings()["timeout"]), 300),
+                sandboxed=row["mode"] == "docker", sandbox_env=(meta.get("env") or {}).get("volume"),
                 log=lambda level, msg: self.event(aid, "gentests", msg, level),
             )
         except Exception as exc:  # noqa: BLE001 - never lose the analysis over this

@@ -147,3 +147,18 @@ def test_review_queue_audit_and_requests(tmp_path) -> None:  # noqa: ANN001
     assert st.audit_entries()[0]["action"] == "review.dismissed"
     st.log_request("r1", "GET", "/api/x", 200, 3.2)
     assert st.request_stats()["last_24h"]["n"] == 1
+
+
+def test_sandbox_isolation_if_docker_available() -> None:
+    """Runs only where Docker is up: code inside the sandbox must not escape."""
+    import pytest
+
+    from irtg.receipts import sandbox
+
+    ok, _ = sandbox.available()
+    if not ok:
+        pytest.skip("docker not running")
+    r = sandbox.selftest()
+    assert r["internet"] == "blocked"
+    assert r["write_source"] == "blocked" and r["write_system"] == "blocked"
+    assert "not root" in r["user"] and r["docker_socket"] == "not mounted"

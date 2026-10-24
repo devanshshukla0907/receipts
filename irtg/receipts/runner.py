@@ -44,6 +44,7 @@ class RunConfig:
     timeout: int = 300
     python: str | None = None            # interpreter for the subprocess backend
     keep: bool = False                   # keep worktrees for debugging
+    sandbox_env: str | None = None       # Docker volume with dependencies (backend "sandbox")
 
 
 @dataclass(slots=True)
@@ -138,7 +139,12 @@ class Workspace:
         # --rootdir pins node ids to repo-relative paths; without it pytest picks
         # the common ancestor of the targets when the repo has no ini file.
         extra = ["--rootdir=.", f"--junitxml={report_rel}", "-o", "junit_family=xunit2"]
-        if self.config.backend == "docker":
+        if self.config.backend == "sandbox":
+            from irtg.receipts.sandbox import run_pytest_sandbox
+
+            result = run_pytest_sandbox(tree, targets, env_volume=self.config.sandbox_env,
+                                        timeout=timeout, report_rel=report_rel, extra_args=extra)
+        elif self.config.backend == "docker":
             settings = get_settings()
             result = run_pytest_docker(
                 tree,

@@ -83,6 +83,8 @@ def generate(
     python: str | None,
     timeout: int = 180,
     rounds: int = 3,
+    sandboxed: bool = False,
+    sandbox_env: str | None = None,
     log: Callable[[str, str], None] = lambda level, msg: None,
 ) -> dict[str, Any]:
     s = report["subject"]
@@ -95,7 +97,9 @@ def generate(
         return result
 
     feedback = ""
-    with Workspace(subject, RunConfig(python=python, timeout=timeout)) as ws:
+    run_cfg = RunConfig(python=python, timeout=timeout, backend="sandbox" if sandboxed else "subprocess",
+                        sandbox_env=sandbox_env)
+    with Workspace(subject, run_cfg) as ws:
         head_tree = ws.tree("head")
         rel = "tests/test_receipts_generated.py" if (head_tree / "tests").is_dir() \
             else "test_receipts_generated.py"

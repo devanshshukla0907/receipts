@@ -769,6 +769,18 @@ pages.settings = async () => {
       toast("Execution settings saved.", "ok"); loadStatus();
     } catch (e) { fail(e); }
   }));
+  $("#sb-test").addEventListener("click", (ev) => busy(ev.currentTarget, async () => {
+    try {
+      const r = await api("/api/sandbox/selftest", { method: "POST" });
+      const label = { internet: "Reach the internet", write_source: "Modify the PR checkout", write_system: "Write system files",
+        user: "Run as", host_home_visible: "See your home folder", docker_socket: "Control Docker", fork_bomb: "Fork bomb", secrets_in_env: "Secrets in environment" };
+      const good = (v) => typeof v === "string" && /blocked|not |contained|none/.test(v);
+      $("#sb-result").replaceChildren(h("div", { class: "callout ok" }, h("strong", {}, `Sandbox ${r.image} on ${r.docker}. `), "Code inside the sandbox tried to:"),
+        h("table", {}, h("tbody", {}, ...Object.entries(r.checks).map(([k, v]) => h("tr", {}, h("td", {}, label[k] || k),
+          h("td", { class: good(String(v)) ? "o-passed" : "o-failed" }, Array.isArray(v) ? v.join(", ") : String(v)))))));
+      toast("Sandbox escape test finished.", "ok");
+    } catch (e) { fail(e); }
+  }));
   $("#clear-all").addEventListener("click", async () => {
     if (!await confirmDialog("Clear history?", "Every finished analysis will be deleted.", "Clear")) return;
     try { await api("/api/history", { method: "DELETE" }); toast("History cleared.", "ok"); loadStatus(); } catch (e) { fail(e); }
