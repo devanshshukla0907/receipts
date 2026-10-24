@@ -51,7 +51,17 @@ EXPECTED = {
     "test_only": (Verdict.NOT_APPLICABLE, 7),
     "sec_secret": (Verdict.CONTRADICTED, 3),
     "sec_risky": (Verdict.VERIFIED_WITH_WARNINGS, 5),
+    "sec_supply": (Verdict.CONTRADICTED, 3),
 }
+
+
+def test_supply_chain_scenario(reports) -> None:
+    c7 = reports("sec_supply").check("C7")
+    codes = {f.code for f in c7.findings}
+    assert {"C7.bidi", "C7.prompt_injection", "C7.harvest_exfil", "C7.exfil_endpoint",
+            "C7.unpinned_action", "C7.oidc", "C7.install_hook"} <= codes
+    assert c7.status.value == "fail"
+    assert reports("genuine").check("C7").status.value == "pass"   # no false alarm on a clean fix
 
 
 def test_security_dependency_scenario(reports) -> None:

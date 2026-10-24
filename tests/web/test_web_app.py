@@ -25,6 +25,8 @@ def client(tmp_path: Path):
 
 # ------------------------------------------------------------------ pages + security
 @pytest.mark.parametrize("path", ["/", "/repos", "/history", "/rules", "/research", "/settings",
+                                  "/security", "/activity", "/api/security/queue", "/api/audit",
+                                  "/api/requests", "/api/security/incidents",
                                   "/r/pallets/click", "/healthz", "/docs"])
 def test_pages_render(client: TestClient, path: str) -> None:
     r = client.get(path)

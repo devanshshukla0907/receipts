@@ -60,6 +60,51 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS ix_events_analysis ON events(analysis_id, seq);
 
+CREATE TABLE IF NOT EXISTS security_reviews (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    analysis_id TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,              -- code|path|text: stable across re-runs
+    repo        TEXT NOT NULL,
+    pr_number   INTEGER,
+    check_id    TEXT NOT NULL,
+    code        TEXT NOT NULL,
+    severity    TEXT NOT NULL,
+    path        TEXT,
+    line        INTEGER,
+    message     TEXT NOT NULL,
+    snippet     TEXT NOT NULL DEFAULT '',
+    fix         TEXT NOT NULL DEFAULT '',
+    points      REAL NOT NULL DEFAULT 0,
+    incidents   TEXT NOT NULL DEFAULT '[]',
+    jury        TEXT,                       -- real | false_positive | split | ...
+    status      TEXT NOT NULL DEFAULT 'open',   -- open|confirmed|dismissed|fixed|accepted_risk
+    note        TEXT NOT NULL DEFAULT '',
+    moderator   TEXT NOT NULL DEFAULT '',
+    created_at  REAL NOT NULL,
+    updated_at  REAL NOT NULL,
+    UNIQUE(analysis_id, fingerprint)
+);
+CREATE INDEX IF NOT EXISTS ix_sr_status ON security_reviews(status, points);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    seq     INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts      REAL NOT NULL,
+    actor   TEXT NOT NULL,
+    action  TEXT NOT NULL,
+    target  TEXT NOT NULL DEFAULT '',
+    detail  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+    seq        INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts         REAL NOT NULL,
+    request_id TEXT NOT NULL,
+    method     TEXT NOT NULL,
+    path       TEXT NOT NULL,
+    status     INTEGER NOT NULL,
+    ms         REAL NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -226,6 +271,85 @@ class WebStore:
             "ORDER BY seq",
             (aid, after),
         )
+
+    # ------------------------------------------------------------ moderation
+    REVIEW_STATUSES = ("open", "confirmed", "dismissed", "fixed", "accepted_risk")
+
+    def upsert_reviews(self, aid: str, repo: str, pr: int | None, items: list[dict],
+                       jury: dict[str, str]) -> int:
+        now = time.time()
+        with self._conn() as c:
+            for it in items:
+                fp = f"{it['code']}|{it.get('path') or ''}|{(it.get('text') or '')[:120]}"
+                # a decision made on the same finding in an earlier analysis of this PR carries over
+                prev = c.execute(
+                    "SELECT status, note, moderator FROM security_reviews WHERE repo = ? AND "
+                    "coalesce(pr_number, -1) = coalesce(?, -1) AND fingerprint = ? AND status != 'open' "
+                    "ORDER BY updated_at DESC LIMIT 1", (repo, pr, fp)).fetchone()
+                c.execute(
+                    "INSERT INTO security_reviews (analysis_id, fingerprint, repo, pr_number, check_id, code, "
+                    "severity, path, line, message, snippet, fix, points, incidents, jury, status, note, "
+                    "moderator, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+                    "ON CONFLICT(analysis_id, fingerprint) DO UPDATE SET points=excluded.points, "
+                    "jury=excluded.jury, incidents=excluded.incidents, updated_at=excluded.updated_at",
+                    (aid, fp, repo, pr, it["check"], it["code"], it["severity"], it.get("path"), it.get("line"),
+                     it["message"], (it.get("text") or "")[:300], it.get("fix") or "", it.get("points", 0),
+                     json.dumps(it.get("incidents", [])), jury.get(fp), prev["status"] if prev else "open",
+                     prev["note"] if prev else "", prev["moderator"] if prev else "", now, now))
+        return len(items)
+
+    def review_queue(self, status: str | None = "open", repo: str | None = None,
+                     aid: str | None = None, limit: int = 300) -> list[dict[str, Any]]:
+        where, args = [], []
+        for col, val in (("r.status", status), ("r.repo", repo), ("r.analysis_id", aid)):
+            if val:
+                where.append(f"{col} = ?")
+                args.append(val)
+        sql = ("SELECT r.*, a.title, a.author, a.verdict FROM security_reviews r JOIN analyses a "
+               "ON a.id = r.analysis_id")
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        rows = self._read(sql + " ORDER BY r.points DESC, r.updated_at DESC LIMIT ?", (*args, limit))
+        for r in rows:
+            r["incidents"] = json.loads(r["incidents"] or "[]")
+        return rows
+
+    def set_review(self, rid: int, status: str, note: str, moderator: str) -> dict[str, Any] | None:
+        if status not in self.REVIEW_STATUSES:
+            raise ValueError(f"status must be one of {self.REVIEW_STATUSES}")
+        with self._conn() as c:
+            c.execute("UPDATE security_reviews SET status = ?, note = ?, moderator = ?, updated_at = ? "
+                      "WHERE id = ?", (status, note[:2000], moderator[:80], time.time(), rid))
+        rows = self._read("SELECT * FROM security_reviews WHERE id = ?", (rid,))
+        return rows[0] if rows else None
+
+    def review_stats(self) -> dict[str, int]:
+        rows = self._read("SELECT status, count(*) AS n FROM security_reviews GROUP BY status")
+        return {r["status"]: r["n"] for r in rows}
+
+    # ------------------------------------------------------------ audit + requests
+    def audit(self, actor: str, action: str, target: str = "", detail: Any = "") -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO audit_log (ts, actor, action, target, detail) VALUES (?,?,?,?,?)",
+                      (time.time(), actor[:80], action[:80], str(target)[:200],
+                       detail if isinstance(detail, str) else json.dumps(detail)[:4000]))
+
+    def audit_entries(self, limit: int = 200, target: str | None = None) -> list[dict[str, Any]]:
+        if target:
+            return self._read("SELECT * FROM audit_log WHERE target = ? ORDER BY seq DESC LIMIT ?", (target, limit))
+        return self._read("SELECT * FROM audit_log ORDER BY seq DESC LIMIT ?", (limit,))
+
+    def log_request(self, request_id: str, method: str, path: str, status: int, ms: float) -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO requests (ts, request_id, method, path, status, ms) VALUES (?,?,?,?,?,?)",
+                      (time.time(), request_id, method, path[:300], status, round(ms, 1)))
+            c.execute("DELETE FROM requests WHERE seq < (SELECT max(seq) - 20000 FROM requests)")
+
+    def request_stats(self, limit: int = 100) -> dict[str, Any]:
+        recent = self._read("SELECT * FROM requests ORDER BY seq DESC LIMIT ?", (limit,))
+        agg = self._read("SELECT count(*) AS n, avg(ms) AS avg_ms, max(ms) AS max_ms, "
+                         "sum(status >= 400) AS errors FROM requests WHERE ts > ?", (time.time() - 86400,))
+        return {"recent": recent, "last_24h": agg[0] if agg else {}}
 
     # ------------------------------------------------------------ settings
     def get_setting(self, key: str, default: Any = None) -> Any:

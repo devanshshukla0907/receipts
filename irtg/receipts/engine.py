@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from irtg.log import get_logger
-from irtg.receipts.checks import gate, imports, regression, security, weakening
+from irtg.receipts.checks import gate, imports, regression, security, supplychain, weakening
 from irtg.receipts.claims import parse_claims
 from irtg.receipts.models import CheckResult, CheckStatus, ReceiptsReport
 from irtg.receipts.runner import RunConfig, Workspace
@@ -56,8 +56,8 @@ def run_receipts(subject: Subject, options: Options | None = None) -> ReceiptsRe
     started = time.perf_counter()
     checks: list[CheckResult] = []
 
-    options.report("static", "Checking weakening (C3), imports (C4) and security patterns (C6)")
-    for mod in (weakening, imports, security):
+    options.report("static", "Checking weakening (C3), imports (C4), security (C6) and supply chain (C7)")
+    for mod in (weakening, imports, security, supplychain):
         try:
             checks.append(mod.run(subject))
         except Exception as exc:  # noqa: BLE001

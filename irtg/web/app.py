@@ -23,6 +23,7 @@ import os
 import shutil
 import subprocess
 import time
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
@@ -106,6 +107,16 @@ class AISettings(BaseModel):
     enabled: bool = True
     order: list[str]
     providers: dict[str, ProviderCfg]
+
+
+class ReviewBody(BaseModel):
+    status: Literal["open", "confirmed", "dismissed", "fixed", "accepted_risk"]
+    note: str = Field("", max_length=2000)
+
+
+class DecisionBody(BaseModel):
+    decision: Literal["approve", "request_changes", "block"]
+    note: str = Field("", max_length=2000)
 
 
 class KeyBody(BaseModel):
@@ -208,7 +219,17 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if path.startswith("/api/") and request.method not in ("GET", "HEAD", "OPTIONS"):
             if request.headers.get("x-receipts") != "1":
                 return JSONResponse({"detail": "missing X-Receipts header"}, 403)
+        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+        started = time.perf_counter()
         response = await call_next(request)
+        response.headers["X-Request-ID"] = rid
+        if path.startswith("/api/") and not path.endswith("/stream"):
+            ms = (time.perf_counter() - started) * 1000
+            try:
+                await asyncio.to_thread(state.store.log_request, rid, request.method, path,
+                                        response.status_code, ms)
+            except Exception:  # noqa: BLE001 - tracking must never break a request
+                log.debug("request log failed", exc_info=True)
         if web_token and request.query_params.get("token") == web_token:
             response.set_cookie("receipts_token", web_token, httponly=True, samesite="strict")
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -261,6 +282,14 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.get("/research", response_class=HTMLResponse, include_in_schema=False)
     def p_research(request: Request) -> HTMLResponse:
         return page("research", request)
+
+    @app.get("/security", response_class=HTMLResponse, include_in_schema=False)
+    def p_security(request: Request) -> HTMLResponse:
+        return page("security", request)
+
+    @app.get("/activity", response_class=HTMLResponse, include_in_schema=False)
+    def p_activity(request: Request) -> HTMLResponse:
+        return page("activity", request)
 
     @app.get("/settings", response_class=HTMLResponse, include_in_schema=False)
     def p_settings(request: Request) -> HTMLResponse:
@@ -358,6 +387,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         state.store.delete_secrets("github")
         state.store.add_secret("github", "github", token, label=user["login"])
         state.store.set_setting("github_user", user)
+        state.store.audit(user["login"], "github.connect", user["login"], "token saved (encrypted)")
         return {"connected": True, "user": user}
 
     @app.post("/api/github/token", tags=["github"])
@@ -444,6 +474,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 head_ref=head, title=f"{path.name}: {body.base}..{head}",
             )
         state.store.add_event(aid, "queued", f"Queued ({mode} mode).")
+        state.store.audit(moderator(), "analysis.create", aid, {"source": body.source, "repo": body.repo or body.path,
+                                                                 "pr": body.pr_number, "mode": mode})
         state.jobs.submit(aid)
         return {"id": aid, "url": f"/a/{aid}"}
 
@@ -589,6 +621,73 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             raise HTTPException(409, "static-only mode never runs code")
         return await asyncio.to_thread(state.jobs.generate_tests, aid)
 
+    # ------------------------------------------------------------------ security moderation
+    def moderator() -> str:
+        user = state.store.get_setting("github_user") or {}
+        return user.get("login") or "local-maintainer"
+
+    @app.get("/api/security/queue", tags=["security"])
+    def security_queue(status: str | None = "open", repo: str | None = None,
+                       analysis: str | None = None) -> dict[str, Any]:
+        """Findings awaiting a moderator decision, highest risk first."""
+        return {"items": state.store.review_queue(status or None, repo, analysis),
+                "stats": state.store.review_stats()}
+
+    @app.post("/api/security/reviews/{rid}", tags=["security"])
+    def set_review(rid: int, body: ReviewBody) -> dict[str, Any]:
+        row = state.store.set_review(rid, body.status, body.note, moderator())
+        if not row:
+            raise HTTPException(404, "review not found")
+        state.store.audit(moderator(), f"review.{body.status}", f"{row['analysis_id']}#{rid}",
+                          {"code": row["code"], "path": row["path"], "note": body.note[:300]})
+        return row
+
+    @app.post("/api/analyses/{aid}/security-decision", tags=["security"])
+    def pr_decision(aid: str, body: DecisionBody) -> dict[str, Any]:
+        """Moderator's overall call on a PR: approve, request changes, or block (all logged)."""
+        _get(aid)
+        meta = dict(state.store.get_analysis(aid)["meta"] or {})
+        meta["decision"] = {"decision": body.decision, "note": body.note[:2000], "by": moderator(),
+                            "at": time.time()}
+        state.store.update_analysis(aid, meta=meta)
+        state.store.audit(moderator(), f"pr.{body.decision}", aid, {"note": body.note[:300]})
+        state.store.add_event(aid, "done", f"Moderator {moderator()} decided: {body.decision}"
+                              + (f" ({body.note[:120]})" if body.note else ""), "ok")
+        return meta["decision"]
+
+    @app.post("/api/analyses/{aid}/triage", tags=["security"])
+    async def triage(aid: str) -> dict[str, Any]:
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "no report yet")
+        return await asyncio.to_thread(state.jobs.security_triage, aid)
+
+    @app.get("/api/analyses/{aid}/sarif", tags=["security"])
+    def sarif_export(aid: str) -> Response:
+        """SARIF 2.1.0 for GitHub code scanning or any SAST dashboard."""
+        from irtg.web import intel
+
+        row = _get(aid)
+        if not row.get("report"):
+            raise HTTPException(409, "no report yet")
+        body = intel.sarif(row["report"], (row.get("meta") or {}).get("intel"))
+        return Response(json.dumps(body, indent=2), media_type="application/sarif+json",
+                        headers={"Content-Disposition": f'attachment; filename="receipts-{aid}.sarif"'})
+
+    @app.get("/api/security/incidents", tags=["security"])
+    def incidents() -> list[dict[str, Any]]:
+        from irtg.web.intel import KB
+
+        return KB
+
+    @app.get("/api/audit", tags=["status"])
+    def audit(target: str | None = None, limit: int = Query(200, ge=1, le=1000)) -> dict[str, Any]:
+        return {"entries": state.store.audit_entries(limit, target)}
+
+    @app.get("/api/requests", tags=["status"])
+    def requests_log(limit: int = Query(100, ge=1, le=1000)) -> dict[str, Any]:
+        return state.store.request_stats(limit)
+
     @app.post("/api/analyses/{aid}/jury", tags=["analyses"])
     async def security_jury(aid: str) -> dict[str, Any]:
         """Re-run the security jury on this analysis's C6 findings."""
@@ -620,6 +719,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         finally:
             client.close()
         state.store.add_event(aid, "done", f"Posted the report to {url}", "ok")
+        state.store.audit(moderator(), "github.comment", aid, {"url": url})
         return {"url": url}
 
     @app.delete("/api/analyses/{aid}", tags=["analyses"])
@@ -628,6 +728,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if row["status"] in ("queued", "running"):
             raise HTTPException(409, "cancel the analysis before deleting it")
         state.store.delete_analysis(aid)
+        state.store.audit(moderator(), "analysis.delete", aid, {"repo": row["repo"], "pr": row["pr_number"]})
         return {"deleted": True}
 
     @app.delete("/api/history", tags=["analyses"])
@@ -652,6 +753,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.put("/api/settings/run", tags=["settings"])
     def put_run(body: RunSettings) -> dict[str, Any]:
         state.store.set_setting("run", body.model_dump())
+        state.store.audit(moderator(), "settings.run", "run", body.model_dump())
         return state.jobs.settings()
 
 
@@ -676,6 +778,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if provider not in ai.PROVIDERS or not ai.PROVIDERS[provider]["needs_key"]:
             raise HTTPException(404, "unknown provider or provider needs no key")
         sid = state.store.add_secret("ai", provider, body.key.strip(), body.label)
+        state.store.audit(moderator(), "ai.key_add", provider, f"key {sid} (value never logged)")
         return {"id": sid, "providers": ai.provider_status(state.store)}
 
     @app.delete("/api/settings/ai/keys/{sid}", tags=["settings"])

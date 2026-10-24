@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<section>
+  <h1>Activity &amp; audit trail</h1>
+  <p class="muted">Who did what and when (moderator decisions, analyses, settings, GitHub actions), plus every API
+    request with its request id, status and latency. Secret values are never logged.</p>
+  <div class="stats" id="act-stats"></div>
+</section>
+<section class="card">
+  <div class="section-head"><h2>Audit log</h2><a class="btn small" href="/api/audit?limit=1000" download="audit.json">Export JSON</a></div>
+  <div id="audit-list"><div class="skeleton"></div></div>
+</section>
+<section class="card">
+  <div class="section-head"><h2>Recent API requests</h2><a class="btn small" href="/api/requests?limit=1000" download="requests.json">Export JSON</a></div>
+  <div id="req-list"><div class="skeleton"></div></div>
+</section>
+{% endblock %}

@@ -36,8 +36,9 @@ RULES: tuple[Rule, ...] = (
         3,
         Verdict.CONTRADICTED,
         "Evidence against the PR: an existing test broke (C2), a PR test fails on the PR's "
-        "own code (C1), a new import resolves nowhere (C4), or the PR adds a secret or a "
-        "vulnerable/malicious dependency (C6).",
+        "own code (C1), a new import resolves nowhere (C4), the PR adds a secret or a "
+        "vulnerable/malicious dependency (C6), or a supply-chain attack pattern such as a "
+        "backdoor, credential stealer or hidden Unicode (C7).",
     ),
     Rule(
         4,
@@ -49,8 +50,8 @@ RULES: tuple[Rule, ...] = (
         5,
         Verdict.VERIFIED_WITH_WARNINGS,
         "As rule 4, but tests were weakened (C3), a dependency is undeclared (C4), the "
-        "PR tests only fail at import time without the fix (C1), or a risky security "
-        "pattern was added (C6).",
+        "PR tests only fail at import time without the fix (C1), or a risky security or "
+        "supply-chain pattern needs a human look (C6, C7).",
     ),
     Rule(
         6,

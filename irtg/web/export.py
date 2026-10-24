@@ -90,6 +90,19 @@ decided from executed tests, not AI</span><p><b>Why:</b> {E(rep['rule']['reason'
             out.append("</table>")
         if gen.get("code"):
             out.append(f"<pre>{E(gen['code'])}</pre>")
+    risk = (row.get("meta") or {}).get("intel") or {}
+    decision = (row.get("meta") or {}).get("decision") or {}
+    if risk:
+        out.append(f"<h2>Security audit</h2><p><span class='badge'>Risk {risk['score']}/100 · {E(risk['level'])}</span>"
+                   + (f" &nbsp; Moderator: <b>{E(decision['decision'])}</b> by {E(decision['by'])}"
+                      f" {E(decision.get('note', ''))}" if decision else "") + "</p><table><tr><th>Finding</th>"
+                   "<th>Where</th><th>Risk</th><th>Real incident it resembles</th><th>Fix</th></tr>")
+        for it in risk.get("items", []):
+            inc = "; ".join(f"{i['title']}" for i in it.get("incidents", []))
+            out.append(f"<tr><td><b>{E(it['code'])}</b> {E(it['message'])}</td><td><code>{E(str(it.get('path') or ''))}"
+                       f":{it.get('line') or ''}</code></td><td>{it['points']}</td><td>{E(inc)}</td>"
+                       f"<td>{E(it.get('fix') or '')}</td></tr>")
+        out.append("</table>")
     jury = (row.get("meta") or {}).get("jury") or {}
     if jury.get("items"):
         c = jury.get("cost", {})

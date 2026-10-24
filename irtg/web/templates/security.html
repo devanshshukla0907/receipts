@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Security review{% endblock %}
+{% block content %}
+<section>
+  <div class="section-head">
+    <h1>Security review queue</h1>
+    <div class="row wrap">
+      <label class="sr-only" for="sq-status">Status</label>
+      <select id="sq-status">
+        <option value="open">Open</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="dismissed">Dismissed (false alarm)</option>
+        <option value="accepted_risk">Accepted risk</option>
+        <option value="fixed">Fixed</option>
+        <option value="">All</option>
+      </select>
+      <label class="sr-only" for="sq-repo">Repository</label>
+      <input id="sq-repo" type="search" placeholder="owner/repo">
+    </div>
+  </div>
+  <p class="muted">Every security and supply-chain finding from every analysis, highest risk first. Each card
+    shows the code, why it is risky, the real incident it resembles, what the AI jury thought, and the fix.
+    Your decision is saved, carried over to re-runs of the same PR, and written to the audit log.</p>
+  <div class="stats" id="sq-stats"></div>
+  <div id="sq-list" class="list"><div class="skeleton"></div></div>
+</section>
+{% endblock %}

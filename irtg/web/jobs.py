@@ -211,13 +211,15 @@ class JobManager:
             if (settings.get("gen_tests", True) and mode != "static" and subject.source_files
                     and report.verdict.value == "unproven"):
                 self.generate_tests(aid, report=report_dict, python=python)
-            c6 = next((c for c in report_dict["checks"] if c["check_id"] == "C6"), None)
-            if c6 and c6.get("findings"):
+            sec = [c for c in report_dict["checks"] if c["check_id"] in ("C6", "C7") and c.get("findings")]
+            if sec:
                 self.run_jury(aid, report=report_dict)
+            self.security_triage(aid, report=report_dict)
             if settings.get("ai_on_complete", True):
                 self.explain(aid, pr=pr, report=report_dict, diff=subject.patch)
             self.store.update_analysis(aid, status="done", step="done", finished_at=time.time())
             self.event(aid, "done", "Analysis complete.", "ok")
+            self.store.audit("system", "analysis.done", aid, {"verdict": report.verdict.value})
         except Cancelled:
             self.store.update_analysis(aid, status="cancelled", step="cancelled",
                                        finished_at=time.time())
@@ -317,6 +319,34 @@ class JobManager:
         self.store.update_analysis(aid, meta=meta)
         return result
 
+    # ------------------------------------------------------------ risk + moderation queue
+    def security_triage(self, aid: str, *, report: dict[str, Any] | None = None) -> dict[str, Any]:
+        from irtg.web import intel
+
+        row = self.store.get_analysis(aid)
+        assert row is not None
+        report = report or row.get("report")
+        if not report:
+            raise ValueError("no report yet")
+        try:
+            res = intel.enrich(report)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("intel failed for %s", aid)
+            self.event(aid, "jury", f"Risk scoring failed: {exc}", "warn")
+            return {}
+        meta = dict((self.store.get_analysis(aid) or {}).get("meta") or {})
+        jury_map = {f"{i['code']}|{i.get('path') or ''}|{(i.get('text') or '')[:120]}": i["final"]
+                    for i in (meta.get("jury") or {}).get("items", [])}
+        meta["intel"] = res
+        self.store.update_analysis(aid, meta=meta)
+        n = self.store.upsert_reviews(aid, row["repo"], row.get("pr_number"), res["items"], jury_map)
+        incidents = {i["id"] for it in res["items"] for i in it["incidents"]}
+        self.event(aid, "jury", f"Security risk {res['score']}/100 ({res['level']}); {n} finding(s) in the "
+                   f"moderator queue; linked to {len(incidents)} known incident(s)",
+                   "warn" if res["score"] >= 35 else "info")
+        self.store.audit("system", "security.triage", aid, {"score": res["score"], "findings": n})
+        return res
+
     # ------------------------------------------------------------ AI
     def explain(self, aid: str, *, pr: dict[str, Any] | None = None,
                 report: dict[str, Any] | None = None, diff: str | None = None) -> dict[str, Any]:
@@ -343,6 +373,12 @@ class JobManager:
         meta_now = (self.store.get_analysis(aid) or {}).get("meta") or {}
         generated = meta_now.get("generated")
         jury_res = meta_now.get("jury") or {}
+        risk = meta_now.get("intel") or {}
+        if risk:
+            diff = (f"SECURITY RISK SCORE: {risk.get('score')}/100 ({risk.get('level')}). Related real "
+                    "incidents: " + ", ".join(sorted({i['title'] for it in risk.get('items', [])
+                                                       for i in it.get('incidents', [])}))[:600]
+                    + "\n\n" + (diff or ""))
         prompt = ai.build_prompt(report, pr, diff, generated)
         if jury_res.get("items"):
             prompt += "\n\nSECURITY JURY (AI jurors reviewed the C6 findings):\n" + "\n".join(
