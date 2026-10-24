@@ -80,7 +80,7 @@ KB: list[dict[str, Any]] = [
      "lesson": "Binary test fixtures and build scripts deserve the strictest review.",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094"},
     {"id": "php-git-2021", "title": "php-src git server backdoor commits, 2021",
-     "codes": ["C7.php_backdoor", "C7.impersonation", "C7.request_exec"],
+     "codes": ["C7.php_backdoor", "C7.impersonation", "C7.request_exec", "C7.native_eval"],
      "text": "malicious commits impersonating maintainers zerodium user agent header eval remote code "
              "execution php source",
      "lesson": "Verify who really authored a commit; require signed commits.",

@@ -73,7 +73,8 @@ def decide(subject: Subject, checks: list[CheckResult]) -> RuleTrace:
     def trace(n: int, reason: str) -> RuleTrace:
         return RuleTrace(rule=n, verdict=_rule(n).verdict, reason=reason)
 
-    if not subject.source_files and not subject.test_files:
+    security_fail = [c for c in checks if c.check_id in ("C6", "C7") and c.status is CheckStatus.FAIL]
+    if not subject.source_files and not subject.test_files and not security_fail:
         return trace(1, "No Python source or test files changed.")
 
     errored = [c for c in checks if c.status is CheckStatus.ERROR]

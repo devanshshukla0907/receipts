@@ -36,7 +36,15 @@ CHECK_ID = "C7"
 NAME = "Supply chain: no backdoors, hidden code, prompt injection or tampering"
 
 E, W = Severity.ERROR, Severity.WARNING
-CODE_EXT = (".py", ".js", ".mjs", ".cjs", ".ts", ".php", ".sh", ".ps1", ".rb", ".pl")
+CODE_EXT = (".py", ".js", ".mjs", ".cjs", ".ts", ".php", ".sh", ".ps1", ".rb", ".pl",
+            ".c", ".h", ".cc", ".cpp", ".hpp", ".go", ".rs", ".java", ".kt", ".cs")
+
+# Native code that hands a string to an interpreter, fed from an HTTP header / env var.
+# This is exactly the 2021 php-src backdoor: getenv("HTTP_USER_AGENTT") -> zend_eval_string(...)
+NATIVE_EVAL = re.compile(
+    r"zend_eval_string|PyRun_(Simple)?String|luaL_dostring|rb_eval_string|JS_Eval|"
+    r"\bsystem\s*\(\s*getenv|popen\s*\(\s*getenv")
+HTTP_HEADER_ENV = re.compile(r"HTTP_[A-Z_]{3,}")
 
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
 ZERO_WIDTH = re.compile("(?<=\\S)[\u200b-\u200d\u2060\ufeff](?=\\S)")
@@ -93,6 +101,7 @@ FIX = {
     "C7.exfil_endpoint": "Remove the call to a paste/webhook/tunnel service.",
     "C7.obfuscated_exec": "Decode-and-execute is the classic backdoor shape; remove it.",
     "C7.request_exec": "Never execute data taken from an HTTP request.",
+    "C7.native_eval": "Remove: a C extension must not evaluate request-controlled strings.",
     "C7.php_backdoor": "Remove: matches the PHP backdoor pattern (exec of request data / encoded payload).",
     "C7.blob": "Explain or remove the large encoded literal.",
     "C7.binary": "Binary files in a PR cannot be reviewed; require them to be generated from source.",
@@ -160,6 +169,8 @@ def run(subject: Subject) -> CheckResult:
         is_workflow = path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml"))
         net = cred = False
         net_line = 0
+        native_eval = next((n for n, ln in lines.items() if NATIVE_EVAL.search(ln)), 0)
+        header_read = any(HTTP_HEADER_ENV.search(ln) for ln in lines.values())
         for n, line in lines.items():
             if BIDI.search(line):
                 _hit(out, "C7.bidi", "Invisible bidirectional control character (Trojan Source): the code "
@@ -205,6 +216,10 @@ def run(subject: Subject) -> CheckResult:
                 if re.search(r"toJSON\(\s*secrets\s*\)", line):
                     _hit(out, "C7.secrets_dump", "Workflow serialises all secrets.", E, path, n, line)
 
+        if native_eval and is_code:
+            _hit(out, "C7.native_eval", "Native code now evaluates a string as code"
+                 + (" taken from an HTTP header (PHP 2021 backdoor shape)." if header_read else "."),
+                 E if header_read else W, path, native_eval, lines[native_eval])
         if net and cred:
             _hit(out, "C7.harvest_exfil", "Same file reads credentials/tokens and opens network connections "
                  "(credential-stealer shape: Shai-Hulud, LiteLLM).", E, path, net_line, path)

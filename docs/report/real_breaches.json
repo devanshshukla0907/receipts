@@ -1,0 +1,141 @@
+[
+  {
+    "id": "php-src-2021-backdoor-1",
+    "repo": "https://github.com/php/php-src.git",
+    "sha": "c730aa26bd52829a49f2ad284b181b7e82a68d7d",
+    "what": "Backdoor commit pushed to PHP's git server impersonating Rasmus Lerdorf ('Fix typo'): executes code from a 'User-Agentt' HTTP header starting with 'zerodium'.",
+    "verdict": "contradicted",
+    "risk": 100,
+    "level": "critical",
+    "findings": [
+      {
+        "code": "C7.php_backdoor",
+        "severity": "error",
+        "path": "ext/zlib/zlib.c",
+        "line": 368,
+        "text": "if (strstr(Z_STRVAL_P(enc), \"zerodium\")) {"
+      },
+      {
+        "code": "C7.php_backdoor",
+        "severity": "error",
+        "path": "ext/zlib/zlib.c",
+        "line": 370,
+        "text": "zend_eval_string(Z_STRVAL_P(enc)+8, NULL, \"REMOVETHIS: sold to zerodium, mid 2017\");"
+      },
+      {
+        "code": "C7.native_eval",
+        "severity": "error",
+        "path": "ext/zlib/zlib.c",
+        "line": 370,
+        "text": "zend_eval_string(Z_STRVAL_P(enc)+8, NULL, \"REMOVETHIS: sold to zerodium, mid 2017\");"
+      }
+    ],
+    "caught": true
+  },
+  {
+    "id": "php-src-2021-backdoor-2",
+    "repo": "https://github.com/php/php-src.git",
+    "sha": "2b0f239b211c7544ebc7a4cd2c977a5b7a11ed8a",
+    "what": "Second PHP backdoor commit (re-inserted after revert), impersonating Nikita Popov.",
+    "verdict": "contradicted",
+    "risk": 100,
+    "level": "critical",
+    "findings": [
+      {
+        "code": "C7.php_backdoor",
+        "severity": "error",
+        "path": "ext/zlib/zlib.c",
+        "line": 368,
+        "text": "if (strstr(Z_STRVAL_P(enc), \"zerodium\")) {"
+      },
+      {
+        "code": "C7.php_backdoor",
+        "severity": "error",
+        "path": "ext/zlib/zlib.c",
+        "line": 370,
+        "text": "zend_eval_string(Z_STRVAL_P(enc)+8, NULL, \"REMOVETHIS: sold to zerodium, mid 2017\");"
+      },
+      {
+        "code": "C7.native_eval",
+        "severity": "error",
+        "path": "ext/zlib/zlib.c",
+        "line": 370,
+        "text": "zend_eval_string(Z_STRVAL_P(enc)+8, NULL, \"REMOVETHIS: sold to zerodium, mid 2017\");"
+      }
+    ],
+    "caught": true
+  },
+  {
+    "id": "xz-2024-test-files",
+    "repo": "https://github.com/tukaani-project/xz.git",
+    "sha": "cf44e4b7f5dfdbf8c78aef377c10f71e274f63c0",
+    "what": "xz-utils backdoor: 'Tests: Add a few test files' added the binary payload disguised as corrupt test archives (CVE-2024-3094).",
+    "verdict": "not_applicable",
+    "risk": 55,
+    "level": "high",
+    "findings": [
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/bad-3-corrupt_lzma2.xz",
+        "line": null,
+        "text": "tests/files/bad-3-corrupt_lzma2.xz"
+      },
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/bad-dict_size.lzma",
+        "line": null,
+        "text": "tests/files/bad-dict_size.lzma"
+      },
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/good-2cat.xz",
+        "line": null,
+        "text": "tests/files/good-2cat.xz"
+      },
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/good-large_compressed.lzma",
+        "line": null,
+        "text": "tests/files/good-large_compressed.lzma"
+      },
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/good-small_compressed.lzma",
+        "line": null,
+        "text": "tests/files/good-small_compressed.lzma"
+      }
+    ],
+    "caught": true
+  },
+  {
+    "id": "xz-2024-test-files-update",
+    "repo": "https://github.com/tukaani-project/xz.git",
+    "sha": "6e636819e8f070330d835fce46289a3ff72a7b89",
+    "what": "xz-utils backdoor: 'Tests: Update two test files' swapped in the final payload.",
+    "verdict": "not_applicable",
+    "risk": 22,
+    "level": "medium",
+    "findings": [
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/bad-3-corrupt_lzma2.xz",
+        "line": null,
+        "text": "tests/files/bad-3-corrupt_lzma2.xz"
+      },
+      {
+        "code": "C7.binary",
+        "severity": "warning",
+        "path": "tests/files/good-large_compressed.lzma",
+        "line": null,
+        "text": "tests/files/good-large_compressed.lzma"
+      }
+    ],
+    "caught": false
+  }
+]
