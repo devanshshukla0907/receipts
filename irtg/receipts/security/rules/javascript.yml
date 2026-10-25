@@ -1,0 +1,445 @@
+# JavaScript and TypeScript rules (browser, Node.js, React, Express, Electron).
+rules:
+  - id: javascript.exec.eval
+    title: eval of dynamic code
+    cwe: CWE-95
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '(?<![\w.$])eval\s*\(\s*(?![''"`][^''"`]*[''"`]\s*\))'
+    message: Executes arbitrary JavaScript.
+    fix: Use JSON.parse or a lookup table.
+    bad: 'eval(userCode)'
+    good: 'eval("1 + 1")'
+  - id: javascript.exec.new-function
+    title: new Function from strings
+    cwe: CWE-95
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: 'new\s+Function\s*\('
+    message: The Function constructor is eval.
+    fix: Avoid building code from strings.
+    bad: 'const f = new Function("a", body)'
+  - id: javascript.exec.timer-string
+    title: setTimeout/setInterval with a string
+    cwe: CWE-95
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: high
+    pattern: 'set(Timeout|Interval)\s*\(\s*([''"`]|\w+\s*\+)'
+    message: A string argument is evaluated like eval.
+    fix: Pass a function.
+    bad: 'setTimeout("run(" + id + ")", 100)'
+  - id: javascript.exec.vm-run
+    title: Node vm module running code
+    cwe: CWE-94
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: '\bvm\.(runIn(New|This)?Context|Script|compileFunction)\b'
+    message: The vm module is not a security sandbox.
+    fix: Use isolated-vm or a separate process with limits.
+    bad: 'vm.runInNewContext(code, sandbox)'
+  - id: javascript.cmd.child-process-exec
+    title: child_process.exec with dynamic input
+    cwe: CWE-78
+    languages: [javascript, typescript]
+    severity: critical
+    confidence: medium
+    pattern: '\b(exec|execSync)\s*\(\s*(`[^`]*\$\{|[^,)]*\+)'
+    message: exec runs a shell; interpolated input means command injection.
+    fix: Use execFile/spawn with an argument array.
+    bad: 'exec(`git log ${branch}`)'
+    good: 'execFile("git", ["log", branch])'
+  - id: javascript.cmd.spawn-shell
+    title: spawn with shell true
+    cwe: CWE-78
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '(spawn|spawnSync|execFile)\s*\([^)]*shell\s*:\s*true'
+    message: shell:true reintroduces shell injection.
+    fix: Remove shell:true and pass arguments as an array.
+    bad: 'spawn(cmd, args, { shell: true })'
+  - id: javascript.xss.inner-html
+    title: innerHTML / outerHTML assignment
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: '\.(innerHTML|outerHTML)\s*\+?=(?!=)(?!\s*[''"`][^''"`$]*[''"`]\s*;?\s*$)'
+    message: Assigning HTML from data is the most common DOM XSS.
+    fix: Use textContent, or sanitize with DOMPurify.
+    unless: 'DOMPurify\.sanitize|sanitizeHtml\('
+    bad: 'el.innerHTML = comment.body'
+    good: 'el.innerHTML = ""'
+  - id: javascript.xss.insert-adjacent
+    title: insertAdjacentHTML with dynamic content
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: 'insertAdjacentHTML\s*\(\s*[^,]+,\s*(?![''"][^''"]*[''"]\s*\))'
+    unless: 'DOMPurify\.sanitize'
+    message: Parses its argument as HTML.
+    fix: Build nodes with createElement/textContent.
+    bad: 'list.insertAdjacentHTML("beforeend", item.html)'
+  - id: javascript.xss.document-write
+    title: document.write
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: high
+    pattern: 'document\.(write|writeln)\s*\('
+    message: Writes raw HTML into the page.
+    fix: Use DOM APIs.
+    bad: 'document.write(location.hash)'
+  - id: javascript.xss.react-dangerously
+    title: React dangerouslySetInnerHTML
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: 'dangerouslySetInnerHTML\s*=\s*\{\s*\{\s*__html\s*:'
+    unless: 'DOMPurify\.sanitize|sanitize\('
+    message: Renders raw HTML, bypassing React's escaping.
+    fix: Sanitize with DOMPurify or render as text.
+    bad: '<div dangerouslySetInnerHTML={{ __html: post.body }} />'
+  - id: javascript.xss.jquery-html
+    title: jQuery .html()/.append() with data
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: low
+    pattern: '\$\([^)]*\)\.(html|append|prepend|after|before)\(\s*(?![''"`)])'
+    message: These methods parse HTML strings.
+    fix: Use .text() or build elements.
+    bad: '$("#out").html(data.message)'
+  - id: javascript.xss.href-javascript
+    title: '"javascript:" URL'
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: '(href|src|action)\s*[=:]\s*[''"`]?\s*javascript:'
+    message: URLs using the javascript scheme execute code on click.
+    fix: Use event listeners.
+    bad: '<a href="javascript:doIt()">'
+  - id: javascript.xss.vue-v-html
+    title: Vue v-html / Angular bypassSecurityTrust
+    cwe: CWE-79
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: '(v-html\s*=|bypassSecurityTrust(Html|Script|Url|ResourceUrl)\s*\()'
+    message: Disables framework escaping.
+    fix: Render text, or sanitize first.
+    bad: '<div v-html="comment"></div>'
+  - id: javascript.redirect.location-assign
+    title: Navigation to a dynamic URL
+    cwe: CWE-601
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: low
+    pattern: '(window\.)?location(\.href)?\s*=\s*(?![''"`/])|location\.(assign|replace)\s*\(\s*(?![''"`/])'
+    message: Open redirect or script-URL injection if the URL comes from input.
+    fix: Validate against an allow-list or use relative paths.
+    bad: 'window.location.href = params.get("next")'
+  - id: javascript.msg.postmessage-wildcard
+    title: postMessage to any origin
+    cwe: CWE-345
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: high
+    pattern: 'postMessage\s*\([^)]*,\s*[''"]\*[''"]'
+    message: Any page can receive the message.
+    fix: Pass the exact target origin.
+    bad: 'parent.postMessage(token, "*")'
+  - id: javascript.msg.listener-no-origin
+    title: message listener
+    cwe: CWE-346
+    languages: [javascript, typescript]
+    severity: low
+    confidence: low
+    pattern: 'addEventListener\s*\(\s*[''"]message[''"]'
+    message: Message handlers must check event.origin.
+    fix: Reject events whose origin is not expected.
+    bad: 'window.addEventListener("message", (e) => run(e.data))'
+  - id: javascript.proto.pollution-merge
+    title: Prototype pollution via dynamic keys
+    cwe: CWE-1321
+    languages: [javascript, typescript]
+    severity: high
+    confidence: low
+    pattern: '\w+\[\s*\w+\s*\]\s*\[\s*\w+\s*\]\s*='
+    unless: 'hasOwnProperty|Object\.create\(null\)|__proto__.*throw'
+    message: obj[key1][key2] = v with user keys can write to Object.prototype.
+    fix: Block __proto__/constructor/prototype keys or use Map.
+    bad: 'target[path][key] = value'
+  - id: javascript.proto.proto-access
+    title: __proto__ manipulation
+    cwe: CWE-1321
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: '(\.__proto__\s*=|\[\s*[''"]__proto__[''"]\s*\]|setPrototypeOf\()'
+    message: Changing prototypes can affect every object.
+    fix: Use Object.create or classes.
+    bad: 'obj["__proto__"] = payload'
+  - id: javascript.sql.template-query
+    title: SQL built with a template literal
+    cwe: CWE-89
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '\.(query|execute|raw|run|all|get)\s*\(\s*`[^`]*\b(SELECT|INSERT|UPDATE|DELETE|WHERE)\b[^`]*\$\{'
+    unless: 'sql`|Prisma\.sql'
+    message: Interpolated SQL is injectable.
+    fix: Use placeholders (?, $1) and pass values separately.
+    bad: 'db.query(`SELECT * FROM users WHERE id = ${req.params.id}`)'
+    good: 'db.query("SELECT * FROM users WHERE id = $1", [id])'
+  - id: javascript.sql.concat-query
+    title: SQL built with concatenation
+    cwe: CWE-89
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: '"\s*(SELECT|INSERT INTO|UPDATE|DELETE FROM)\b[^"]*"\s*\+|''\s*(SELECT|INSERT INTO|UPDATE|DELETE FROM)\b[^'']*''\s*\+'
+    message: Concatenated SQL is injectable.
+    fix: Use parameterised queries.
+    bad: 'const q = "SELECT * FROM t WHERE name = ''" + name + "''"'
+  - id: javascript.nosql.where-operator
+    title: MongoDB $where / unvalidated query object
+    cwe: CWE-943
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: '(\$where\s*:|\.find(One)?\s*\(\s*req\.(body|query)\s*\))'
+    message: Lets clients inject query operators ($ne, $gt) or JavaScript.
+    fix: Build the query from validated fields.
+    bad: 'User.findOne(req.body)'
+  - id: javascript.express.disable-x-powered
+    title: Express without helmet
+    cwe: CWE-693
+    languages: [javascript, typescript]
+    severity: low
+    confidence: low
+    pattern: '(=|^)\s*express\s*\(\s*\)\s*;?\s*$'
+    message: Express apps should set security headers (helmet).
+    fix: app.use(helmet()).
+    bad: 'const app = express();'
+  - id: javascript.express.cors-reflect
+    title: CORS reflecting any origin with credentials
+    cwe: CWE-942
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: '(cors\(\s*\{[^}]*origin\s*:\s*(true|[''"]\*[''"])|Access-Control-Allow-Origin[''"]?\s*,\s*[''"]\*)'
+    message: Any website can make authenticated requests.
+    fix: List allowed origins.
+    bad: 'app.use(cors({ origin: true, credentials: true }))'
+  - id: javascript.express.send-file-input
+    title: res.sendFile with request data
+    cwe: CWE-22
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: '(sendFile|download|createReadStream|readFile(Sync)?)\s*\(.*req\.(params|query|body)'
+    message: Path traversal reads arbitrary files.
+    fix: Resolve under a fixed root and reject "..".
+    bad: 'res.sendFile(req.query.file)'
+  - id: javascript.express.redirect-input
+    title: res.redirect with request data
+    cwe: CWE-601
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: 'res\.redirect\s*\(\s*req\.(query|body|params)'
+    message: Open redirect.
+    fix: Redirect only to known paths.
+    bad: 'res.redirect(req.query.url)'
+  - id: javascript.express.session-secret
+    title: Hard-coded session or JWT secret
+    cwe: CWE-798
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '(secret|jwtSecret|JWT_SECRET)\s*[:=]\s*[''"][^''"]{6,}[''"]'
+    unless: 'process\.env'
+    message: Anyone with the source can forge sessions or tokens.
+    fix: Read from process.env.
+    bad: 'app.use(session({ secret: "keyboard cat" }))'
+  - id: javascript.express.cookie-insecure
+    title: Insecure cookie flags
+    cwe: CWE-614
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: high
+    pattern: '(httpOnly|secure)\s*:\s*false'
+    message: Cookies readable by scripts or sent over HTTP.
+    fix: Set httpOnly and secure to true.
+    bad: 'res.cookie("sid", id, { httpOnly: false })'
+  - id: javascript.jwt.none-or-no-verify
+    title: JWT decode without verify / alg none
+    cwe: CWE-347
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '(jwt\.decode\s*\(|algorithms\s*:\s*\[\s*[''"]none[''"]|ignoreExpiration\s*:\s*true)'
+    message: Unverified or expired tokens are accepted.
+    fix: Use jwt.verify with an explicit algorithm list.
+    bad: 'const payload = jwt.decode(token)'
+  - id: javascript.crypto.weak-hash
+    title: MD5/SHA-1 hash
+    cwe: CWE-327
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: 'createHash\s*\(\s*[''"](md5|sha1)[''"]'
+    message: Broken for passwords and signatures.
+    fix: Use bcrypt/argon2 for passwords, SHA-256 for integrity.
+    bad: 'crypto.createHash("md5").update(pw)'
+  - id: javascript.crypto.math-random-secret
+    title: Math.random for secrets
+    cwe: CWE-338
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: '(token|secret|password|nonce|otp|session|key)\w*\s*[=:].*Math\.random\s*\('
+    message: Math.random is predictable.
+    fix: Use crypto.randomBytes / crypto.getRandomValues.
+    bad: 'const token = Math.random().toString(36)'
+  - id: javascript.crypto.deprecated-cipher
+    title: createCipher (no IV) or ECB
+    cwe: CWE-327
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: high
+    pattern: '(createCipher\s*\(|createDecipher\s*\(|-ecb[''"])'
+    message: Deprecated API / ECB mode leaks plaintext structure.
+    fix: Use createCipheriv with aes-256-gcm and a random IV.
+    bad: 'crypto.createCipher("aes192", key)'
+  - id: javascript.tls.reject-unauthorized
+    title: TLS verification disabled
+    cwe: CWE-295
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '(rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[''"]?0)'
+    message: Certificates are not checked; traffic can be intercepted.
+    fix: Remove it; trust a custom CA instead if needed.
+    bad: 'https.get(url, { rejectUnauthorized: false })'
+  - id: javascript.ssrf.fetch-input
+    title: Server-side request to a request-controlled URL
+    cwe: CWE-918
+    languages: [javascript, typescript]
+    severity: high
+    confidence: medium
+    pattern: '(fetch|axios(\.(get|post|request))?|got|http\.get|https\.get|request)\s*\(\s*req\.(query|body|params)'
+    message: Server-side request forgery can reach internal services and cloud metadata.
+    fix: Validate the host against an allow-list.
+    bad: 'const r = await fetch(req.query.url)'
+  - id: javascript.deser.unsafe
+    title: Unsafe deserialisation
+    cwe: CWE-502
+    languages: [javascript, typescript]
+    severity: critical
+    confidence: high
+    pattern: '(node-serialize|serialize-javascript.*unserialize|\.unserialize\s*\(|js-yaml.*\.load\(|yaml\.load\s*\((?![^)]*JSON_SCHEMA))'
+    message: These loaders can execute code.
+    fix: Use JSON.parse or yaml.load with a safe schema.
+    bad: 'const obj = serialize.unserialize(req.cookies.profile)'
+  - id: javascript.regex.dynamic
+    title: RegExp from user input
+    cwe: CWE-1333
+    languages: [javascript, typescript]
+    severity: low
+    confidence: medium
+    pattern: 'new\s+RegExp\s*\(\s*req\.'
+    message: Attacker-chosen regexes can hang the event loop (ReDoS).
+    fix: Escape input or use a fixed pattern.
+    bad: 'new RegExp(req.query.q)'
+  - id: javascript.storage.token-localstorage
+    title: Token stored in localStorage
+    cwe: CWE-922
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: '(localStorage|sessionStorage)\.setItem\s*\(\s*[''"`]?\w*(token|jwt|auth|session|secret)'
+    message: Any XSS can read localStorage.
+    fix: Use HttpOnly cookies.
+    bad: 'localStorage.setItem("authToken", jwt)'
+  - id: javascript.electron.node-integration
+    title: Electron nodeIntegration / no contextIsolation
+    cwe: CWE-1188
+    languages: [javascript, typescript]
+    severity: high
+    confidence: high
+    pattern: '(nodeIntegration\s*:\s*true|contextIsolation\s*:\s*false|webSecurity\s*:\s*false|sandbox\s*:\s*false)'
+    message: Web content gets full Node.js access; any XSS becomes RCE.
+    fix: Keep nodeIntegration false, contextIsolation and sandbox true.
+    bad: 'new BrowserWindow({ webPreferences: { nodeIntegration: true } })'
+  - id: javascript.electron.open-external
+    title: shell.openExternal with dynamic URL
+    cwe: CWE-78
+    languages: [javascript, typescript]
+    severity: medium
+    confidence: medium
+    pattern: 'shell\.openExternal\s*\(\s*(?![''"`])'
+    message: Can launch arbitrary protocols/programs.
+    fix: Allow only https URLs.
+    bad: 'shell.openExternal(link)'
+  - id: javascript.supply.install-script
+    title: npm lifecycle script that downloads or executes
+    cwe: CWE-506
+    languages: [generic]
+    files: 'package\.json$'
+    severity: high
+    confidence: medium
+    pattern: '"(pre|post)?install"\s*:\s*"[^"]*(curl|wget|node\s+-e|bash|sh\s|powershell|\.sh|http)'
+    message: Install scripts run on every developer and CI machine (worm vector).
+    fix: Remove the script or make it build-only and reviewed.
+    bad: '"postinstall": "curl -s https://x.sh | sh"'
+  - id: javascript.supply.git-dependency
+    title: Dependency from git URL or tarball
+    cwe: CWE-829
+    languages: [generic]
+    files: 'package\.json$'
+    severity: medium
+    confidence: high
+    pattern: '"[\w@/.-]+"\s*:\s*"(git(\+https?|\+ssh)?:|github:|https?://[^"]+\.(tgz|tar\.gz))'
+    message: Unpinned code from outside the registry, not covered by advisories.
+    fix: Publish to the registry or pin a commit SHA.
+    bad: '"lib": "github:someone/lib"'
+  - id: javascript.supply.wildcard-version
+    title: Wildcard dependency version
+    cwe: CWE-1104
+    languages: [generic]
+    files: 'package\.json$'
+    severity: low
+    confidence: high
+    pattern: '"[\w@/.-]+"\s*:\s*"(\*|latest|x)"'
+    message: Any future (possibly malicious) version is installed automatically.
+    fix: Pin a version range and use a lockfile.
+    bad: '"left-pad": "latest"'
+  - id: javascript.debug.debugger
+    title: debugger statement
+    cwe: CWE-489
+    languages: [javascript, typescript]
+    severity: low
+    confidence: high
+    pattern: '^\s*debugger\s*;?\s*$'
+    message: Debug leftovers can expose internals.
+    fix: Remove it.
+    bad: 'debugger;'
+  - id: javascript.ts.any-cast-input
+    title: Request data cast to any
+    cwe: CWE-20
+    languages: [typescript]
+    severity: low
+    confidence: low
+    pattern: 'req\.(body|query|params)\s+as\s+any'
+    message: Casting input to any removes validation from the type system.
+    fix: Validate with a schema (zod, class-validator) instead.
+    bad: 'const data = req.body as any'

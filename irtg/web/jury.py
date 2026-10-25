@@ -33,7 +33,7 @@ from collections.abc import Callable
 from typing import Any
 
 from irtg.log import get_logger
-from irtg.receipts.checks.security import finding_detail
+from irtg.receipts.checks.security_scan import finding_detail
 from irtg.vcs import file_at_commit
 from irtg.web import ai
 from irtg.web.db import WebStore

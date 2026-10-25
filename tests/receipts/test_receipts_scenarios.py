@@ -55,6 +55,17 @@ EXPECTED = {
 }
 
 
+def test_polyglot_dataflow_scenario(reports) -> None:
+    r = reports("sec_polyglot")
+    c8 = r.check("C8")
+    codes = {f.code for f in c8.findings}
+    assert {"C8.taint.javascript.sql", "C8.taint.javascript.command", "C8.taint.java.sql",
+            "C8.java.crypto.weak-cipher"} <= codes
+    assert c8.status.value == "warn" and r.verdict is Verdict.NOT_APPLICABLE
+    assert "static analysis found" in r.rule.reason
+    assert reports("genuine").check("C8").status.value in ("pass", "skipped")
+
+
 def test_supply_chain_scenario(reports) -> None:
     c7 = reports("sec_supply").check("C7")
     codes = {f.code for f in c7.findings}

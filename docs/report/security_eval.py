@@ -25,7 +25,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from irtg.receipts.checks import security
+from irtg.receipts.checks import security_scan as security
 from irtg.receipts.subject import load_subject
 from irtg.vcs import git
 from irtg.web import jury

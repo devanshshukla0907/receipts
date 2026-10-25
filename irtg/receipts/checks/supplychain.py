@@ -27,7 +27,7 @@ import time
 from collections import Counter
 from pathlib import PurePosixPath
 
-from irtg.receipts.checks.security import _added
+from irtg.receipts.checks.security_scan import added_lines
 from irtg.receipts.models import CheckResult, CheckStatus, Finding, Severity
 from irtg.receipts.subject import Subject
 from irtg.vcs import git_text
@@ -124,7 +124,7 @@ def _hit(out, code, msg, sev, path, line, text, confidence="HIGH", level="HIGH",
                                           "level": level, "fix": FIX.get(code, "")}, ensure_ascii=False)))
 
 
-def _binary_added(subject: Subject) -> list[str]:
+def binary_files_changed(subject: Subject) -> list[str]:
     out = []
     for line in git_text(["diff", "--numstat", "--no-renames", subject.merge_base, subject.head_sha],
                          subject.repo, check=False).splitlines():
@@ -152,7 +152,7 @@ def _provenance(subject: Subject, out: list[Finding], facts: dict) -> None:
 
 def run(subject: Subject) -> CheckResult:
     started = time.perf_counter()
-    added = _added(subject)
+    added = added_lines(subject)
     out: list[Finding] = []
     facts: dict[str, str | int | float | bool | None] = {}
 
@@ -243,7 +243,7 @@ def run(subject: Subject) -> CheckResult:
         elif BUILD_FILES.search(f.path):
             _hit(out, "C7.build_change", "Build or release script changed (xz-utils backdoor vector).", W,
                  f.path, None, f.path, "MEDIUM", "MEDIUM")
-    for path in _binary_added(subject):
+    for path in binary_files_changed(subject):
         _hit(out, "C7.binary", "Binary file added or changed: it cannot be reviewed as text "
              "(xz-utils payload hid in test files).", W, path, None, path, "MEDIUM", "MEDIUM")
     _provenance(subject, out, facts)

@@ -125,7 +125,7 @@ class _Hit:
 
 
 # ---------------------------------------------------------------- helpers
-def _added(subject: Subject) -> dict[str, dict[int, str]]:
+def added_lines(subject: Subject) -> dict[str, dict[int, str]]:
     lines = changed_line_map(subject.patch, include_tests=True).post
     out: dict[str, dict[int, str]] = {}
     for f in subject.files:
@@ -345,7 +345,7 @@ def _ci_layer(added: dict[str, dict[int, str]]) -> list[_Hit]:
 # ---------------------------------------------------------------- check
 def run(subject: Subject) -> CheckResult:
     started = time.perf_counter()
-    added = _added(subject)
+    added = added_lines(subject)
     n_lines = sum(len(v) for v in added.values())
     if not n_lines:
         return CheckResult(check_id=CHECK_ID, name=NAME, status=CheckStatus.SKIPPED,

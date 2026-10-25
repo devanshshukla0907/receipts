@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from irtg.receipts.checks.security import CODE_RULES, SECRET_RULES
+from irtg.receipts.checks.security_scan import CODE_RULES, SECRET_RULES
 from irtg.web.ai import parse_quality
 from irtg.web.export import log_text, report_html
 from irtg.web.gentests import _classify, extract_code

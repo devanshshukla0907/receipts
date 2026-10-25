@@ -33,6 +33,11 @@ test that fails without your change and passes with it.
 - **New verdict rule?** Add it to `RULES` in `verdict.py`, a scenario branch in
   `tests/receipts/scenario_repo.py`, and an expected verdict in the scenario test.
 
+## Structure and conventions
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the package layout, dependency
+direction, naming rules and how to add security rules or taint sinks.
+
 ## Adding a check
 
 1. Create `irtg/receipts/checks/<name>.py` with `CHECK_ID`, `NAME` and `run(...) -> CheckResult`.

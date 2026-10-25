@@ -1,10 +1,29 @@
-"""The four MVP checks. Each is a pure function returning a `CheckResult`.
+"""Receipts checks. Each module exposes ``CHECK_ID``, ``NAME`` and ``run(...) -> CheckResult``.
 
-Static checks (C3, C4) take only the `Subject`; execution checks (C1, C2) also
-take a `Workspace`. Adding a check means adding a module here with a
-``run(...) -> CheckResult`` function and registering it in `irtg.receipts.engine`.
+=======  ====================  =============================================  ===========
+id       module                what it decides                                needs code?
+=======  ====================  =============================================  ===========
+C1       gate                  PR tests fail on old code, pass on new         runs tests
+C2       regression            existing related tests still pass              runs tests
+C3       weakening             tests not deleted / skipped / weakened         static
+C4       imports               every new import resolves                      static
+C6       security_scan         Bandit, secrets, OSV dependencies, CI risks    static
+C7       supplychain           backdoors, hidden Unicode, prompt injection    static
+C8       dataflow              rule library + taint analysis (Py/JS/TS/Java)  static
+=======  ====================  =============================================  ===========
+
+Adding a check: create the module, register it in ``irtg.receipts.engine`` and
+decide in ``irtg.receipts.verdict`` which rule its FAIL/WARN feeds.
 """
 
-from irtg.receipts.checks import gate, imports, regression, security, weakening
+from irtg.receipts.checks import (
+    dataflow,
+    gate,
+    imports,
+    regression,
+    security_scan,
+    supplychain,
+    weakening,
+)
 
-__all__ = ["gate", "imports", "regression", "security", "weakening"]
+__all__ = ["dataflow", "gate", "imports", "regression", "security_scan", "supplychain", "weakening"]

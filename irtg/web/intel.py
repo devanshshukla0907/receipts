@@ -118,6 +118,45 @@ KB: list[dict[str, Any]] = [
      "text": "verify false certificate validation disabled bind 0.0.0.0 all interfaces exposed service",
      "lesson": "Keep TLS verification on; bind to localhost unless exposure is intended.",
      "url": "https://cwe.mitre.org/data/definitions/295.html"},
+    {"id": "log4shell-2021", "title": "Log4Shell (CVE-2021-44228), Dec 2021",
+     "codes": ["C8.java.jndi.lookup", "C8.taint.java.jndi", "C8.java.log4j.vulnerable", "C8.taint.java.log"],
+     "text": "jndi lookup ldap attacker string logged log4j remote code execution java",
+     "lesson": "Never let request data reach JNDI or a vulnerable logger.",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"},
+    {"id": "spring4shell-2022", "title": "Spring4Shell (CVE-2022-22965) / SpEL injection",
+     "codes": ["C8.java.expr.spel-parse", "C8.taint.java.code", "C8.java.spring.mass-assignment"],
+     "text": "spring data binding class loader expression language injection spel ognl rce",
+     "lesson": "Bind requests to DTOs and never evaluate user expressions.",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22965"},
+    {"id": "equifax-2017", "title": "Equifax breach via Apache Struts OGNL injection (CVE-2017-5638)",
+     "codes": ["C8.java.expr.spel-parse", "C8.taint.java.code"],
+     "text": "struts ognl expression injection content-type header remote code execution 147 million records",
+     "lesson": "Expression evaluation of headers is RCE; patch frameworks quickly.",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-5638"},
+    {"id": "cwe-79", "title": "CWE-79 cross-site scripting", "codes": [],
+     "text": "innerhtml document write dangerouslysetinnerhtml unescaped output xss",
+     "lesson": "Encode output; use textContent or a sanitizer.", "url": "https://cwe.mitre.org/data/definitions/79.html"},
+    {"id": "cwe-22", "title": "CWE-22 path traversal", "codes": [],
+     "text": "file path from request dot dot slash zip slip read arbitrary file",
+     "lesson": "Resolve paths under a fixed root.", "url": "https://cwe.mitre.org/data/definitions/22.html"},
+    {"id": "cwe-918", "title": "CWE-918 SSRF (Capital One 2019)", "codes": [],
+     "text": "server side request forgery fetch url from request cloud metadata 169.254.169.254",
+     "lesson": "Allow-list outbound hosts; block metadata IPs.", "url": "https://cwe.mitre.org/data/definitions/918.html"},
+    {"id": "cwe-601", "title": "CWE-601 open redirect", "codes": [],
+     "text": "redirect to user supplied url phishing", "lesson": "Redirect only to known paths.",
+     "url": "https://cwe.mitre.org/data/definitions/601.html"},
+    {"id": "cwe-611", "title": "CWE-611 XML external entities (XXE)", "codes": [],
+     "text": "xml parser external entity doctype file disclosure", "lesson": "Disable DTDs.",
+     "url": "https://cwe.mitre.org/data/definitions/611.html"},
+    {"id": "cwe-94", "title": "CWE-94/95 code injection", "codes": [],
+     "text": "eval new function exec user input code injection", "lesson": "Never evaluate input.",
+     "url": "https://cwe.mitre.org/data/definitions/94.html"},
+    {"id": "cwe-1321", "title": "CWE-1321 prototype pollution (lodash CVE-2019-10744)", "codes": [],
+     "text": "__proto__ constructor prototype merge deep assign object pollution",
+     "lesson": "Block __proto__/constructor keys; use Map.", "url": "https://cwe.mitre.org/data/definitions/1321.html"},
+    {"id": "cwe-347", "title": "CWE-347 JWT signature not verified", "codes": [],
+     "text": "jwt decode without verify alg none forged token", "lesson": "Always verify with a pinned algorithm.",
+     "url": "https://cwe.mitre.org/data/definitions/347.html"},
     {"id": "cwe-798", "title": "CWE-798 hard-coded credentials", "codes": ["C6.secret", "C6.secret_generic", "C6.B105"],
      "text": "hard coded password api key token committed to repository", "lesson": "Rotate and use a vault.",
      "url": "https://cwe.mitre.org/data/definitions/798.html"},
@@ -127,6 +166,7 @@ SENSITIVE = re.compile(r"(^|/)(\.github/|setup\.py$|pyproject\.toml$|requirement
                        r"Dockerfile|Makefile|.*\.pth$|conftest\.py$|.*auth.*|.*crypto.*|.*secur.*)", re.I)
 SEV_POINTS = {"error": 30, "warning": 12, "info": 0}
 CONF_MULT = {"HIGH": 1.0, "MEDIUM": 0.7, "LOW": 0.4}
+LEVEL_MULT = {"CRITICAL": 2.0, "HIGH": 1.3, "MEDIUM": 0.8, "LOW": 0.4}       # C8 rule/flow severity
 
 _TOKEN = re.compile(r"[a-z0-9_]+")
 
@@ -160,16 +200,19 @@ class BM25:
 _INDEX = BM25([f"{k['title']} {k['text']} {' '.join(k['codes'])}" for k in KB])
 
 
-def related_incidents(code: str, text: str, k: int = 2) -> list[dict[str, str]]:
-    """Exact code match first, then BM25 over the finding text."""
-    scores = _INDEX.scores(f"{code} {text}")
-    ranked = sorted(range(len(KB)), key=lambda i: (code not in KB[i]["codes"], -scores[i]))
+def related_incidents(code: str, text: str, k: int = 2, cwe: str | None = None) -> list[dict[str, str]]:
+    """Exact code match first, then the CWE, then BM25 over the finding text."""
+    scores = _INDEX.scores(f"{code} {text} {cwe or ''}")
+
+    def exact(i: int) -> bool:
+        return code in KB[i]["codes"] or bool(cwe) and KB[i]["id"] == cwe.lower()
+
+    ranked = sorted(range(len(KB)), key=lambda i: (not exact(i), -scores[i]))
     out = []
     for i in ranked[:k]:
-        exact = code in KB[i]["codes"]
-        if exact or (scores[i] > 6.0 and not any(code in kb["codes"] for kb in KB)):
+        if exact(i) or (scores[i] > 6.0 and not any(exact(j) for j in range(len(KB)))):
             out.append({"id": KB[i]["id"], "title": KB[i]["title"], "lesson": KB[i]["lesson"], "url": KB[i]["url"],
-                        "match": "rule" if code in KB[i]["codes"] else f"bm25 {scores[i]:.1f}"})
+                        "match": "rule" if exact(i) else f"bm25 {scores[i]:.1f}"})
     return out
 
 
@@ -187,7 +230,7 @@ def file_history(repo: str, commit: str, path: str, author_email: str | None) ->
 
 def enrich(report: dict[str, Any], author_email: str | None = None) -> dict[str, Any]:
     """Attach incidents + history to every C6/C7 finding and compute the PR risk score."""
-    from irtg.receipts.checks.security import finding_detail
+    from irtg.receipts.checks.security_scan import finding_detail
 
     s = report.get("subject", {})
     repo, base = s.get("repo_path", "."), s.get("merge_base_sha", "HEAD")
@@ -195,15 +238,16 @@ def enrich(report: dict[str, Any], author_email: str | None = None) -> dict[str,
         author_email = git_text(["log", "-1", "--format=%ae", s.get("head_sha", "HEAD")], repo, check=False) or None
     items, total = [], 0.0
     for c in report.get("checks", []):
-        if c["check_id"] not in ("C6", "C7"):
+        if c["check_id"] not in ("C6", "C7", "C8"):
             continue
         for f in c.get("findings", []):
             if f["severity"] == "info":
                 continue
             d = finding_detail(f)
             hist = file_history(repo, base, f.get("path") or "", author_email) if f.get("path") else {}
-            inc = related_incidents(f["code"], f"{f['message']} {d.get('text', '')}")
+            inc = related_incidents(f["code"], f"{f['message']} {d.get('text', '')}", cwe=d.get("cwe"))
             pts = SEV_POINTS[f["severity"]] * CONF_MULT.get(d.get("confidence", "HIGH"), 1.0)
+            pts *= LEVEL_MULT.get(d.get("level", "HIGH"), 1.0) if c["check_id"] == "C8" else 1.0
             reasons = [f"{f['severity']} ({d.get('confidence', 'HIGH')} confidence): {pts:.0f}"]
             if any(i["match"] == "rule" for i in inc):
                 pts *= 1.3

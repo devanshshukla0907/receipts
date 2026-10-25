@@ -51,7 +51,7 @@ RULES: tuple[Rule, ...] = (
         Verdict.VERIFIED_WITH_WARNINGS,
         "As rule 4, but tests were weakened (C3), a dependency is undeclared (C4), the "
         "PR tests only fail at import time without the fix (C1), or a risky security or "
-        "supply-chain pattern needs a human look (C6, C7).",
+        "supply-chain pattern, rule match or data-flow path needs a human look (C6, C7, C8).",
     ),
     Rule(
         6,
@@ -73,8 +73,13 @@ def decide(subject: Subject, checks: list[CheckResult]) -> RuleTrace:
     def trace(n: int, reason: str) -> RuleTrace:
         return RuleTrace(rule=n, verdict=_rule(n).verdict, reason=reason)
 
-    security_fail = [c for c in checks if c.check_id in ("C6", "C7") and c.status is CheckStatus.FAIL]
+    security = [c for c in checks if c.check_id in ("C6", "C7", "C8")]
+    security_fail = [c for c in security if c.status is CheckStatus.FAIL]
+    security_warn = sum(len(c.findings) for c in security if c.status is CheckStatus.WARN)
     if not subject.source_files and not subject.test_files and not security_fail:
+        if security_warn:
+            return trace(1, f"No Python code to execute, so the fix cannot be verified by running tests; "
+                            f"static analysis found {security_warn} issue(s) for review (see C6-C8).")
         return trace(1, "No Python source or test files changed.")
 
     errored = [c for c in checks if c.status is CheckStatus.ERROR]

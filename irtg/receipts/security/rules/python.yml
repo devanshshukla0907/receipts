@@ -1,0 +1,368 @@
+# Python rules. Complements Bandit (which C6 already runs) with framework-level
+# misconfigurations and modern APIs Bandit does not cover.
+# Fields: id, title, cwe, severity, confidence, pattern, [unless], [files], message, fix, bad, [good]
+rules:
+  - id: python.flask.debug-enabled
+    title: Flask debug mode enabled
+    cwe: CWE-489
+    severity: high
+    confidence: high
+    pattern: '\.run\([^)]*debug\s*=\s*True'
+    message: The Werkzeug debugger allows arbitrary code execution from the browser.
+    fix: Remove debug=True; use FLASK_DEBUG only in local development.
+    bad: 'app.run(host="0.0.0.0", debug=True)'
+    good: 'app.run(debug=False)'
+  - id: python.flask.hardcoded-secret-key
+    title: Hard-coded Flask SECRET_KEY
+    cwe: CWE-798
+    severity: high
+    confidence: high
+    pattern: '(SECRET_KEY|secret_key)[''"]?\]?\s*=\s*[''"][^''"]{4,}[''"]'
+    unless: 'environ|getenv|config\.from'
+    message: Anyone who knows the secret key can forge session cookies.
+    fix: Load SECRET_KEY from the environment or a secret manager.
+    bad: 'app.config["SECRET_KEY"] = "dev-secret-123"'
+    good: 'app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]'
+  - id: python.flask.render-template-string
+    title: Template rendered from a string
+    cwe: CWE-1336
+    severity: high
+    confidence: medium
+    pattern: 'render_template_string\s*\('
+    message: Rendering templates built from strings enables server-side template injection.
+    fix: Use render_template with a template file and pass data as variables.
+    bad: 'return render_template_string("<h1>" + name + "</h1>")'
+  - id: python.flask.markup-concat
+    title: Markup() around dynamic text
+    cwe: CWE-79
+    severity: medium
+    confidence: medium
+    pattern: 'Markup\s*\(\s*(f[''"]|[^)]*\+|[^)]*\.format\()'
+    message: Markup marks text as safe HTML; building it from input causes XSS.
+    fix: Let Jinja escape the value, or use Markup.format / escape().
+    bad: 'Markup(f"<b>{user}</b>")'
+  - id: python.django.debug-true
+    title: Django DEBUG = True
+    cwe: CWE-489
+    severity: high
+    confidence: high
+    pattern: '^\s*DEBUG\s*=\s*True\b'
+    files: 'settings'
+    message: Debug pages leak settings, SQL and stack traces to visitors.
+    fix: Read DEBUG from the environment and default to False.
+    bad: 'DEBUG = True'
+  - id: python.django.allowed-hosts-wildcard
+    title: Django ALLOWED_HOSTS wildcard
+    cwe: CWE-16
+    severity: medium
+    confidence: high
+    pattern: 'ALLOWED_HOSTS\s*=\s*\[\s*[''"]\*[''"]'
+    message: A wildcard host enables Host-header poisoning (password-reset links, caches).
+    fix: List the real host names.
+    bad: 'ALLOWED_HOSTS = ["*"]'
+  - id: python.django.csrf-exempt
+    title: CSRF protection disabled
+    cwe: CWE-352
+    severity: medium
+    confidence: high
+    pattern: '@csrf_exempt'
+    message: The view accepts cross-site POSTs from any web page.
+    fix: Remove csrf_exempt or protect the endpoint with tokens.
+    bad: '@csrf_exempt'
+  - id: python.django.mark-safe
+    title: mark_safe on dynamic content
+    cwe: CWE-79
+    severity: medium
+    confidence: medium
+    pattern: 'mark_safe\s*\(\s*(f[''"]|[^)]*(\+|%|\.format\())'
+    message: mark_safe disables escaping; dynamic content becomes stored XSS.
+    fix: Use format_html().
+    bad: 'mark_safe("<a>" + title + "</a>")'
+  - id: python.django.raw-sql
+    title: Raw SQL built with formatting
+    cwe: CWE-89
+    severity: high
+    confidence: medium
+    pattern: '\.(raw|extra)\s*\(\s*(f[''"]|[''"][^''"]*[''"]\s*(%|\+|\.format))'
+    message: Queries built from strings are injectable.
+    fix: Pass parameters separately (params=[...]).
+    bad: 'User.objects.raw(f"SELECT * FROM users WHERE name = ''{name}''")'
+  - id: python.django.cookie-insecure
+    title: Insecure session/CSRF cookie
+    cwe: CWE-614
+    severity: medium
+    confidence: high
+    pattern: '(SESSION|CSRF)_COOKIE_(SECURE|HTTPONLY)\s*=\s*False'
+    message: Cookies can leak over HTTP or be read by scripts.
+    fix: Set to True in production settings.
+    bad: 'SESSION_COOKIE_SECURE = False'
+  - id: python.sql.fstring-execute
+    title: SQL built with an f-string
+    cwe: CWE-89
+    severity: high
+    confidence: high
+    pattern: '\.(execute|executemany|executescript)\s*\(\s*f[''"]'
+    message: Values interpolated into SQL text allow injection.
+    fix: Use placeholders and pass values as the second argument.
+    bad: 'cur.execute(f"SELECT * FROM t WHERE id = {uid}")'
+    good: 'cur.execute("SELECT * FROM t WHERE id = ?", (uid,))'
+  - id: python.sql.sqlalchemy-text-format
+    title: sqlalchemy.text() built from formatting
+    cwe: CWE-89
+    severity: high
+    confidence: medium
+    pattern: '\btext\s*\(\s*(f[''"]|[''"][^''"]*[''"]\s*(%|\+|\.format))'
+    message: text() with interpolated values is raw SQL injection.
+    fix: Use bound parameters, text("... :name").bindparams(name=value).
+    bad: 'db.execute(text(f"DELETE FROM t WHERE id={x}"))'
+  - id: python.crypto.jwt-no-verify
+    title: JWT decoded without verification
+    cwe: CWE-347
+    severity: high
+    confidence: high
+    pattern: 'jwt\.decode\([^)]*(verify_signature[''"]?\s*:\s*False|verify\s*=\s*False|algorithms\s*=\s*\[\s*[''"]none)'
+    message: Unverified tokens can be forged by anyone.
+    fix: Verify the signature and pin the expected algorithms.
+    bad: 'jwt.decode(tok, options={"verify_signature": False})'
+  - id: python.crypto.ecb-mode
+    title: AES in ECB mode
+    cwe: CWE-327
+    severity: medium
+    confidence: high
+    pattern: '(MODE_ECB|modes\.ECB\(\))'
+    message: ECB leaks patterns in the plaintext.
+    fix: Use an authenticated mode such as AES-GCM.
+    bad: 'cipher = AES.new(key, AES.MODE_ECB)'
+  - id: python.crypto.static-iv
+    title: Constant IV or nonce
+    cwe: CWE-329
+    severity: medium
+    confidence: medium
+    pattern: '\b(iv|nonce)\s*=\s*b?[''"][^''"]{8,}[''"]'
+    message: Reusing a fixed IV/nonce breaks the encryption.
+    fix: Generate a random IV/nonce per message (os.urandom).
+    bad: 'iv = b"0000000000000000"'
+  - id: python.crypto.small-rsa-key
+    title: RSA key under 2048 bits
+    cwe: CWE-326
+    severity: medium
+    confidence: high
+    pattern: 'generate_private_key\([^)]*key_size\s*=\s*(512|768|1024)\b'
+    message: Keys this small can be factored.
+    fix: Use at least 2048 bits (3072 recommended).
+    bad: 'rsa.generate_private_key(public_exponent=65537, key_size=1024)'
+  - id: python.random.secret-from-random
+    title: Secret generated with the random module
+    cwe: CWE-338
+    severity: medium
+    confidence: medium
+    pattern: '(token|secret|password|otp|nonce|salt)\w*\s*=.*\brandom\.(random|randint|choice|choices|getrandbits)\('
+    message: The random module is predictable.
+    fix: Use the secrets module.
+    bad: 'reset_token = "".join(random.choices(chars, k=32))'
+  - id: python.xml.unsafe-parser
+    title: XML parsed with an unsafe parser
+    cwe: CWE-611
+    severity: medium
+    confidence: medium
+    pattern: '(etree\.(parse|fromstring|XMLParser)\(|xml\.dom\.minidom\.parse|xml\.sax\.parse)'
+    unless: 'defusedxml|resolve_entities\s*=\s*False'
+    message: Standard XML parsers can be abused for entity expansion or external entities (XXE).
+    fix: Use defusedxml.
+    bad: 'tree = etree.fromstring(body)'
+  - id: python.file.zip-slip
+    title: Archive extracted without path checks
+    cwe: CWE-22
+    severity: high
+    confidence: medium
+    pattern: '\.(extractall|extract)\s*\('
+    unless: 'filter\s*=\s*[''"](data|tar)[''"]'
+    message: Archive members like ../../etc/x can write anywhere (zip slip).
+    fix: Validate member paths, or use tarfile filter="data" (Python 3.12+).
+    bad: 'tar.extractall(dest)'
+    good: 'tar.extractall(dest, filter="data")'
+  - id: python.file.world-writable
+    title: World-writable permissions
+    cwe: CWE-732
+    severity: medium
+    confidence: high
+    pattern: 'chmod\([^)]*0o?7[0-7]7\b'
+    message: Any local user can modify the file.
+    fix: Use 0o600 / 0o644.
+    bad: 'os.chmod(path, 0o777)'
+  - id: python.ssrf.requests-redirects
+    title: HTTP request without timeout
+    cwe: CWE-400
+    severity: low
+    confidence: high
+    pattern: 'requests\.(get|post|put|patch|delete|head)\((?![^)]*timeout)[^)]*\)\s*$'
+    message: A request without a timeout can hang a worker forever.
+    fix: Pass timeout=.
+    bad: 'r = requests.get(url)'
+    good: 'r = requests.get(url, timeout=10)'
+  - id: python.log.sensitive
+    title: Secret written to logs
+    cwe: CWE-532
+    severity: medium
+    confidence: medium
+    pattern: '(log(ger)?|logging)\.(debug|info|warning|error|exception)\(.*\b(password|passwd|secret|token|api_key)\b'
+    message: Credentials in logs end up in log aggregators and backups.
+    fix: Log a redacted value.
+    bad: 'logger.info("login %s %s", user, password)'
+  - id: python.exec.dynamic-import
+    title: Import of a dynamic module name
+    cwe: CWE-470
+    severity: medium
+    confidence: medium
+    pattern: '(importlib\.import_module|__import__)\s*\(\s*(?![''"])'
+    message: Importing a module chosen at runtime can load attacker-controlled code.
+    fix: Map allowed names to modules explicitly.
+    bad: 'mod = importlib.import_module(name)'
+    good: 'mod = importlib.import_module("json")'
+  - id: python.exec.ctypes-load
+    title: Native library loaded dynamically
+    cwe: CWE-114
+    severity: medium
+    confidence: low
+    pattern: '(ctypes\.(CDLL|WinDLL|cdll\.LoadLibrary)|cffi.*\.dlopen)\s*\('
+    message: Loading native code bypasses Python-level review.
+    fix: Ensure the library path is fixed and the binary is built from source.
+    bad: 'lib = ctypes.CDLL(path)'
+  - id: python.exec.os-exec
+    title: os.exec*/spawn* call
+    cwe: CWE-78
+    severity: medium
+    confidence: medium
+    pattern: '\bos\.(exec[lv]p?e?|spawn[lv]p?e?)\s*\('
+    message: Replaces the process with a command; dangerous with untrusted arguments.
+    fix: Use subprocess.run with a fixed argument list.
+    bad: 'os.execvp(cmd, args)'
+  - id: python.deser.jsonpickle
+    title: jsonpickle / shelve / dill decode
+    cwe: CWE-502
+    severity: high
+    confidence: high
+    pattern: '(jsonpickle\.decode|shelve\.open|dill\.loads?|torch\.load)\s*\('
+    unless: 'weights_only\s*=\s*True'
+    message: These formats execute code while loading.
+    fix: Load only trusted files; for torch use weights_only=True.
+    bad: 'model = torch.load(path)'
+    good: 'model = torch.load(path, weights_only=True)'
+  - id: python.deser.numpy-allow-pickle
+    title: numpy.load with allow_pickle
+    cwe: CWE-502
+    severity: high
+    confidence: high
+    pattern: 'np\.load\([^)]*allow_pickle\s*=\s*True'
+    message: allow_pickle executes code from the file.
+    fix: Keep allow_pickle=False.
+    bad: 'data = np.load(f, allow_pickle=True)'
+  - id: python.ai.trust-remote-code
+    title: Hugging Face trust_remote_code
+    cwe: CWE-494
+    severity: high
+    confidence: high
+    pattern: 'trust_remote_code\s*=\s*True'
+    message: Runs Python code downloaded from the model repository.
+    fix: Pin a reviewed revision or avoid remote code.
+    bad: 'AutoModel.from_pretrained(name, trust_remote_code=True)'
+  - id: python.ai.llm-output-exec
+    title: LLM output executed
+    cwe: CWE-94
+    severity: critical
+    confidence: medium
+    pattern: '(exec|eval|subprocess\.\w+|os\.system)\s*\(.*\b(completion|response|llm|chat|output|generated)\w*(\.|\[|\))'
+    message: Model output is attacker-influenced (prompt injection) and must not be executed.
+    fix: Validate against a strict schema or run in a sandbox.
+    bad: 'exec(response.choices[0].message.content)'
+  - id: python.ai.prompt-concat-input
+    title: User input concatenated into a system prompt
+    cwe: CWE-77
+    severity: medium
+    confidence: low
+    pattern: '(system_prompt|SYSTEM_PROMPT|"role"\s*:\s*"system").*(\+|\{)\s*(request|user_input|query|message)'
+    message: Mixing user text into system instructions enables prompt injection.
+    fix: Keep user text in the user role and treat model output as untrusted.
+    bad: 'system_prompt = "You are a bot. " + request.args["q"]'
+  - id: python.cors.allow-all
+    title: CORS allows any origin with credentials
+    cwe: CWE-942
+    severity: medium
+    confidence: medium
+    pattern: '(allow_origins\s*=\s*\[\s*[''"]\*[''"]|CORS\([^)]*origins\s*=\s*[''"]\*)'
+    message: Any website can call the API from a visitor's browser.
+    fix: List allowed origins explicitly.
+    bad: 'app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True)'
+  - id: python.auth.assert-security
+    title: Security check implemented with assert
+    cwe: CWE-617
+    severity: medium
+    confidence: medium
+    pattern: '^\s*assert\s+.*\b(is_admin|is_authenticated|has_perm|authorized|permission|user\.role)'
+    message: assert is removed under python -O, silently disabling the check.
+    fix: Use an explicit if/raise.
+    bad: 'assert user.is_admin, "forbidden"'
+  - id: python.auth.compare-digest
+    title: Secret compared with ==
+    cwe: CWE-208
+    severity: low
+    confidence: medium
+    pattern: '\b(token|signature|hmac|digest|api_key|password)\w*\s*==\s*\w'
+    unless: 'compare_digest|is None|== *None|==\s*[''"]{2}'
+    message: == leaks timing information about the secret.
+    fix: Use hmac.compare_digest.
+    bad: 'if signature == expected:'
+  - id: python.tls.unverified-context
+    title: Unverified SSL context
+    cwe: CWE-295
+    severity: high
+    confidence: high
+    pattern: '(_create_unverified_context|CERT_NONE|check_hostname\s*=\s*False)'
+    message: Disables certificate checks; traffic can be intercepted.
+    fix: Use ssl.create_default_context().
+    bad: 'ctx = ssl._create_unverified_context()'
+  - id: python.tls.old-protocol
+    title: Obsolete TLS/SSL protocol
+    cwe: CWE-327
+    severity: medium
+    confidence: high
+    pattern: 'PROTOCOL_(SSLv2|SSLv3|TLSv1(_1)?)\b'
+    message: These protocol versions are broken.
+    fix: Use TLS 1.2 or newer.
+    bad: 'ssl.SSLContext(ssl.PROTOCOL_TLSv1)'
+  - id: python.redirect.open
+    title: Redirect to a request-controlled URL
+    cwe: CWE-601
+    severity: medium
+    confidence: medium
+    pattern: 'redirect\s*\(\s*request\.(args|form|values|GET|POST|query_params)'
+    message: Attackers can bounce users to phishing sites through your domain.
+    fix: Only redirect to relative paths or an allow-list.
+    bad: 'return redirect(request.args.get("next"))'
+  - id: python.path.send-file-input
+    title: send_file with a request-controlled path
+    cwe: CWE-22
+    severity: high
+    confidence: medium
+    pattern: '(send_file|send_from_directory|FileResponse)\s*\(.*request\.'
+    message: Path traversal can serve any file on the server.
+    fix: Use send_from_directory with safe_join / a fixed directory.
+    bad: 'return send_file(request.args["path"])'
+  - id: python.regex.redos
+    title: Regex with nested quantifiers
+    cwe: CWE-1333
+    severity: low
+    confidence: low
+    pattern: 're\.(compile|match|search|fullmatch)\(\s*r?[''"][^''"]*\((?:[^()''"]*[+*])\)[+*]'
+    message: Nested quantifiers can take exponential time on crafted input (ReDoS).
+    fix: Rewrite without nested repetition or bound the input size.
+    bad: 're.match(r"(a+)+$", s)'
+  - id: python.mass-assignment.setattr-loop
+    title: setattr from request data
+    cwe: CWE-915
+    severity: medium
+    confidence: medium
+    pattern: 'setattr\(\s*\w+\s*,\s*(k|key|name|field)\s*,.*(request|data|payload|body|json)'
+    message: Lets clients overwrite any attribute, such as is_admin.
+    fix: Copy only an allow-list of fields.
+    bad: 'for k, v in request.json.items(): setattr(user, k, request.json[k])'

@@ -1,0 +1,400 @@
+# Java rules (JDK, Servlets, Spring, JPA/Hibernate, Jackson, XML).
+rules:
+  - id: java.cmd.runtime-exec
+    title: Runtime.exec with dynamic input
+    cwe: CWE-78
+    severity: critical
+    confidence: medium
+    pattern: 'Runtime\.getRuntime\(\)\.exec\s*\(\s*(?!new\s+String\[\]|"[^"]*"\s*\))'
+    message: Running commands built from strings allows command injection.
+    fix: Use ProcessBuilder with a fixed command and separate arguments.
+    bad: 'Runtime.getRuntime().exec("ping " + host);'
+    good: 'Runtime.getRuntime().exec("uptime");'
+  - id: java.cmd.processbuilder-shell
+    title: ProcessBuilder through a shell
+    cwe: CWE-78
+    severity: high
+    confidence: medium
+    pattern: 'new\s+ProcessBuilder\s*\(\s*"(sh|bash|cmd(\.exe)?|/bin/sh|powershell)"'
+    message: Passing a command string to a shell enables injection.
+    fix: Call the program directly with an argument list.
+    bad: 'new ProcessBuilder("sh", "-c", cmd).start();'
+  - id: java.sql.statement-concat
+    title: SQL built by concatenation
+    cwe: CWE-89
+    severity: critical
+    confidence: high
+    pattern: '\.(executeQuery|executeUpdate|execute|addBatch|prepareStatement)\s*\(\s*"[^"]*\b(SELECT|INSERT|UPDATE|DELETE|WHERE)\b[^"]*"\s*\+'
+    message: Concatenated SQL is injectable.
+    fix: Use PreparedStatement with ? placeholders.
+    bad: 'stmt.executeQuery("SELECT * FROM users WHERE name = ''" + name + "''");'
+    good: 'ps = conn.prepareStatement("SELECT * FROM users WHERE name = ?");'
+  - id: java.sql.format-query
+    title: SQL built with String.format
+    cwe: CWE-89
+    severity: high
+    confidence: high
+    pattern: 'String\.format\s*\(\s*"[^"]*\b(SELECT|INSERT|UPDATE|DELETE)\b'
+    message: Formatted SQL is injectable.
+    fix: Use bind parameters.
+    bad: 'String q = String.format("SELECT * FROM t WHERE id = %s", id);'
+  - id: java.sql.jpa-concat
+    title: JPQL/HQL/native query concatenation
+    cwe: CWE-89
+    severity: high
+    confidence: high
+    pattern: '(createQuery|createNativeQuery|createSQLQuery)\s*\(\s*"[^"]*"\s*\+'
+    message: JPQL/HQL injection.
+    fix: Use named parameters (:name) and setParameter.
+    bad: 'em.createQuery("FROM User WHERE name = ''" + name + "''");'
+  - id: java.sql.spring-jdbc-concat
+    title: JdbcTemplate query concatenation
+    cwe: CWE-89
+    severity: high
+    confidence: high
+    pattern: '(jdbcTemplate|JdbcTemplate|template)\.(query|queryForObject|queryForList|update|execute)\s*\(\s*"[^"]*"\s*\+'
+    message: SQL injection through JdbcTemplate.
+    fix: Pass values as arguments with ? placeholders.
+    bad: 'jdbcTemplate.query("SELECT * FROM t WHERE x = " + x, mapper);'
+  - id: java.sql.spring-query-annotation
+    title: '@Query with SpEL concatenation'
+    cwe: CWE-89
+    severity: medium
+    confidence: medium
+    pattern: '@Query\s*\([^)]*\+'
+    message: Concatenated @Query strings bypass parameter binding.
+    fix: Use :param placeholders.
+    bad: '@Query("select u from User u where u.name = " + NAME)'
+  - id: java.xxe.document-builder
+    title: XML parser without XXE protection
+    cwe: CWE-611
+    severity: high
+    confidence: medium
+    pattern: '(DocumentBuilderFactory|SAXParserFactory|XMLInputFactory|TransformerFactory|SchemaFactory)\.new(Instance|Factory)\s*\('
+    unless: 'setFeature|FEATURE_SECURE_PROCESSING|disallow-doctype-decl'
+    message: Default JAXP parsers resolve external entities (XXE).
+    fix: Enable disallow-doctype-decl / FEATURE_SECURE_PROCESSING.
+    bad: 'DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();'
+  - id: java.xxe.xmldecoder
+    title: java.beans.XMLDecoder
+    cwe: CWE-502
+    severity: critical
+    confidence: high
+    pattern: 'new\s+XMLDecoder\s*\('
+    message: XMLDecoder can instantiate arbitrary objects and run code.
+    fix: Use a data-binding library with a fixed schema.
+    bad: 'XMLDecoder d = new XMLDecoder(in);'
+  - id: java.deser.object-input-stream
+    title: ObjectInputStream.readObject
+    cwe: CWE-502
+    severity: critical
+    confidence: medium
+    pattern: '(new\s+ObjectInputStream\s*\(|\.readObject\s*\(\s*\)|\.readUnshared\s*\(\s*\))'
+    unless: 'ValidatingObjectInputStream|ObjectInputFilter|setObjectInputFilter'
+    message: Java deserialisation of untrusted data is remote code execution (gadget chains).
+    fix: Use JSON, or install an ObjectInputFilter allow-list.
+    bad: 'Object o = new ObjectInputStream(req.getInputStream()).readObject();'
+  - id: java.deser.jackson-default-typing
+    title: Jackson polymorphic default typing
+    cwe: CWE-502
+    severity: high
+    confidence: high
+    pattern: '(enableDefaultTyping\s*\(|activateDefaultTyping\s*\(|@JsonTypeInfo\s*\([^)]*Id\.CLASS)'
+    message: Lets JSON choose the class to instantiate (gadget RCE).
+    fix: Use explicit subtypes with a PolymorphicTypeValidator.
+    bad: 'mapper.enableDefaultTyping();'
+  - id: java.deser.snakeyaml
+    title: SnakeYAML without SafeConstructor
+    cwe: CWE-502
+    severity: high
+    confidence: medium
+    pattern: 'new\s+Yaml\s*\(\s*\)'
+    message: Pre-2.0 SnakeYAML constructs arbitrary types.
+    fix: new Yaml(new SafeConstructor(new LoaderOptions())).
+    bad: 'Yaml yaml = new Yaml();'
+  - id: java.deser.xstream
+    title: XStream without security framework
+    cwe: CWE-502
+    severity: high
+    confidence: medium
+    pattern: 'new\s+XStream\s*\('
+    unless: 'allowTypes|addPermission'
+    message: XStream unmarshalling has a long history of RCE.
+    fix: Configure allowTypes / addPermission.
+    bad: 'XStream xs = new XStream();'
+  - id: java.expr.spel-parse
+    title: SpEL/OGNL/MVEL expression from input
+    cwe: CWE-917
+    severity: critical
+    confidence: medium
+    pattern: '(parseExpression|Ognl\.(getValue|parseExpression)|MVEL\.eval|ScriptEngine.*\.eval)\s*\(\s*(?!")'
+    message: Expression-language injection is remote code execution (Spring4Shell family).
+    fix: Never evaluate user-provided expressions; use SimpleEvaluationContext.
+    bad: 'Expression e = parser.parseExpression(input);'
+  - id: java.jndi.lookup
+    title: JNDI lookup of a dynamic name
+    cwe: CWE-74
+    severity: critical
+    confidence: medium
+    pattern: '\.lookup\s*\(\s*(?!")'
+    unless: 'DataSource|java:comp/env'
+    message: JNDI lookups of attacker strings enable Log4Shell-style RCE.
+    fix: Look up fixed names only.
+    bad: 'ctx.lookup(name);'
+  - id: java.log4j.vulnerable
+    title: Logging request data (Log4Shell pattern)
+    cwe: CWE-117
+    severity: medium
+    confidence: low
+    pattern: '(log|logger|LOG)\.(info|warn|error|debug)\s*\(.*(getParameter|getHeader)\s*\('
+    message: Raw request data in logs enables log forging, and RCE on old log4j.
+    fix: Sanitise newlines and keep log4j >= 2.17.1.
+    bad: 'log.info("UA " + request.getHeader("User-Agent"));'
+  - id: java.path.file-from-param
+    title: File path from request
+    cwe: CWE-22
+    severity: high
+    confidence: medium
+    pattern: 'new\s+(File|FileInputStream|FileOutputStream|FileReader)\s*\(.*getParameter\('
+    message: Path traversal.
+    fix: Resolve against a base directory and check normalize().startsWith(base).
+    bad: 'new File(base, request.getParameter("name"))'
+  - id: java.path.zip-slip
+    title: Zip entry name used as path
+    cwe: CWE-22
+    severity: high
+    confidence: medium
+    pattern: 'new\s+File\s*\([^)]*\.getName\(\)\s*\)'
+    unless: 'normalize|getCanonicalPath'
+    message: Entries like ../../x escape the target directory (zip slip).
+    fix: Check the canonical path stays inside the destination.
+    bad: 'File f = new File(dest, entry.getName());'
+  - id: java.ssrf.url-from-param
+    title: Server-side request to request-controlled URL
+    cwe: CWE-918
+    severity: high
+    confidence: medium
+    pattern: '(new\s+URL\s*\(|URI\.create\s*\(|restTemplate\.(getForObject|exchange)\s*\(|WebClient.*\.uri\s*\().*getParameter\('
+    message: SSRF reaches internal services and cloud metadata.
+    fix: Validate the host against an allow-list.
+    bad: 'new URL(request.getParameter("url")).openStream();'
+  - id: java.redirect.send-redirect
+    title: Redirect to request-controlled URL
+    cwe: CWE-601
+    severity: medium
+    confidence: medium
+    pattern: '(sendRedirect\s*\(|"redirect:"\s*\+).*getParameter\('
+    message: Open redirect.
+    fix: Redirect to an allow-listed path.
+    bad: 'response.sendRedirect(request.getParameter("next"));'
+  - id: java.xss.writer-param
+    title: Request parameter written to the response
+    cwe: CWE-79
+    severity: high
+    confidence: medium
+    pattern: 'getWriter\(\)\.(print|println|write|append)\s*\(.*getParameter\('
+    message: Reflected XSS.
+    fix: HTML-encode with OWASP Encoder.
+    bad: 'response.getWriter().println("Hi " + request.getParameter("name"));'
+  - id: java.crypto.weak-cipher
+    title: Weak cipher or ECB mode
+    cwe: CWE-327
+    severity: medium
+    confidence: high
+    pattern: 'Cipher\.getInstance\s*\(\s*"(DES|DESede|RC2|RC4|Blowfish|AES)(/ECB[^"]*)?"'
+    message: DES/RC4 are broken; "AES" alone means AES/ECB.
+    fix: Use AES/GCM/NoPadding.
+    bad: 'Cipher c = Cipher.getInstance("AES");'
+    good: 'Cipher c = Cipher.getInstance("AES/GCM/NoPadding");'
+  - id: java.crypto.weak-hash
+    title: MD5/SHA-1 MessageDigest
+    cwe: CWE-328
+    severity: medium
+    confidence: medium
+    pattern: 'MessageDigest\.getInstance\s*\(\s*"(MD5|MD2|SHA-?1)"'
+    message: Broken for passwords and signatures.
+    fix: Use SHA-256, or BCrypt/Argon2 for passwords.
+    bad: 'MessageDigest.getInstance("MD5")'
+  - id: java.crypto.insecure-random
+    title: java.util.Random for secrets
+    cwe: CWE-330
+    severity: medium
+    confidence: medium
+    pattern: '(token|secret|password|nonce|otp|salt|session)\w*\s*=.*new\s+Random\s*\('
+    message: java.util.Random is predictable.
+    fix: Use SecureRandom.
+    bad: 'String token = Long.toString(new Random().nextLong());'
+  - id: java.crypto.static-iv
+    title: Constant IV
+    cwe: CWE-329
+    severity: medium
+    confidence: medium
+    pattern: 'new\s+(IvParameterSpec|GCMParameterSpec)\s*\([^)]*("|new\s+byte\[\]\s*\{)'
+    message: A fixed IV breaks confidentiality.
+    fix: Generate a random IV with SecureRandom per message.
+    bad: 'new IvParameterSpec("1234567890123456".getBytes())'
+  - id: java.crypto.small-key
+    title: RSA key under 2048 bits
+    cwe: CWE-326
+    severity: medium
+    confidence: high
+    pattern: '\.initialize\s*\(\s*(512|768|1024)\b'
+    message: Keys this small can be factored.
+    fix: Use 2048+ bits.
+    bad: 'kpg.initialize(1024);'
+  - id: java.tls.trust-all
+    title: TrustManager that trusts everything
+    cwe: CWE-295
+    severity: critical
+    confidence: high
+    pattern: '(X509TrustManager|checkServerTrusted\s*\([^)]*\)\s*\{\s*\}|ALLOW_ALL_HOSTNAME_VERIFIER|NoopHostnameVerifier|setHostnameVerifier\s*\(\s*\(?\s*\w+\s*,\s*\w+\s*\)?\s*->\s*true)'
+    message: Disables certificate validation; enables man-in-the-middle.
+    fix: Use the default TrustManager or pin a CA.
+    bad: 'conn.setHostnameVerifier((h, s) -> true);'
+  - id: java.tls.http-url
+    title: Plain http:// URL for an API
+    cwe: CWE-319
+    severity: low
+    confidence: low
+    pattern: '"http://(?!localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])[^"]+'
+    message: Traffic is unencrypted.
+    fix: Use https://.
+    bad: 'String api = "http://api.example.com/v1";'
+  - id: java.spring.csrf-disabled
+    title: Spring Security CSRF disabled
+    cwe: CWE-352
+    severity: medium
+    confidence: high
+    pattern: '\.csrf\s*\(\s*(\)\s*\.disable\(\)|\w+\s*->\s*\w+\.disable\(\)|AbstractHttpConfigurer::disable)'
+    message: Browsers can be tricked into state-changing requests.
+    fix: Keep CSRF on for cookie-authenticated endpoints.
+    bad: 'http.csrf().disable();'
+  - id: java.spring.permit-all
+    title: anyRequest().permitAll()
+    cwe: CWE-284
+    severity: high
+    confidence: high
+    pattern: 'anyRequest\(\)\s*\.\s*permitAll\(\)'
+    message: Every endpoint becomes public.
+    fix: Require authentication by default.
+    bad: 'http.authorizeHttpRequests(a -> a.anyRequest().permitAll());'
+  - id: java.spring.cors-wildcard
+    title: CORS allows any origin
+    cwe: CWE-942
+    severity: medium
+    confidence: high
+    pattern: '(@CrossOrigin\s*(\(\s*\)|\s*$|\(\s*(origins\s*=\s*)?"\*")|allowedOrigins\s*\(\s*"\*")'
+    message: Any site can call the API from a user's browser.
+    fix: List allowed origins.
+    bad: '@CrossOrigin(origins = "*")'
+  - id: java.spring.actuator-exposed
+    title: All actuator endpoints exposed
+    cwe: CWE-200
+    languages: [generic]
+    files: '(application.*\.(properties|ya?ml))$'
+    severity: high
+    confidence: high
+    pattern: 'management\.endpoints\.web\.exposure\.include\s*[=:]\s*[''"]?\*|include:\s*[''"]?\*'
+    message: Exposes heap dumps, env (secrets) and more.
+    fix: Expose only health,info.
+    bad: 'management.endpoints.web.exposure.include=*'
+  - id: java.spring.mass-assignment
+    title: Entity bound directly from request
+    cwe: CWE-915
+    severity: medium
+    confidence: low
+    pattern: '@(ModelAttribute|RequestBody)\s+(User|Account|Customer|Admin)\b'
+    message: Clients can set fields like role or balance.
+    fix: Bind to a DTO with only allowed fields.
+    bad: 'public String save(@RequestBody User user) {'
+  - id: java.cookie.insecure
+    title: Cookie without Secure/HttpOnly
+    cwe: CWE-614
+    severity: low
+    confidence: medium
+    pattern: '\.set(Secure|HttpOnly)\s*\(\s*false\s*\)'
+    message: Cookie readable by scripts or sent over HTTP.
+    fix: Set both to true.
+    bad: 'cookie.setHttpOnly(false);'
+  - id: java.reflection.class-for-name
+    title: Class.forName with dynamic input
+    cwe: CWE-470
+    severity: medium
+    confidence: medium
+    pattern: 'Class\.forName\s*\(\s*(?!")'
+    message: Loading attacker-chosen classes enables gadget attacks.
+    fix: Map allowed names to classes.
+    bad: 'Class<?> c = Class.forName(typeName);'
+  - id: java.reflection.set-accessible
+    title: setAccessible(true)
+    cwe: CWE-470
+    severity: low
+    confidence: medium
+    pattern: '\.setAccessible\s*\(\s*true\s*\)'
+    message: Bypasses encapsulation and module boundaries.
+    fix: Avoid reflection on private members.
+    bad: 'field.setAccessible(true);'
+  - id: java.ldap.injection
+    title: LDAP filter concatenation
+    cwe: CWE-90
+    severity: high
+    confidence: medium
+    pattern: '\.search\s*\([^,]+,\s*"\([^"]*"\s*\+'
+    message: LDAP injection.
+    fix: Escape with LdapEncoder.filterEncode or use parameterised filters.
+    bad: 'ctx.search(base, "(uid=" + user + ")", controls);'
+  - id: java.xpath.injection
+    title: XPath expression concatenation
+    cwe: CWE-643
+    severity: high
+    confidence: medium
+    pattern: '\.(compile|evaluate)\s*\(\s*"[^"]*\[[^"]*"\s*\+'
+    message: XPath injection.
+    fix: Use XPathVariableResolver.
+    bad: 'xpath.evaluate("//user[name=''" + name + "'']", doc)'
+  - id: java.regex.dynamic
+    title: Pattern.compile from input
+    cwe: CWE-1333
+    severity: low
+    confidence: medium
+    pattern: 'Pattern\.(compile|matches)\s*\(\s*.*getParameter\('
+    message: Attacker-controlled regexes can cause ReDoS.
+    fix: Use Pattern.quote().
+    bad: 'Pattern.compile(request.getParameter("q"))'
+  - id: java.log.sensitive
+    title: Secret written to logs
+    cwe: CWE-532
+    severity: medium
+    confidence: medium
+    pattern: '(log|logger|LOG)\.(info|warn|error|debug|trace)\s*\(.*\b(password|passwd|secret|token|apiKey)\b'
+    message: Credentials end up in log files.
+    fix: Mask secrets before logging.
+    bad: 'log.info("login {} {}", user, password);'
+  - id: java.exception.stacktrace
+    title: printStackTrace in production code
+    cwe: CWE-209
+    severity: low
+    confidence: high
+    pattern: '\.printStackTrace\s*\(\s*\)'
+    message: Stack traces can leak internals to users or logs.
+    fix: Log through a logger.
+    bad: 'e.printStackTrace();'
+  - id: java.secrets.hardcoded-password
+    title: Hard-coded password
+    cwe: CWE-798
+    severity: high
+    confidence: medium
+    pattern: '(?i)(password|passwd|pwd|secret)\w*\s*=\s*"[^"]{6,}"'
+    unless: 'getenv|getProperty|\$\{'
+    message: Credentials in source are visible to everyone with the code.
+    fix: Load from environment or a vault.
+    bad: 'String dbPassword = "Sup3rSecret!";'
+  - id: java.random.thread-unsafe
+    title: Math.random for tokens
+    cwe: CWE-330
+    severity: medium
+    confidence: medium
+    pattern: '(token|secret|password|otp|nonce)\w*\s*=.*Math\.random\s*\('
+    message: Math.random is predictable.
+    fix: Use SecureRandom.
+    bad: 'String otp = String.valueOf(Math.random());'

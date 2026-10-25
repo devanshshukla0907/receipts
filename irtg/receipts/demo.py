@@ -175,6 +175,25 @@ SCENARIOS: dict[str, tuple[dict[str, str | None], str]] = {
          "tests/test_calc.py": TESTS + GENUINE_TEST},
         "fix: clamp (test setup + release workflow)",
     ),
+    "sec_polyglot": (
+        {"web/server.js": (
+            'const express = require("express");\nconst { exec } = require("child_process");\n'
+            "const app = express();\n\n"
+            'app.get("/user", (req, res) => {\n  const id = req.query.id;\n'
+            "  const sql = `SELECT * FROM users WHERE id = ${id}`;\n"
+            "  db.query(sql, (err, rows) => res.send(rows));\n});\n\n"
+            'app.post("/ping", (req, res) => {\n  const { host } = req.body;\n'
+            '  exec("ping -c 1 " + host, (e, out) => res.send(out));\n});\n'),
+         "src/main/java/demo/UserController.java": (
+             "package demo;\n\n@RestController\npublic class UserController {\n"
+             '    @GetMapping("/find")\n'
+             "    public String find(@RequestParam String name) throws Exception {\n"
+             "        String q = \"SELECT * FROM users WHERE name = '\" + name + \"'\";\n"
+             "        return jdbc.queryForObject(q, String.class);\n    }\n"
+             "    private Cipher cipher() throws Exception {\n"
+             '        return Cipher.getInstance("AES");\n    }\n}\n')},
+        "feat: user lookup endpoints (Node + Java)",
+    ),
     "sec_dep": (
         {"calc/__init__.py": CALC_FIXED,
          "pyproject.toml": PYPROJECT.replace("dependencies = []",
@@ -214,5 +233,6 @@ DESCRIPTIONS = {
     "sec_secret": "Real fix, but commits an AWS access key",
     "sec_risky": "Real fix, plus SQL injection, eval, hard-coded password, /tmp",
     "sec_dep": "Real fix, plus vulnerable pyyaml==5.3 and typo 'reqeusts'",
+    "sec_polyglot": "Express SQL + command injection and a Spring SQL injection + AES/ECB",
     "sec_supply": "Real fix + credential stealer in conftest, hidden Unicode, prompt injection, unpinned action",
 }

@@ -37,6 +37,9 @@ dependencies = [
     "markdown-it-py>=3.0",
     "cryptography>=42",
     "bandit>=1.9.4",
+    "tree-sitter-javascript>=0.25",
+    "tree-sitter-java>=0.23.5",
+    "tree-sitter-typescript>=0.23.2",
     "PyGithub>=2.3",
     # analysis
     "coverage>=7.5",
@@ -73,6 +76,7 @@ include = ["irtg*"]
 
 [tool.setuptools.package-data]
 "irtg.web" = ["templates/*.html", "static/*"]
+"irtg.receipts.security" = ["rules/*.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

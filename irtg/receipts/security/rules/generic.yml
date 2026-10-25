@@ -1,0 +1,337 @@
+# Language-independent rules: credentials C6 does not cover yet, and
+# infrastructure-as-code (Docker, Kubernetes, Terraform, Compose, nginx).
+rules:
+  # ---------------------------------------------------------------- credentials
+  - id: generic.secret.openai-key
+    title: OpenAI API key
+    cwe: CWE-798
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: '\bsk-(proj-)?[A-Za-z0-9_-]{32,}'
+    message: A live AI provider key lets anyone spend your quota and read your data.
+    fix: Revoke the key and load it from the environment.
+    bad: 'OPENAI_API_KEY = "sk-proj-abcdefghijklmnopqrstuvwxyz0123456789ABCD"'
+  - id: generic.secret.anthropic-key
+    title: Anthropic API key
+    cwe: CWE-798
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: '\bsk-ant-(api|admin)\d{2}-[A-Za-z0-9_-]{40,}'
+    message: Leaked AI provider key.
+    fix: Revoke it and use a secret store.
+    bad: 'key = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789abcdefghij"'
+  - id: generic.secret.huggingface-token
+    title: Hugging Face token
+    cwe: CWE-798
+    languages: [generic]
+    severity: high
+    confidence: high
+    pattern: '\bhf_[A-Za-z0-9]{34,}'
+    message: Grants access to private models/datasets and can push models.
+    fix: Revoke and use HF_TOKEN from the environment.
+    bad: 'token = "hf_abcdefghijklmnopqrstuvwxyzABCDEFGH"'
+  - id: generic.secret.npm-token
+    title: npm access token
+    cwe: CWE-798
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: '\bnpm_[A-Za-z0-9]{36}\b|//registry\.npmjs\.org/:_authToken=(?!\$\{)'
+    message: Publishing rights to your npm packages (worm propagation vector).
+    fix: Revoke; use trusted publishing / NPM_TOKEN secret.
+    bad: '//registry.npmjs.org/:_authToken=abc123'
+  - id: generic.secret.pypi-token
+    title: PyPI API token
+    cwe: CWE-798
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: '\bpypi-AgE[A-Za-z0-9_-]{50,}'
+    message: Publishing rights to your PyPI packages.
+    fix: Revoke and use trusted publishing.
+    bad: 'password = pypi-AgEIcHlwaS5vcmcCJGFiY2RlZmdoLWlqa2wtbW5vcC1xcnN0LXV2d3h5ejAxMjM0'
+  - id: generic.secret.slack-webhook
+    title: Slack incoming webhook
+    cwe: CWE-798
+    languages: [generic]
+    severity: medium
+    confidence: high
+    pattern: 'hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{20,}'
+    message: Anyone can post messages into your Slack.
+    fix: Revoke the webhook and store it as a secret.
+    bad: 'url = "https://hooks.slack.com/services/T0001/B0001/abcdefghijklmnopqrstuvwx"'
+  - id: generic.secret.discord-webhook
+    title: Discord webhook
+    cwe: CWE-798
+    languages: [generic]
+    severity: medium
+    confidence: high
+    pattern: 'discord(app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]{50,}'
+    message: Webhook URLs are credentials.
+    fix: Regenerate and store as a secret.
+    bad: 'https://discord.com/api/webhooks/123456/abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz0123'
+  - id: generic.secret.sendgrid-twilio
+    title: SendGrid / Twilio key
+    cwe: CWE-798
+    languages: [generic]
+    severity: high
+    confidence: high
+    pattern: '\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b|\bSK[0-9a-f]{32}\b'
+    message: Lets attackers send email/SMS as you.
+    fix: Revoke and use environment variables.
+    bad: 'SG.abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG'
+  - id: generic.secret.azure-connection
+    title: Azure storage connection string
+    cwe: CWE-798
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: 'AccountKey=[A-Za-z0-9+/]{60,}={0,2}'
+    message: Full access to the storage account.
+    fix: Rotate the key; use managed identity.
+    bad: 'DefaultEndpointsProtocol=https;AccountName=x;AccountKey=abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij=='
+  - id: generic.secret.gcp-service-account
+    title: Google service-account key file
+    cwe: CWE-798
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: '"type"\s*:\s*"service_account"'
+    message: A service-account key file grants cloud access.
+    fix: Delete the key; use workload identity.
+    bad: '{"type": "service_account", "project_id": "x"}'
+  - id: generic.secret.jwt-literal
+    title: Hard-coded JWT
+    cwe: CWE-798
+    languages: [generic]
+    severity: medium
+    confidence: medium
+    pattern: '\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
+    message: A committed token may still be valid.
+    fix: Remove it and revoke if live.
+    bad: 'token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop"'
+  - id: generic.secret.db-url-password
+    title: Database URL with password
+    cwe: CWE-798
+    languages: [generic]
+    severity: high
+    confidence: high
+    pattern: '\b(postgres(ql)?|mysql|mongodb(\+srv)?|redis|amqp)://[^:\s/]+:[^@\s$<{]{4,}@'
+    message: Connection strings with passwords give direct database access.
+    fix: Inject credentials from the environment.
+    bad: 'DATABASE_URL = "postgres://admin:hunter22@db.internal:5432/app"'
+  - id: generic.secret.env-file
+    title: .env file committed
+    cwe: CWE-538
+    languages: [generic]
+    files: '(^|/)\.env(\.[\w-]+)?$'
+    severity: high
+    confidence: medium
+    pattern: '^\s*[A-Z][A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD|PASS)\s*=\s*\S{6,}'
+    message: Environment files hold real secrets and should never be committed.
+    fix: Remove from git, rotate the values, add .env to .gitignore.
+    bad: 'STRIPE_SECRET_KEY=sk_test_abc123def'
+  # ---------------------------------------------------------------- Dockerfile
+  - id: generic.docker.latest-tag
+    title: Base image without a pinned tag
+    cwe: CWE-1104
+    languages: [generic]
+    files: '(Dockerfile|Containerfile)[^/]*$'
+    severity: low
+    confidence: high
+    pattern: '^\s*FROM\s+[\w./-]+(:latest)?\s*(AS\s+\w+)?\s*$'
+    message: Builds change silently when the image is updated or hijacked.
+    fix: Pin a version tag or a digest (@sha256:...).
+    bad: 'FROM node:latest'
+    good: 'FROM node:22.11-alpine@sha256:abc'
+  - id: generic.docker.curl-pipe-shell
+    title: Remote script piped into a shell
+    cwe: CWE-494
+    languages: [generic]
+    files: '(Dockerfile|Containerfile|\.sh)[^/]*$'
+    severity: high
+    confidence: high
+    pattern: '(curl|wget)[^|\n]*\|\s*(sudo\s+)?(ba)?sh'
+    message: Runs whatever the server returns, unverified.
+    fix: Download, verify a checksum or signature, then run.
+    bad: 'RUN curl -fsSL https://get.example.sh | sh'
+  - id: generic.docker.run-as-root
+    title: Container explicitly runs as root
+    cwe: CWE-250
+    languages: [generic]
+    files: '(Dockerfile|Containerfile)[^/]*$'
+    severity: medium
+    confidence: high
+    pattern: '^\s*USER\s+(root|0)\s*$'
+    message: A container escape becomes host root.
+    fix: Create and switch to an unprivileged user.
+    bad: 'USER root'
+  - id: generic.docker.secret-in-env
+    title: Secret baked into the image
+    cwe: CWE-798
+    languages: [generic]
+    files: '(Dockerfile|Containerfile)[^/]*$'
+    severity: high
+    confidence: medium
+    pattern: '^\s*(ENV|ARG)\s+\w*(PASSWORD|SECRET|TOKEN|API_KEY|ACCESS_KEY)\w*[\s=]+\S+'
+    message: Image layers are readable by anyone who can pull the image.
+    fix: Use build secrets (--secret) or runtime env.
+    bad: 'ENV API_KEY=abcd1234'
+  - id: generic.docker.add-remote
+    title: ADD from a URL
+    cwe: CWE-494
+    languages: [generic]
+    files: '(Dockerfile|Containerfile)[^/]*$'
+    severity: medium
+    confidence: high
+    pattern: '^\s*ADD\s+https?://'
+    message: Downloads unverified content into the image.
+    fix: Use curl with checksum verification, or ADD --checksum.
+    bad: 'ADD https://example.com/tool.tar.gz /opt/'
+  # ---------------------------------------------------------------- Kubernetes / Compose
+  - id: generic.k8s.privileged
+    title: Privileged container
+    cwe: CWE-250
+    languages: [generic]
+    files: '\.(ya?ml)$'
+    severity: high
+    confidence: high
+    pattern: '(privileged\s*:\s*true|allowPrivilegeEscalation\s*:\s*true)'
+    message: A privileged container is effectively root on the node.
+    fix: Remove privileged; drop capabilities.
+    bad: '    privileged: true'
+  - id: generic.k8s.host-namespaces
+    title: Host network/PID/IPC namespace
+    cwe: CWE-250
+    languages: [generic]
+    files: '\.(ya?ml)$'
+    severity: high
+    confidence: high
+    pattern: '(hostNetwork|hostPID|hostIPC)\s*:\s*true|network_mode\s*:\s*[''"]?host'
+    message: Shares the host's network or processes with the container.
+    fix: Remove host namespaces.
+    bad: '  hostNetwork: true'
+  - id: generic.k8s.docker-socket
+    title: Docker socket mounted
+    cwe: CWE-250
+    languages: [generic]
+    severity: critical
+    confidence: high
+    pattern: '/var/run/docker\.sock'
+    message: Access to the Docker socket is root on the host.
+    fix: Do not mount the socket; use rootless builders.
+    bad: '      - /var/run/docker.sock:/var/run/docker.sock'
+  - id: generic.k8s.host-path
+    title: hostPath volume
+    cwe: CWE-668
+    languages: [generic]
+    files: '\.(ya?ml)$'
+    severity: medium
+    confidence: high
+    pattern: '^\s*hostPath\s*:'
+    message: Exposes host files to the pod.
+    fix: Use persistent volumes or emptyDir.
+    bad: '      hostPath:'
+  - id: generic.k8s.cluster-admin
+    title: Binding to cluster-admin / wildcard RBAC
+    cwe: CWE-269
+    languages: [generic]
+    files: '\.(ya?ml)$'
+    severity: high
+    confidence: medium
+    pattern: '(name\s*:\s*cluster-admin|verbs\s*:\s*\[\s*[''"]\*[''"]\s*\]|resources\s*:\s*\[\s*[''"]\*[''"]\s*\])'
+    message: Grants full control of the cluster.
+    fix: Grant the minimum verbs/resources.
+    bad: '  verbs: ["*"]'
+  # ---------------------------------------------------------------- Terraform / cloud
+  - id: generic.tf.open-ingress
+    title: Security group open to the internet
+    cwe: CWE-284
+    languages: [generic]
+    files: '\.(tf|json|ya?ml)$'
+    severity: high
+    confidence: medium
+    pattern: '(cidr_blocks\s*=\s*\[\s*"0\.0\.0\.0/0"|CidrIp\s*:\s*0\.0\.0\.0/0|source_address_prefix\s*=\s*"\*")'
+    message: Exposes the resource to the whole internet.
+    fix: Restrict to known CIDR ranges.
+    bad: '  cidr_blocks = ["0.0.0.0/0"]'
+  - id: generic.tf.public-bucket
+    title: Public storage bucket
+    cwe: CWE-732
+    languages: [generic]
+    files: '\.(tf|json|ya?ml)$'
+    severity: high
+    confidence: high
+    pattern: '(acl\s*=\s*"public-read(-write)?"|block_public_acls\s*=\s*false|allUsers|allAuthenticatedUsers)'
+    message: Data becomes readable by anyone.
+    fix: Keep buckets private and use signed URLs.
+    bad: '  acl = "public-read"'
+  - id: generic.tf.encryption-off
+    title: Storage encryption disabled
+    cwe: CWE-311
+    languages: [generic]
+    files: '\.(tf|json|ya?ml)$'
+    severity: medium
+    confidence: high
+    pattern: '(storage_encrypted\s*=\s*false|encrypted\s*=\s*false|enable_https_traffic_only\s*=\s*false)'
+    message: Data is stored or sent unencrypted.
+    fix: Enable encryption.
+    bad: '  storage_encrypted = false'
+  - id: generic.tf.iam-wildcard
+    title: IAM policy with Action "*"
+    cwe: CWE-269
+    languages: [generic]
+    files: '\.(tf|json|ya?ml)$'
+    severity: high
+    confidence: medium
+    pattern: '"?Action"?\s*[:=]\s*\[?\s*"\*"'
+    message: Grants every permission.
+    fix: List only the actions needed.
+    bad: '  "Action": "*",'
+  # ---------------------------------------------------------------- web servers
+  - id: generic.nginx.autoindex
+    title: Directory listing enabled
+    cwe: CWE-548
+    languages: [generic]
+    files: '(nginx|\.conf$)'
+    severity: low
+    confidence: high
+    pattern: '^\s*autoindex\s+on\s*;'
+    message: Lists every file in the directory to visitors.
+    fix: Turn autoindex off.
+    bad: '    autoindex on;'
+  - id: generic.php.dangerous-call
+    title: PHP code/command execution
+    cwe: CWE-94
+    languages: [generic]
+    files: '\.php$'
+    severity: high
+    confidence: medium
+    pattern: '\b(eval|assert|create_function|system|exec|shell_exec|passthru|popen|proc_open|unserialize)\s*\(\s*\$'
+    message: Executes or deserialises a variable, the classic PHP RCE shape (PHP2Shell era).
+    fix: Remove dynamic execution; use json_decode instead of unserialize.
+    bad: 'eval($code);'
+  - id: generic.php.include-input
+    title: PHP include from request
+    cwe: CWE-98
+    languages: [generic]
+    files: '\.php$'
+    severity: critical
+    confidence: high
+    pattern: '\b(include|require)(_once)?\s*\(?\s*\$_(GET|POST|REQUEST|COOKIE)'
+    message: Remote/local file inclusion.
+    fix: Map allowed names to fixed files.
+    bad: 'include($_GET["page"]);'
+  - id: generic.php.sql-concat
+    title: PHP SQL with request variables
+    cwe: CWE-89
+    languages: [generic]
+    files: '\.php$'
+    severity: critical
+    confidence: high
+    pattern: '(mysqli_query|mysql_query|->query)\s*\(.*\$_(GET|POST|REQUEST|COOKIE)'
+    message: SQL injection.
+    fix: Use PDO prepared statements.
+    bad: 'mysqli_query($db, "SELECT * FROM u WHERE id=" . $_GET["id"]);'
