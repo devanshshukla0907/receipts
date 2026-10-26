@@ -53,7 +53,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
     "gemini": {
         "label": "Google Gemini",
         "needs_key": True,
-        "model": "gemini-flash-latest",
+        "model": "gemini-flash-lite-latest",
         "base_url": "https://generativelanguage.googleapis.com",
         "env": "IRTG_GEMINI_API_KEY",
         "help": "Free tier available. Get a key at aistudio.google.com/apikey.",
@@ -336,7 +336,7 @@ def _call(provider: str, cfg: dict[str, Any], key: str | None, system: str, prom
         except _Fail as fail:
             # Flash is often "experiencing high demand" (503) or retired for new keys (404):
             # the same key usually still works on the lighter model.
-            if fail.status not in ("503", "404", "400") or model == GEMINI_FALLBACK_MODEL:
+            if fail.status not in ("503", "404", "400", "timeout") or model == GEMINI_FALLBACK_MODEL:
                 raise
             data = _post(url.format(GEMINI_FALLBACK_MODEL), headers=headers, body=body, timeout=timeout)
         parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
