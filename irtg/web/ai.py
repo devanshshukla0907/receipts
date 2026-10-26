@@ -176,6 +176,7 @@ def save_config(store: WebStore, config: dict[str, Any]) -> None:
 
 
 USER_KEY_PREFIX = "user:"
+GEMINI_FALLBACK_MODEL = "gemini-flash-lite-latest"
 
 
 def route(store: WebStore) -> tuple[str | None, str]:
@@ -323,16 +324,21 @@ def _call(provider: str, cfg: dict[str, Any], key: str | None, system: str, prom
         )
         return (data.get("message") or {}).get("content", "")
     if provider == "gemini":
-        data = _post(
-            f"{cfg['base_url'].rstrip('/')}/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": key or ""},
-            body={
-                "systemInstruction": {"parts": [{"text": system}]},
-                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
-            },
-            timeout=timeout,
-        )
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
+        }
+        url = f"{cfg['base_url'].rstrip('/')}/v1beta/models/{{}}:generateContent"
+        headers = {"x-goog-api-key": key or ""}
+        try:
+            data = _post(url.format(model), headers=headers, body=body, timeout=timeout)
+        except _Fail as fail:
+            # Flash is often "experiencing high demand" (503) or retired for new keys (404):
+            # the same key usually still works on the lighter model.
+            if fail.status not in ("503", "404", "400") or model == GEMINI_FALLBACK_MODEL:
+                raise
+            data = _post(url.format(GEMINI_FALLBACK_MODEL), headers=headers, body=body, timeout=timeout)
         parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
         return "".join(p.get("text", "") for p in parts)
     if provider == "bedrock":
