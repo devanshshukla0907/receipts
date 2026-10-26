@@ -23,8 +23,10 @@ apt-get install -y ca-certificates curl gnupg git python3 python3-venv python3-p
 
 echo "==> docker"
 if ! command -v docker >/dev/null; then
-  curl -fsSL https://get.docker.com | sh
+  # get.docker.com lags behind new Ubuntu releases; Ubuntu's own docker.io works too.
+  curl -fsSL https://get.docker.com | sh || apt-get install -y docker.io
 fi
+systemctl enable --now docker
 
 echo "==> gVisor (runsc)"
 if ! command -v runsc >/dev/null; then
