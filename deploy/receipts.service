@@ -1,0 +1,32 @@
+[Unit]
+Description=Receipts (hosted PR verification service)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=receipts
+Group=receipts
+# The service user is in the `docker` group so it can start sandboxes. PR code itself
+# runs inside those containers (gVisor runtime), never in this process.
+WorkingDirectory=/opt/receipts/app
+EnvironmentFile=/etc/receipts/env
+ExecStart=/opt/receipts/venv/bin/receipts serve --host 127.0.0.1 --port 8000 --data-dir /var/lib/receipts --no-open
+Restart=on-failure
+RestartSec=5
+
+# Hardening for the web process (the sandboxes are isolated separately).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/receipts /tmp
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

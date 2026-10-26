@@ -1,0 +1,16 @@
+# Caddy gets and renews the HTTPS certificate automatically (Let's Encrypt).
+# Replace receipts.example.com with your domain (its DNS A record must point at the EC2 IP).
+receipts.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000 {
+		# Server-sent events (live logs) must not be buffered.
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	request_body {
+		max_size 1MB
+	}
+}

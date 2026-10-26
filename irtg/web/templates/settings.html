@@ -3,7 +3,35 @@
 {% block content %}
 <h1>Settings</h1>
 
-<section class="card" id="github">
+<section class="card" id="account" hidden>
+  <div class="section-head">
+    <h2>Your account</h2>
+    <button class="btn ghost" id="acct-signout">Sign out</button>
+  </div>
+  <div id="acct-who" class="row wrap"></div>
+  <div id="acct-quota" class="row wrap"></div>
+  <fieldset class="stack">
+    <legend>AI for my analyses</legend>
+    <label class="switch"><input type="radio" name="acct-ai" value="platform">
+      <span>Use the models provided by Receipts <span class="muted" id="acct-platform"></span></span></label>
+    <label class="switch"><input type="radio" name="acct-ai" value="own">
+      <span>Use only my own API key (no daily AI limit)</span></label>
+    <label class="switch"><input type="radio" name="acct-ai" value="off"> <span>No AI</span></label>
+  </fieldset>
+  <h3>My API keys</h3>
+  <p class="hint">Stored encrypted, used only for your analyses, never shown again. Want fully local
+    models? Run Receipts yourself with Ollama (see SETUP.md).</p>
+  <div id="acct-keys" class="keylist"></div>
+  <form id="acct-key-form" class="row wrap">
+    <label for="acct-provider" class="sr-only">Provider</label>
+    <select id="acct-provider"></select>
+    <label for="acct-key" class="sr-only">API key</label>
+    <input id="acct-key" type="password" autocomplete="off" placeholder="paste key">
+    <button class="btn" type="submit">Add key</button>
+  </form>
+</section>
+
+<section class="card admin-only" id="github">
   <h2>GitHub</h2>
   <p class="muted">Without a connection you can analyze public repositories (60 GitHub requests/hour).
     Connect to use private repositories, get 5,000 requests/hour, and post reports as PR comments.</p>
@@ -26,7 +54,7 @@
   </div>
 </section>
 
-<section class="card" id="ai">
+<section class="card admin-only" id="ai">
   <div class="section-head">
     <h2>AI providers</h2>
     <label class="switch"><input type="checkbox" id="ai-enabled"> <span>AI explanations on</span></label>
@@ -40,7 +68,7 @@
   </div>
 </section>
 
-<section class="card" id="run">
+<section class="card admin-only" id="run">
   <h2>Execution</h2>
   <form id="run-form" class="grid3">
     <div>
@@ -77,7 +105,7 @@
   <div id="sb-result"></div>
 </section>
 
-<section class="card danger-zone">
+<section class="card danger-zone admin-only">
   <h2>Danger zone</h2>
   <div class="row between"><span>Delete every finished analysis.</span>
     <button class="btn danger" id="clear-all">Clear history</button></div>

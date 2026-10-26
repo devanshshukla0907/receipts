@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Receipts</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css?v={{ version }}">
+</head>
+<body data-page="login">
+  <main id="main" class="login-wrap">
+    <section class="card login-card">
+      <div class="row">
+        <img src="/static/favicon.svg" alt="" width="40" height="40">
+        <h1>Receipts</h1>
+      </div>
+      <p>Does this pull request actually prove what it claims? Receipts runs the PR's tests with and
+        without the change, checks it for security problems, and explains the result.</p>
+      <ul class="muted">
+        <li>Sign in with GitHub: public repos, plus private repos you can already read.</li>
+        <li>PR code runs only inside an isolated sandbox on our server, never on your machine.</li>
+        <li>AI explanations use our models (daily limit) or your own API key.</li>
+      </ul>
+      {% if public.client_id and public.public_url %}
+        <div class="row"><a class="btn primary" href="/auth/login">Sign in with GitHub</a></div>
+        <p class="hint">GitHub will ask for <code>repo</code> and <code>read:user</code> access. The token is
+          stored encrypted and used only for your own analyses. Sign out deletes the session.</p>
+      {% else %}
+        <div class="callout warn">Sign-in is not configured on this server yet
+          (IRTG_GITHUB_OAUTH_CLIENT_ID / _SECRET / IRTG_PUBLIC_URL).</div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

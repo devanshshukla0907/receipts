@@ -118,6 +118,11 @@ class JobManager:
             return
         if aid in self._cancel:
             return
+        # Worker threads don't inherit the request's context: make AI routing/quotas
+        # (irtg.web.ai) see the analysis owner as the current user.
+        from irtg.web import accounts
+
+        accounts.CURRENT_USER.set(row.get("owner") or None)
         lock = self._lock_for(row["repo"])
         if not lock.acquire(blocking=False):
             self.event(aid, "queued", "Waiting: another analysis of this repository is running.")
@@ -273,7 +278,7 @@ class JobManager:
     ) -> tuple[Path, str, str, dict[str, Any]]:
         owner, name = row["repo"].split("/", 1)
         ref = RepoRef(owner, name, row["pr_number"])
-        token = self.token_provider()
+        token = self.token_provider(row.get("owner") or None)
         self._step(aid, "fetch", f"Fetching {ref.full}#{ref.pr} from GitHub"
                    + (" (authenticated)" if token else " (anonymous: public repos only)"))
         gh = GitHub(token)

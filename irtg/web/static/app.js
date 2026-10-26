@@ -174,6 +174,23 @@ let STATUS = null;
 async function loadStatus() {
   try { STATUS = await api("/api/status"); } catch (e) { $("#status-chips").replaceChildren(h("span", { class: "chip" }, h("span", { class: "d bad" }), "Server unreachable")); return null; }
   const s = STATUS, chips = [];
+  if (s.public) {
+    const u = s.public.user, q = s.public.quota;
+    document.body.classList.add("hosted");
+    if (!s.public.admin) $$('.sidebar nav a[href="/activity"], .sidebar nav a[href="/research"]').forEach(a => { a.hidden = true; });
+    if (u) {
+      const aiText = { platform: `AI: Receipts models (${q.ai_used}/${q.ai_limit} today)`, own: "AI: my own key", off: "AI: off" }[u.ai_mode || "platform"];
+      chips.push(h("a", { class: "chip", href: "/settings#account" },
+        u.avatar ? h("img", { src: u.avatar, alt: "", width: 18, height: 18, class: "avatar" }) : null, `@${u.login}`),
+        h("a", { class: "chip", href: "/settings#account" }, h("span", { class: `d ${u.ai_mode === "off" ? "" : "ok"}` }), aiText),
+        h("span", { class: "chip" }, h("span", { class: "d ok" }), `Sandbox · ${q.analyses_used}/${q.analyses_limit} analyses today`),
+        h("button", { class: "chip", type: "button", onclick: signOut }, "Sign out"));
+    }
+    const running = (s.stats.running || 0) + (s.stats.queued || 0);
+    if (running) chips.push(h("a", { class: "chip", href: "/history" }, h("span", { class: "spin" }), `${running} running`));
+    $("#status-chips").replaceChildren(...chips);
+    return s;
+  }
   chips.push(h("a", { class: "chip", href: "/settings#github" }, h("span", { class: `d ${s.github.connected ? "ok" : "warn"}` }),
     s.github.connected ? `GitHub: @${(s.github.user && s.github.user.login) || s.github.source}` : "GitHub: public only"));
   const p = s.ai.primary;
@@ -624,6 +641,50 @@ pages.analysis = async () => {
   }
 };
 
+// ------------------------------------------------------------------ account (hosted / public mode)
+async function signOut() {
+  try { await api("/auth/logout", { method: "POST" }); } catch { /* already signed out */ }
+  location.href = "/login";
+}
+
+async function accountSection() {
+  const box = $("#account");
+  box.hidden = false;
+  $("#acct-signout").addEventListener("click", signOut);
+  let me = null;
+  function render() {
+    const u = me.user || {}, q = me.quota || {};
+    $("#acct-who").replaceChildren(
+      u.avatar ? h("img", { src: u.avatar, alt: "", width: 32, height: 32, class: "avatar" }) : null,
+      h("strong", {}, u.name || u.login), h("span", { class: "muted" }, `@${u.login}`),
+      me.admin ? h("span", { class: "badge" }, "admin") : null);
+    $("#acct-quota").replaceChildren(
+      h("span", { class: "chip" }, `Analyses today: ${q.analyses_used}/${q.analyses_limit}`),
+      h("span", { class: "chip" }, `Platform AI calls today: ${q.ai_used}/${q.ai_limit}`),
+      h("span", { class: "chip" }, `Up to ${q.max_concurrent} at once`));
+    $("#acct-platform").textContent = `(${me.platform_ai})`;
+    $$('input[name="acct-ai"]').forEach(r => { r.checked = r.value === (u.ai_mode || "platform"); });
+    $("#acct-provider").replaceChildren(...me.byok_providers.map(p => h("option", { value: p }, p)));
+    $("#acct-keys").replaceChildren(...(me.keys.length ? me.keys.map(k => h("span", { class: "chip" },
+      `${k.provider} ${k.masked}`, h("button", { "aria-label": `Remove ${k.provider} key ${k.masked}`, onclick: async () => {
+        try { me = await api(`/api/me/keys/${k.id}`, { method: "DELETE" }); render(); toast("Key removed.", "ok"); } catch (e) { fail(e); }
+      } }, "×"))) : [h("span", { class: "muted" }, "No personal keys yet.")]));
+  }
+  $$('input[name="acct-ai"]').forEach(r => r.addEventListener("change", async () => {
+    try { me = await api("/api/me/ai", { method: "PUT", body: { mode: r.value } }); render(); toast("AI choice saved.", "ok"); loadStatus(); } catch (e) { fail(e); }
+  }));
+  $("#acct-key-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    busy(ev.submitter, async () => {
+      try {
+        me = await api("/api/me/keys", { method: "POST", body: { provider: $("#acct-provider").value, key: $("#acct-key").value } });
+        $("#acct-key").value = ""; render(); toast("Key saved (encrypted).", "ok");
+      } catch (e) { fail(e); }
+    });
+  });
+  try { me = await api("/api/me"); render(); } catch (e) { fail(e); }
+}
+
 // ------------------------------------------------------------------ settings page
 pages.settings = async () => {
   let data = null, ollamaModels = [];
@@ -786,7 +847,11 @@ pages.settings = async () => {
     try { await api("/api/history", { method: "DELETE" }); toast("History cleared.", "ok"); loadStatus(); } catch (e) { fail(e); }
   });
 
-  await loadStatus();
+  const st = await loadStatus();
+  if (st && st.public) {
+    await accountSection();
+    if (!st.public.admin) { $$(".admin-only").forEach(el => { el.hidden = true; }); return; }
+  }
   try { ollamaModels = (await api("/api/ai/ollama/models")).models; } catch { ollamaModels = []; }
   await load();
   if (location.hash) { const t = $(location.hash); if (t) t.scrollIntoView(); }

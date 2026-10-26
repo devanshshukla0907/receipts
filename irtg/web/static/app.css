@@ -218,3 +218,11 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
 .sev-card.sev-error { border-left-color: var(--bad); }
 .sev-card pre.log { max-height: 120px; }
 
+
+/* ---- hosted (public) mode ---- */
+.avatar { border-radius: 50%; vertical-align: middle; }
+button.chip { cursor: pointer; font: inherit; }
+body.hosted [data-tab="local"], body.hosted [data-panel="local"], body.hosted #exec-warning { display: none !important; }
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login-card { max-width: 520px; width: 100%; }
+.login-card ul { padding-left: 18px; }

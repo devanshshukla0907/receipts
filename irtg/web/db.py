@@ -121,6 +121,45 @@ CREATE TABLE IF NOT EXISTS secrets (
 );
 """
 
+ACCOUNT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    github_id   INTEGER PRIMARY KEY,
+    login       TEXT NOT NULL UNIQUE,
+    name        TEXT NOT NULL DEFAULT '',
+    avatar      TEXT NOT NULL DEFAULT '',
+    token       TEXT NOT NULL,               -- GitHub OAuth token, Fernet-encrypted
+    ai_mode     TEXT NOT NULL DEFAULT 'platform',   -- platform | own | off
+    created_at  REAL NOT NULL,
+    last_login  REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    id          TEXT PRIMARY KEY,             -- sha256 of the cookie value, never the value itself
+    login       TEXT NOT NULL,
+    expires_at  REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS usage (
+    seq     INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts      REAL NOT NULL,
+    login   TEXT NOT NULL,
+    kind    TEXT NOT NULL,                    -- analysis | ai_call
+    amount  INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS ix_usage ON usage(login, kind, ts);
+"""
+
+
+def secrets_token() -> str:
+    import secrets as _s
+
+    return _s.token_urlsafe(32)
+
+
+def _hash(value: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
 _WRITE_LOCK = threading.Lock()
 
 
@@ -131,6 +170,73 @@ class WebStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
             c.executescript(SCHEMA)
+            c.executescript(ACCOUNT_SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(analyses)")}
+            if "owner" not in cols:      # migration: analyses created before accounts existed
+                c.execute("ALTER TABLE analyses ADD COLUMN owner TEXT NOT NULL DEFAULT ''")
+            c.execute("CREATE INDEX IF NOT EXISTS ix_analyses_owner ON analyses(owner, created_at)")
+
+    # ------------------------------------------------------------ accounts (public mode)
+    def upsert_user(self, github_id: int, login: str, name: str, avatar: str, token: str) -> dict[str, Any]:
+        now = time.time()
+        with self._conn() as c:
+            c.execute(
+                "INSERT INTO users (github_id, login, name, avatar, token, created_at, last_login) "
+                "VALUES (?,?,?,?,?,?,?) ON CONFLICT(github_id) DO UPDATE SET login=excluded.login, "
+                "name=excluded.name, avatar=excluded.avatar, token=excluded.token, last_login=excluded.last_login",
+                (github_id, login, name, avatar, secrets.encrypt(self.data_dir, token), now, now))
+        return self.get_user(login) or {}
+
+    def get_user(self, login: str) -> dict[str, Any] | None:
+        rows = self._read("SELECT github_id, login, name, avatar, ai_mode, created_at, last_login "
+                          "FROM users WHERE login = ?", (login,))
+        return rows[0] if rows else None
+
+    def user_token(self, login: str) -> str | None:
+        rows = self._read("SELECT token FROM users WHERE login = ?", (login,))
+        if not rows:
+            return None
+        try:
+            return secrets.decrypt(self.data_dir, rows[0]["token"])
+        except secrets.SecretError:
+            return None
+
+    def set_user_ai_mode(self, login: str, mode: str) -> None:
+        with self._conn() as c:
+            c.execute("UPDATE users SET ai_mode = ? WHERE login = ?", (mode, login))
+
+    def create_session(self, login: str, ttl_seconds: int) -> str:
+        sid = secrets_token()
+        with self._conn() as c:
+            c.execute("INSERT INTO sessions (id, login, expires_at) VALUES (?,?,?)",
+                      (_hash(sid), login, time.time() + ttl_seconds))
+            c.execute("DELETE FROM sessions WHERE expires_at < ?", (time.time(),))
+        return sid
+
+    def session_user(self, sid: str) -> str | None:
+        if not sid:
+            return None
+        rows = self._read("SELECT login FROM sessions WHERE id = ? AND expires_at > ?", (_hash(sid), time.time()))
+        return rows[0]["login"] if rows else None
+
+    def delete_session(self, sid: str) -> None:
+        with self._conn() as c:
+            c.execute("DELETE FROM sessions WHERE id = ?", (_hash(sid),))
+
+    def add_usage(self, login: str, kind: str, amount: int = 1) -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO usage (ts, login, kind, amount) VALUES (?,?,?,?)",
+                      (time.time(), login, kind, amount))
+
+    def usage_today(self, login: str, kind: str) -> int:
+        rows = self._read("SELECT coalesce(sum(amount), 0) AS n FROM usage WHERE login = ? AND kind = ? AND ts > ?",
+                          (login, kind, time.time() - 86400))
+        return int(rows[0]["n"]) if rows else 0
+
+    def count_active(self, login: str) -> int:
+        rows = self._read("SELECT count(*) AS n FROM analyses WHERE owner = ? AND status IN ('queued','running')",
+                          (login,))
+        return int(rows[0]["n"])
 
     # ------------------------------------------------------------ plumbing
     def _connect(self) -> sqlite3.Connection:
@@ -200,8 +306,12 @@ class WebStore:
         verdict: str | None = None,
         repo: str | None = None,
         q: str | None = None,
+        owner: str | None = None,
     ) -> list[dict[str, Any]]:
         where, args = [], []
+        if owner is not None:
+            where.append("owner = ?")
+            args.append(owner)
         if verdict:
             where.append("verdict = ?")
             args.append(verdict)
@@ -220,17 +330,19 @@ class WebStore:
         sql += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
         return self._read(sql, (*args, limit, offset))
 
-    def latest_by_pr(self, repo: str) -> dict[int, dict[str, Any]]:
+    def latest_by_pr(self, repo: str, owner: str | None = None) -> dict[int, dict[str, Any]]:
+        extra, args = ("AND owner = ?", (repo, owner)) if owner is not None else ("", (repo,))
         rows = self._read(
             "SELECT id, pr_number, status, verdict, head_sha, created_at FROM analyses "
-            "WHERE lower(repo) = lower(?) AND pr_number IS NOT NULL ORDER BY created_at",
-            (repo,),
+            f"WHERE lower(repo) = lower(?) AND pr_number IS NOT NULL {extra} ORDER BY created_at",
+            args,
         )
         return {r["pr_number"]: r for r in rows}
 
-    def stats(self) -> dict[str, int]:
+    def stats(self, owner: str | None = None) -> dict[str, int]:
+        where, args = ("WHERE owner = ?", (owner,)) if owner is not None else ("", ())
         rows = self._read(
-            "SELECT coalesce(verdict, status) AS k, count(*) AS n FROM analyses GROUP BY k"
+            f"SELECT coalesce(verdict, status) AS k, count(*) AS n FROM analyses {where} GROUP BY k", args
         )
         out = {r["k"]: r["n"] for r in rows}
         out["total"] = sum(out.values())
@@ -299,9 +411,10 @@ class WebStore:
         return len(items)
 
     def review_queue(self, status: str | None = "open", repo: str | None = None,
-                     aid: str | None = None, limit: int = 300) -> list[dict[str, Any]]:
+                     aid: str | None = None, limit: int = 300,
+                     owner: str | None = None) -> list[dict[str, Any]]:
         where, args = [], []
-        for col, val in (("r.status", status), ("r.repo", repo), ("r.analysis_id", aid)):
+        for col, val in (("r.status", status), ("r.repo", repo), ("r.analysis_id", aid), ("a.owner", owner)):
             if val:
                 where.append(f"{col} = ?")
                 args.append(val)
@@ -322,6 +435,10 @@ class WebStore:
                       "WHERE id = ?", (status, note[:2000], moderator[:80], time.time(), rid))
         rows = self._read("SELECT * FROM security_reviews WHERE id = ?", (rid,))
         return rows[0] if rows else None
+
+    def review_analysis_id(self, rid: int) -> str | None:
+        rows = self._read("SELECT analysis_id FROM security_reviews WHERE id = ?", (rid,))
+        return rows[0]["analysis_id"] if rows else None
 
     def review_stats(self) -> dict[str, int]:
         rows = self._read("SELECT status, count(*) AS n FROM security_reviews GROUP BY status")

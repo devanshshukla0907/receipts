@@ -175,10 +175,56 @@ def save_config(store: WebStore, config: dict[str, Any]) -> None:
     store.set_setting("ai", config)
 
 
-def keys_for(store: WebStore, provider: str) -> list[tuple[str, str, str]]:
-    """(key id, masked, plaintext) for a provider: saved keys, then the env var."""
+USER_KEY_PREFIX = "user:"
+
+
+def route(store: WebStore) -> tuple[str | None, str]:
+    """(login, AI mode) of the current request/job in public mode; (None, "local") otherwise.
+
+    Modes: ``platform`` = our keys (metered by a daily quota), ``own`` = only the
+    user's own keys, ``off`` = no AI. Local single-user mode keeps the old behaviour.
+    """
+    from irtg.web import accounts
+
+    if not accounts.config().enabled:
+        return None, "local"
+    login = accounts.CURRENT_USER.get()
+    if not login:
+        return None, "off"
+    user = store.get_user(login) or {}
+    mode = user.get("ai_mode") or "platform"
+    return login, mode if mode in accounts.AI_MODES else "platform"
+
+
+def platform_label(store: WebStore) -> str:
+    """Human description of the models the platform pays for (shown on the Account page)."""
+    cfg = load_config(store)
+    names = [PROVIDERS[p]["label"] for p in cfg["order"]
+             if cfg["providers"][p]["enabled"] and p != "ollama"
+             and keys_for(store, p, mode="platform")]
+    if _platform_ollama_url():
+        names.append(f"Ollama ({cfg['providers']['ollama']['model']}, on our server)")
+    return ", ".join(names) or "none configured"
+
+
+def _platform_ollama_url() -> str:
+    return os.environ.get("IRTG_PLATFORM_OLLAMA_URL", "").strip()
+
+
+def keys_for(store: WebStore, provider: str, *, login: str | None = None,
+             mode: str = "local") -> list[tuple[str, str, str]]:
+    """(key id, masked, plaintext) for a provider: saved keys, then the env var.
+
+    ``mode="own"`` keeps only ``login``'s personal keys; ``mode="platform"`` keeps
+    only platform keys (env + admin-saved), never another user's key.
+    """
     out: list[tuple[str, str, str]] = []
     for row in store.list_secrets(kind="ai", provider=provider):
+        label = row.get("label") or ""
+        if mode == "own" and label != f"{USER_KEY_PREFIX}{login}":
+            continue
+        if mode in ("platform", "local") and label.startswith(USER_KEY_PREFIX):
+            continue
         try:
             value = store.reveal_secret(row["id"])
         except Exception as exc:  # noqa: BLE001 - undecryptable secret: skip it, keep going
@@ -186,6 +232,8 @@ def keys_for(store: WebStore, provider: str) -> list[tuple[str, str, str]]:
             continue
         if value:
             out.append((row["id"], row["masked"], value))
+    if mode == "own":
+        return out
     env = PROVIDERS[provider]["env"]
     value = os.environ.get(env) if env else None
     if not value and provider == "bedrock":
@@ -329,6 +377,20 @@ def complete(
     result = AIResult()
     if not cfg["enabled"] and only is None:
         return result
+    # `only` is the admin "Test" button: it always tests the platform configuration.
+    login, mode = route(store) if only is None else (None, "local")
+    if mode == "off":
+        result.attempts.append(Attempt("-", "-", "-", False, "off", "AI is turned off for this account", 0.0))
+        return result
+    if mode == "platform" and login:
+        from irtg.web import accounts
+
+        limit = accounts.config().daily_ai_calls
+        if store.usage_today(login, "ai_call") >= limit:
+            result.attempts.append(Attempt("-", "-", "-", False, "quota",
+                                           f"daily platform AI limit reached ({limit} calls); "
+                                           "add your own key to keep going", 0.0))
+            return result
     for name in cfg["order"]:
         pcfg = cfg["providers"][name]
         if only and name != only:
@@ -336,8 +398,15 @@ def complete(
         if not pcfg["enabled"] and only is None:
             continue
         spec = PROVIDERS[name]
+        if name == "ollama" and mode in ("platform", "own"):
+            # Hosted service: the server's own Ollama is used only if the operator runs one.
+            url = _platform_ollama_url()
+            if mode == "own" or not url:
+                continue
+            pcfg = {**pcfg, "base_url": url}
         keys: list[tuple[str, str, str | None]] = (
-            list(keys_for(store, name)) if spec["needs_key"] else [(f"{name}:local", "-", None)]
+            list(keys_for(store, name, login=login, mode=mode)) if spec["needs_key"]
+            else [(f"{name}:local", "-", None)]
         )
         if not keys:
             result.attempts.append(Attempt(name, "-", pcfg["model"], False, "no_key",
@@ -375,6 +444,8 @@ def complete(
             if on_attempt:
                 on_attempt(attempt)
             result.text, result.provider, result.model = text, name, pcfg["model"]
+            if mode == "platform" and login:
+                store.add_usage(login, "ai_call")
             return result
     return result
 

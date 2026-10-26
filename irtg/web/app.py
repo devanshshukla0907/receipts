@@ -49,7 +49,7 @@ from irtg.log import get_logger
 from irtg.receipts.models import TOOL_VERSION, ReceiptsReport, Verdict
 from irtg.receipts.render import COMMENT_MARKER, to_markdown
 from irtg.receipts.verdict import RULES
-from irtg.web import ai
+from irtg.web import accounts, ai
 from irtg.web.db import WebStore
 from irtg.web.github import GitHub, GitHubError, RepoRef, gh_cli_token, parse_target
 from irtg.web.jobs import STEPS, JobManager, Paths
@@ -109,6 +109,15 @@ class AISettings(BaseModel):
     providers: dict[str, ProviderCfg]
 
 
+class AIModeBody(BaseModel):
+    mode: Literal["platform", "own", "off"]
+
+
+class UserKeyBody(BaseModel):
+    provider: str = Field(..., max_length=20)
+    key: str = Field(..., min_length=8, max_length=4000)
+
+
 class ReviewBody(BaseModel):
     status: Literal["open", "confirmed", "dismissed", "fixed", "accepted_risk"]
     note: str = Field("", max_length=2000)
@@ -141,7 +150,10 @@ class State:
         )
         self._docker: tuple[float, bool, str] = (0.0, False, "")
 
-    def github_token(self) -> str | None:
+    def github_token(self, owner: str | None = None) -> str | None:
+        if accounts.config().enabled:      # hosted: always the analysing user's own OAuth token
+            login = owner or accounts.CURRENT_USER.get()
+            return self.store.user_token(login) if login else None
         rows = self.store.list_secrets(kind="github")
         if rows:
             try:
@@ -208,6 +220,18 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.middleware("http")
     async def guard(request: Request, call_next):  # noqa: ANN001, ANN202
         path = request.url.path
+        pub = accounts.config()
+        accounts.CURRENT_USER.set(None)
+        if pub.enabled:
+            login = await asyncio.to_thread(state.store.session_user,
+                                            request.cookies.get(accounts.SESSION_COOKIE, ""))
+            accounts.CURRENT_USER.set(login)
+            if not login and not path.startswith(accounts.PUBLIC_PATHS) and path != "/api/status":
+                if path.startswith("/api/"):
+                    return JSONResponse({"detail": "Sign in with GitHub first."}, 401)
+                return RedirectResponse("/login")
+            if login and path.startswith(accounts.ADMIN_PATHS) and not accounts.is_admin(login):
+                return JSONResponse({"detail": "Only administrators can do this on the hosted service."}, 403)
         if web_token and not path.startswith("/static"):
             supplied = (
                 request.cookies.get("receipts_token")
@@ -307,9 +331,18 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         providers = ai.provider_status(state.store)
         cfg = ai.load_config(state.store)
         first = next((p for p in providers if p["enabled"] and p["ready"]), None)
+        if accounts.config().enabled:
+            login = accounts.CURRENT_USER.get()
+            user = state.store.get_user(login) if login else None
+            github = {"connected": bool(user), "source": "oauth" if user else "none",
+                      "user": user and {"login": user["login"], "name": user["name"],
+                                        "avatar_url": user["avatar"]},
+                      "device_flow": False, "gh_cli": False}
+        else:
+            github = None
         return {
             "version": TOOL_VERSION,
-            "github": {
+            "github": github or {
                 "connected": state.github_source() != "none",
                 "source": state.github_source(),
                 "user": state.store.get_setting("github_user"),
@@ -324,8 +357,108 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             },
             "run": state.jobs.settings(),
             "docker": {"available": docker_ok, "message": docker_msg},
-            "stats": state.store.stats(),
+            "stats": state.store.stats(owner=scope()),
+            "public": public_info(),
         }
+
+    def scope() -> str | None:
+        """Owner filter: the signed-in user in public mode, everything in local mode."""
+        return (accounts.CURRENT_USER.get() or "") if accounts.config().enabled else None
+
+    def public_info() -> dict[str, Any] | None:
+        pub = accounts.config()
+        if not pub.enabled:
+            return None
+        login = accounts.CURRENT_USER.get()
+        user = state.store.get_user(login) if login else None
+        return {
+            "user": user, "admin": accounts.is_admin(login),
+            "quota": user and {
+                "analyses_used": state.store.usage_today(login, "analysis"), "analyses_limit": pub.daily_analyses,
+                "ai_used": state.store.usage_today(login, "ai_call"), "ai_limit": pub.daily_ai_calls,
+                "max_concurrent": pub.max_concurrent},
+            "platform_ai": ai.platform_label(state.store),
+        }
+
+    # ------------------------------------------------------------------ accounts (public mode)
+    @app.get("/login", response_class=HTMLResponse, include_in_schema=False)
+    def p_login(request: Request) -> HTMLResponse:
+        return page("login", request, public=accounts.config())
+
+    @app.get("/auth/login", include_in_schema=False)
+    def auth_login() -> RedirectResponse:
+        pub = accounts.config()
+        if not (pub.enabled and pub.client_id and pub.client_secret and pub.public_url):
+            raise HTTPException(503, "Sign-in is not configured on this server.")
+        st = accounts.new_state()
+        resp = RedirectResponse(accounts.authorize_url(st))
+        resp.set_cookie(accounts.STATE_COOKIE, st, max_age=600, httponly=True, samesite="lax",
+                        secure=pub.secure_cookies)
+        return resp
+
+    @app.get("/auth/callback", include_in_schema=False)
+    def auth_callback(request: Request, code: str = "", state_: str = Query("", alias="state")) -> Response:
+        pub = accounts.config()
+        expected = request.cookies.get(accounts.STATE_COOKIE, "")
+        if not code or not expected or not hmac.compare_digest(expected, state_):
+            raise HTTPException(400, "Sign-in expired or was tampered with. Try again.")
+        try:
+            token = accounts.exchange_code(code)
+            prof = accounts.github_profile(token)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("oauth failed: %s", exc)
+            raise HTTPException(502, "GitHub sign-in failed.") from exc
+        user = state.store.upsert_user(int(prof["id"]), prof["login"], prof.get("name") or "",
+                                       prof.get("avatar_url") or "", token)
+        sid = state.store.create_session(user["login"], pub.session_days * 86400)
+        state.store.audit(user["login"], "auth.login", user["login"], "GitHub OAuth")
+        resp = RedirectResponse("/")
+        resp.set_cookie(accounts.SESSION_COOKIE, sid, max_age=pub.session_days * 86400, httponly=True,
+                        samesite="lax", secure=pub.secure_cookies)
+        resp.delete_cookie(accounts.STATE_COOKIE)
+        return resp
+
+    @app.post("/auth/logout", include_in_schema=False)
+    def auth_logout(request: Request) -> Response:
+        state.store.delete_session(request.cookies.get(accounts.SESSION_COOKIE, ""))
+        resp = JSONResponse({"signed_out": True})
+        resp.delete_cookie(accounts.SESSION_COOKIE)
+        return resp
+
+    @app.get("/api/me", tags=["account"])
+    def me() -> dict[str, Any]:
+        info = public_info()
+        if not info:
+            raise HTTPException(404, "accounts are only used in public mode")
+        login = accounts.CURRENT_USER.get() or ""
+        info["keys"] = [{"id": s["id"], "provider": s["provider"], "masked": s["masked"]}
+                        for s in state.store.list_secrets(kind="ai") if s["label"] == f"user:{login}"]
+        info["byok_providers"] = [p for p in ai.PROVIDERS if ai.PROVIDERS[p]["needs_key"]]
+        return info
+
+    @app.put("/api/me/ai", tags=["account"])
+    def me_ai(body: AIModeBody) -> dict[str, Any]:
+        login = accounts.CURRENT_USER.get() or ""
+        state.store.set_user_ai_mode(login, body.mode)
+        state.store.audit(login, "account.ai_mode", login, body.mode)
+        return me()
+
+    @app.post("/api/me/keys", tags=["account"], status_code=201)
+    def me_add_key(body: UserKeyBody) -> dict[str, Any]:
+        if body.provider not in ai.PROVIDERS or not ai.PROVIDERS[body.provider]["needs_key"]:
+            raise HTTPException(422, "unknown provider")
+        login = accounts.CURRENT_USER.get() or ""
+        state.store.add_secret("ai", body.provider, body.key.strip(), label=f"user:{login}")
+        state.store.audit(login, "account.key_add", body.provider, "value never logged")
+        return me()
+
+    @app.delete("/api/me/keys/{sid}", tags=["account"])
+    def me_delete_key(sid: str) -> dict[str, Any]:
+        login = accounts.CURRENT_USER.get() or ""
+        if not any(s["id"] == sid and s["label"] == f"user:{login}" for s in state.store.list_secrets(kind="ai")):
+            raise HTTPException(404, "key not found")
+        state.store.delete_secret(sid)
+        return me()
 
     # ------------------------------------------------------------------ github
 
@@ -360,7 +493,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             rate = client.rate
         finally:
             client.close()
-        latest = state.store.latest_by_pr(f"{owner}/{repo}")
+        latest = state.store.latest_by_pr(f"{owner}/{repo}", owner=scope())
         for p in pulls:
             a = latest.get(p["number"])
             p["analysis"] = a and {
@@ -451,6 +584,20 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     def create_analysis(body: NewAnalysis) -> dict[str, Any]:
         """Queue an analysis. Returns immediately; follow `/api/analyses/{id}/stream`."""
         mode = body.mode or state.jobs.settings()["mode"]
+        owner = scope()
+        if owner is not None:
+            # Public mode: strangers' code only ever runs inside the sandbox, never on the host,
+            # and nobody may point the server at its own filesystem.
+            pub = accounts.config()
+            if body.source != "github":
+                raise HTTPException(403, "Only GitHub pull requests can be analysed on the hosted service.")
+            if mode == "local":
+                mode = "docker"
+            if state.store.usage_today(owner, "analysis") >= pub.daily_analyses:
+                raise HTTPException(429, f"Daily limit reached ({pub.daily_analyses} analyses per 24 h).")
+            if state.store.count_active(owner) >= pub.max_concurrent:
+                raise HTTPException(429, f"You already have {pub.max_concurrent} analyses running; "
+                                         "wait for one to finish.")
         if mode == "docker" and not state.docker()[0]:
             raise HTTPException(400, state.docker()[1] + " Choose local or static mode.")
         if body.source == "github":
@@ -461,7 +608,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 source="github", repo=ref.full, pr_number=body.pr_number, mode=mode,
                 title=f"{ref.full}#{body.pr_number}",
                 url=f"https://github.com/{ref.full}/pull/{body.pr_number}",
+                owner=owner or "",
             )
+            if owner is not None:
+                state.store.add_usage(owner, "analysis")
         else:
             if not body.path or not body.base:
                 raise HTTPException(422, "path and base are required for a local analysis")
@@ -485,12 +635,13 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
     ) -> dict[str, Any]:
         return {"analyses": state.store.list_analyses(limit=limit, offset=offset,
-                                                      verdict=verdict, q=q, repo=repo),
-                "stats": state.store.stats()}
+                                                      verdict=verdict, q=q, repo=repo, owner=scope()),
+                "stats": state.store.stats(owner=scope())}
 
     def _get(aid: str) -> dict[str, Any]:
         row = state.store.get_analysis(aid)
-        if not row:
+        owner = scope()
+        if not row or (owner is not None and row.get("owner") != owner):
             raise HTTPException(404, "analysis not found")
         return row
 
@@ -623,6 +774,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ security moderation
     def moderator() -> str:
+        if accounts.config().enabled:
+            return accounts.CURRENT_USER.get() or "anonymous"
         user = state.store.get_setting("github_user") or {}
         return user.get("login") or "local-maintainer"
 
@@ -630,11 +783,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     def security_queue(status: str | None = "open", repo: str | None = None,
                        analysis: str | None = None) -> dict[str, Any]:
         """Findings awaiting a moderator decision, highest risk first."""
-        return {"items": state.store.review_queue(status or None, repo, analysis),
+        return {"items": state.store.review_queue(status or None, repo, analysis, owner=scope()),
                 "stats": state.store.review_stats()}
 
     @app.post("/api/security/reviews/{rid}", tags=["security"])
     def set_review(rid: int, body: ReviewBody) -> dict[str, Any]:
+        owning = state.store.review_analysis_id(rid)
+        if not owning:
+            raise HTTPException(404, "review not found")
+        _get(owning)  # 404 when the finding belongs to someone else's analysis
         row = state.store.set_review(rid, body.status, body.note, moderator())
         if not row:
             raise HTTPException(404, "review not found")
