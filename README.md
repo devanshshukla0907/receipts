@@ -10,6 +10,8 @@
 >
 > **New here? Start with [SETUP.md](SETUP.md)** (A-to-Z install and run). Web app guide: [docs/WEB_UI.md](docs/WEB_UI.md).
 >
+> **Learning the whole project? Read [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md)** (A to Z: every feature, rule, RAG, jury and agent, with the file where it lives).
+>
 > **Live demo:** https://52-59-83-144.sslip.io (sign in with GitHub) · test PRs:
 > [receipts-playground](https://github.com/23f2000362/receipts-playground/pulls) (15 PRs, one per verdict/security case).
 >
