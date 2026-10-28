@@ -182,8 +182,10 @@ def _ask(store: WebStore, model: str, base: str, prompt: str, ledger: list[dict]
     started = time.perf_counter()
     try:
         if _is_cloud(model):
+            # Gemini 3.x "thinks" before answering and thinking tokens count against the
+            # output limit, so a small limit silently truncates the JSON answer.
             text = ai.call_named(store, "gemini", model.removeprefix(CLOUD_PREFIX), SYSTEM, prompt,
-                                 max_tokens=700, timeout=90.0)
+                                 max_tokens=4096, timeout=120.0)
         else:
             text = ai._call("ollama", {"model": model, "base_url": base}, None, SYSTEM, prompt,
                             700, 240.0)
