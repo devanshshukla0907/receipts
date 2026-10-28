@@ -314,13 +314,17 @@ Most findings never reach a model.
 "real" gives *real*; fewer gives *false positive*; an exact tie is *split*; no answers is
 *unknown*. Decided by is recorded as `rule`, `cache`, `jury` or `foreman`.
 
-**Models:** all jurors are **local Ollama models**. Preference lists: small
-`qwen2.5:3b-instruct`, `llama3.2:3b`, `granite3.1-moe:3b`, `phi3:mini`, `gemma2:2b`; foreman
-`qwen2.5:7b-instruct-q4_K_M`, `qwen2.5:7b`, `qwen2.5-coder:7b`, `llama3.1:8b`. Config picks the
-first two installed small models and the first installed big one (`config()`); you can override it
-in settings. So the panel is **2 jurors + 1 foreman = up to 3 judges**. There are no separate
-personas: they share one system prompt (`SYSTEM`).
-
+**Models (two modes, chosen automatically in `config()`):**
+- **Local mode** (Ollama installed, e.g. your laptop): free, private. Small jurors from
+  `qwen2.5:3b-instruct`, `llama3.2:3b`, `granite3.1-moe:3b`, `phi3:mini`, `gemma2:2b`; foreman from
+  `qwen2.5:7b-instruct-q4_K_M`, `qwen2.5:7b`, `qwen2.5-coder:7b`, `llama3.1:8b`.
+- **Cloud mode** (no Ollama, e.g. the hosted server, but a Gemini key exists): two small jurors of
+  different generations, `gemini-flash-lite-latest` and `gemini-3.5-flash-lite`, and a bigger foreman,
+  `gemini-3.5-flash` (`CLOUD_JURORS` / `CLOUD_FOREMAN` in `jury.py`). Each is called by its exact
+  name with **no silent substitution** (`ai.call_named`), so the votes really come from different models.
+  Calls are metered against the user's daily AI limit like other platform AI.
+- Panel = 2 jurors + 1 foreman = up to 3 judges. No separate personas: one shared `SYSTEM` prompt.
+- With neither Ollama nor a key, uncertain findings stay "unreviewed" (rule-settled ones still work).
 **What jurors see:** the scanner message, the file and line, about 7 lines of code around it
 (`_context`), and one similar real incident from the RAG knowledge base. **Defences:**
 `_defang` strips code comments, replaces bidirectional and zero-width characters, and removes
@@ -338,11 +342,8 @@ baseline is our own definition, so treat the percentage as an estimate, not a be
 - `security_triage` turns jury answers into the moderator queue labels. `explain` adds the jury's first findings to the AI explanation prompt.
 - UI: `renderJury` in `static/app.js`.
 
-### Important limit on the hosted server
-The jurors need Ollama with small models installed. The EC2 server does **not** run Ollama, so
-there the jury falls back to "unreviewed" for uncertain findings; rule-settled findings still
-work. To get the full jury, run Receipts locally with Ollama (`SETUP.md`) or install Ollama
-and the models on the server.
+### Honest limits
+The cost percentage is an estimate (tokens are characters / 4; for cloud models "compute" simply means tokens, because model sizes are unknown; the baseline is our own definition). Cloud models can be rate limited or overloaded; a failed juror simply does not vote, and a finding nobody answered is "unknown", never silently approved.
 
 ---
 
@@ -547,7 +548,7 @@ receipts check --repo . --base main --head my-branch
 - **Taint analysis is limited:** one file for Python, one function for JS/Java; no cross-file flow.
 - **Rule library is regex-based:** 156 rules catch known patterns; obfuscated variants can slip through. Examples are tested, but coverage is not a guarantee of safety.
 - **Threat-intel KB is small and curated** (30 entries), not a live feed.
-- **The jury needs local Ollama models.** On the hosted server it degrades to rules only.
+- **The jury needs Ollama models or a Gemini key.** With neither, uncertain findings stay unreviewed.
 - **Jury cost saving is estimated** (characters / 4 as tokens, our own naive baseline).
 - **"Unproven" does not mean the PR is wrong**, only that nothing demonstrates the fix.
 - **Hash embeddings are lexical, not semantic** in the research RAG (labelled in code).

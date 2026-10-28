@@ -555,6 +555,7 @@ pages.analysis = async () => {
     $("#jury-panel").hidden = false;
     const c = j.cost || {}, st = j.stages || {};
     const parts = [h("div", { class: "callout" }, j.summary || "")];
+    if ((j.jurors || []).length) parts.push(h("div", { class: "muted" }, `Panel: jurors ${j.jurors.join(", ")}`, j.foreman ? ` · foreman ${j.foreman}` : ""));
     if (j.cost) parts.push(h("div", { class: "row wrap" },
       h("span", { class: "badge" }, `Rules: ${st.rule || 0}`), h("span", { class: "badge" }, `Cache: ${st.cache || 0}`),
       h("span", { class: "badge" }, `Jury: ${st.jury || 0}`), h("span", { class: "badge" }, `Foreman: ${st.foreman || 0}`),
@@ -566,10 +567,10 @@ pages.analysis = async () => {
       h("tbody", {}, ...j.items.map(it => h("tr", {}, h("td", {}, h("strong", {}, it.code), h("div", { class: "muted" }, it.message)),
         h("td", {}, h("code", {}, `${it.path || ""}${it.line ? ":" + it.line : ""}`), it.text ? h("div", {}, h("code", {}, it.text)) : null),
         h("td", { class: cls[it.final] || "" }, label[it.final] || it.final), h("td", {}, it.decided_by),
-        h("td", {}, (it.votes || []).map(v => h("div", { class: "muted" }, `${v.model}: ${v.verdict} (${v.severity})`)), h("div", {}, it.reason || "")),
+        h("td", {}, (it.votes || []).map(v => h("div", { class: "muted" }, `${v.model}: ${v.verdict} (${v.severity})${v.reason ? " - " + v.reason : ""}`)), h("div", {}, it.reason || "")),
         h("td", { class: "muted" }, it.fix || ""))))));
     if ((j.ledger || []).length) parts.push(h("details", {}, h("summary", { class: "muted" }, "Model calls"),
-      h("ul", {}, ...j.ledger.map(l => h("li", {}, `${l.role} ${l.model} (${l.params_b}B): ${l.ok ? "ok" : "failed"}, ${l.tokens} tokens, ${l.seconds}s`)))));
+      h("ul", {}, ...j.ledger.map(l => h("li", {}, `${l.role} ${l.model}${String(l.model).startsWith("gemini:") ? "" : " (" + l.params_b + "B)"}: ${l.ok ? "ok" : "failed"}, ${l.tokens} tokens, ${l.seconds}s`)))));
     $("#jury-body").replaceChildren(...parts);
   }
 
