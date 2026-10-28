@@ -17,7 +17,6 @@ patch can fail or apply fuzzily when hunks overlap.
 from __future__ import annotations
 
 import shutil
-import tempfile
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -86,7 +85,9 @@ class Workspace:
     _trees: dict[str, Path] = field(default_factory=dict, init=False)
 
     def __post_init__(self) -> None:
-        self.root = Path(tempfile.gettempdir()) / "receipts-worktrees" / uuid.uuid4().hex[:12]
+        # Under IRTG_WORKTREE_DIR (a real path), not the process temp dir: with a private /tmp
+        # (systemd PrivateTmp) the Docker daemon cannot see worktrees that are bind-mounted into sandboxes.
+        self.root = Path(get_settings().worktree_dir) / "receipts-worktrees" / uuid.uuid4().hex[:12]
 
     # ------------------------------------------------------------- trees
     def tree(self, label: str) -> Path:

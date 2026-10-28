@@ -236,6 +236,8 @@ class JobManager:
             self.event(aid, "cancelled", "Cancelled.", "warn")
         except (GitHubError, SubjectError) as exc:
             hint = getattr(exc, "hint", "")
+            if getattr(exc, "status", None) == 401 and row.get("owner"):
+                hint = "Your GitHub sign-in has expired or was revoked: sign out and sign in with GitHub again."
             self._fail(aid, f"{exc}" + (f" {hint}" if hint else ""))
         except Exception as exc:  # noqa: BLE001 - surfaced to the user, logged in full
             log.exception("analysis %s crashed", aid)
@@ -283,7 +285,19 @@ class JobManager:
                    + (" (authenticated)" if token else " (anonymous: public repos only)"))
         gh = GitHub(token)
         try:
-            pr = gh.pull(ref, int(row["pr_number"]))
+            try:
+                pr = gh.pull(ref, int(row["pr_number"]))
+            except GitHubError as exc:
+                if exc.status != 401 or not token:
+                    raise
+                # Stored sign-in revoked or expired: public repositories still work without it.
+                self.event(aid, "fetch", "Your GitHub sign-in is no longer valid; continuing without it "
+                           "(public repositories only). Sign out and in again to restore private access.",
+                           "warn")
+                gh.close()
+                token = None
+                gh = GitHub(None)
+                pr = gh.pull(ref, int(row["pr_number"]))
         finally:
             gh.close()
         meta["pr"] = {k: pr[k] for k in ("additions", "deletions", "changed_files", "commits",

@@ -175,8 +175,7 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
         return ExecutionResult(status=ExecStatus.ERROR, failure_signature="docker not found",
                                backend="sandbox")
     tree = Path(tree).resolve()
-    out_dir = Path(tempfile.mkdtemp(prefix="receipts-out-"))
-    os.chmod(out_dir, 0o777)
+    out_dir = _make_out_dir()
     name = f"receipts-run-{uuid.uuid4().hex[:10]}"
     python = "/venv/bin/python" if env_volume else "python"
     junit = "/out/report.xml"
@@ -224,6 +223,26 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
                            stdout_tail=stdout[-4000:], stderr_tail=stderr[-4000:],
                            failure_signature=failure_signature(combined) if not status.is_pass else "",
                            backend="sandbox")
+
+
+def _make_out_dir() -> Path:
+    """World-writable folder for the JUnit report, bind-mounted into the container.
+
+    It must live somewhere the Docker *daemon* can see. Under systemd with PrivateTmp the
+    service has its own /tmp that the daemon cannot reach: Docker then creates the missing
+    mount source as root, and the unprivileged test user cannot write the report. So use the
+    configured worktree directory (a real path) instead of the process-private temp dir.
+    """
+    from irtg.config import get_settings
+
+    base = Path(get_settings().worktree_dir)
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        base = Path(tempfile.gettempdir())
+    out_dir = Path(tempfile.mkdtemp(prefix="receipts-out-", dir=base))
+    os.chmod(out_dir, 0o777)
+    return out_dir
 
 
 def _q(s: str) -> str:

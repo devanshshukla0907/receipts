@@ -269,7 +269,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.exception_handler(GitHubError)
     async def github_error(_: Request, exc: GitHubError) -> JSONResponse:
         status = exc.status if exc.status in (401, 403, 404, 422, 429) else 502
-        return JSONResponse({"detail": str(exc), "hint": exc.hint}, status_code=status)
+        hint = exc.hint
+        if exc.status == 401 and accounts.config().enabled:
+            hint = "Your GitHub sign-in has expired or was revoked: sign out and sign in with GitHub again."
+        return JSONResponse({"detail": str(exc), "hint": hint}, status_code=status)
 
     # ------------------------------------------------------------------ pages
     def page(name: str, request: Request, **ctx: Any) -> HTMLResponse:
