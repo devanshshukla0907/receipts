@@ -281,7 +281,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     import hashlib
 
     asset_version = hashlib.sha256(b"".join(
-        (HERE / "static" / f).read_bytes() for f in ("app.js", "app.css"))).hexdigest()[:10]
+        (HERE / "static" / f).read_bytes() for f in ("app.js", "app.css", "theme.js"))).hexdigest()[:10]
 
     def page(name: str, request: Request, **ctx: Any) -> HTMLResponse:
         return templates.TemplateResponse(

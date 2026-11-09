@@ -201,7 +201,7 @@ function analysisItem(a) {
     a.source === "github" ? (a.pr_number ? `${a.repo} #${a.pr_number}` : a.repo) : "local",
     a.author ? `@${a.author}` : null, a.mode ? `${a.mode} mode` : null, ago(a.created_at),
   ].filter(Boolean);
-  return h("div", { class: "item" },
+  return h("div", { class: `item vbar-${a.verdict || a.status}` },
     h("a", { class: "t", href: `/a/${a.id}` }, a.title || a.repo),
     h("div", { class: "acts" }, pill(a.verdict, a.status), h("a", { class: "btn small", href: `/a/${a.id}` }, "Open")),
     h("div", { class: "m" }, ...meta.map(m => h("span", {}, m))));
@@ -1041,7 +1041,18 @@ pages.activity = async () => {
 };
 
 // ------------------------------------------------------------------ boot
+function initThemeSwitch() {
+  const buttons = $$("[data-theme-choice]");
+  const paint = () => buttons.forEach(b => {
+    const on = window.receiptsTheme && window.receiptsTheme.get() === b.dataset.themeChoice;
+    b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
+  });
+  buttons.forEach(b => b.addEventListener("click", () => { window.receiptsTheme.set(b.dataset.themeChoice); paint(); }));
+  paint();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  initThemeSwitch();
   const name = document.body.dataset.page;
   await loadStatus();
   if (pages[name]) pages[name]().catch(fail);

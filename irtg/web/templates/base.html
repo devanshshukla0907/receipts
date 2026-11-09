@@ -1,39 +1,69 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Receipts{% endblock %} · Receipts</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/theme.js?v={{ asset_version }}"></script>
   <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}">
   <script src="/static/app.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-page="{{ page }}" {% block bodyattrs %}{% endblock %}>
   <a class="skip" href="#main">Skip to content</a>
+  {# Icon set: 24px stroke icons (Lucide style), referenced with <use>. #}
+  <svg width="0" height="0" class="sr-only" aria-hidden="true">
+    <symbol id="i-analyze" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-repos" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2v.5a2 2 0 0 0 2 2h12"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></symbol>
+    <symbol id="i-rules" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-research" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="m9 11 2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </svg>
+
   <aside class="sidebar" aria-label="Main navigation">
     <a class="brand" href="/">
-      <img src="/static/favicon.svg" alt="" width="28" height="28">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg></span>
       <span>Receipts</span>
     </a>
     <nav>
       {% set items = [
-        ("analyze", "/", "Analyze"),
-        ("repos", "/repos", "My repos"),
-        ("history", "/history", "History"),
-        ("security", "/security", "Security review"),
-        ("activity", "/activity", "Activity"),
-        ("rules", "/rules", "Rules"),
-        ("research", "/research", "Research"),
-        ("settings", "/settings", "Settings"),
+        ("analyze", "/", "Analyze", "i-analyze"),
+        ("repos", "/repos", "My repos", "i-repos"),
+        ("history", "/history", "History", "i-history"),
+        ("security", "/security", "Security review", "i-security"),
+        ("activity", "/activity", "Activity", "i-activity"),
+        ("rules", "/rules", "Rules", "i-rules"),
+        ("research", "/research", "Research", "i-research"),
+        ("settings", "/settings", "Settings", "i-settings"),
       ] %}
-      {% for key, href, label in items %}
+      {% for key, href, label, icon in items %}
         <a href="{{ href }}" class="{{ 'active' if page == key or (page in ('repo', 'analysis') and key == 'analyze') }}"
-           {% if page == key %}aria-current="page"{% endif %}>{{ label }}</a>
+           {% if page == key %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#{{ icon }}"/></svg><span>{{ label }}</span></a>
       {% endfor %}
     </nav>
     <div class="sidebar-foot">
-      <a href="/docs" target="_blank" rel="noopener">API docs</a>
-      <span class="muted">v{{ version }}</span>
+      <div class="theme-switch" role="radiogroup" aria-label="Colour theme">
+        <button type="button" role="radio" data-theme-choice="light" title="Light" aria-label="Light theme">
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <button type="button" role="radio" data-theme-choice="system" title="Match system" aria-label="Match system theme">
+          <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></button>
+        <button type="button" role="radio" data-theme-choice="dark" title="Dark" aria-label="Dark theme">
+          <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      </div>
+      <div class="row between small">
+        <a href="/docs" target="_blank" rel="noopener" class="foot-link"><svg class="icon" aria-hidden="true"><use href="#i-docs"/></svg>API docs</a>
+        <span class="muted">v{{ version }}</span>
+      </div>
     </div>
   </aside>
 
