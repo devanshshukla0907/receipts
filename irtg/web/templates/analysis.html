@@ -2,18 +2,18 @@
 {% block title %}Analysis{% endblock %}
 {% block bodyattrs %}data-aid="{{ aid }}"{% endblock %}
 {% block content %}
-<section class="card" id="a-head">
+<section class="a-head card" id="a-head">
   <div class="skeleton"></div>
 </section>
 
-<section class="card">
+<section id="progress" class="card progress">
   <ol class="stepper" id="stepper" aria-label="Progress">
     {% for key, label in steps %}
       <li data-step="{{ key }}"><span class="dot" aria-hidden="true"></span><span>{{ label }}</span></li>
     {% endfor %}
   </ol>
   <div class="row between">
-    <div id="a-actions" class="row wrap"></div>
+    <span class="muted" id="progress-text"></span>
     <button class="btn ghost small" id="toggle-log" aria-expanded="true" aria-controls="log">Hide log</button>
   </div>
   <div class="log" id="log" role="log" aria-live="polite" tabindex="0"></div>
@@ -21,49 +21,68 @@
 
 <section id="verdict" hidden></section>
 
-<section id="sec-panel" class="card" hidden>
-  <div class="section-head">
-    <h2>Security risks by category</h2>
-    <span class="badge" id="sec-summary"></span>
-  </div>
-  <p class="hint">Found by rules, Bandit, osv.dev and data-flow tracking (not AI). Each risk links to the
-    exact line on GitHub at the analysed commit; the flagged line is highlighted.</p>
-  <div id="sec-body"></div>
-</section>
-<section id="risk-panel" class="card" hidden>
-  <div class="section-head">
-    <h2>Security audit</h2>
-    <div class="row wrap" id="risk-actions"></div>
-  </div>
-  <div id="risk-body"></div>
-</section>
+<nav class="a-tabs" id="a-tabs" role="tablist" aria-label="Analysis sections" hidden>
+  <button role="tab" data-tab="overview" class="active" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="security">Security <span class="count" id="tab-security-count"></span></button>
+  <button role="tab" data-tab="tests">Tests &amp; evidence</button>
+  <button role="tab" data-tab="ai">AI explanation</button>
+  <button role="tab" data-tab="files">Files</button>
+</nav>
 
-<section id="ai-panel" class="card" hidden>
-  <div class="section-head">
-    <h2>AI explanation</h2>
-    <span class="badge muted">AI-written · does not change the verdict</span>
-  </div>
-  <div id="ai-body" class="prose"></div>
-  <details class="attempts"><summary>Provider chain</summary><ul id="ai-attempts"></ul></details>
-</section>
+<div class="a-panel" data-panel="overview">
+  <section id="overview-body"></section>
+</div>
 
-<section id="gen-panel" class="card" hidden>
-  <div class="section-head">
-    <h2>AI-written tests</h2>
-    <span class="badge muted">written by AI · actually run by Receipts · does not change the verdict</span>
-  </div>
-  <div id="gen-body"></div>
-</section>
+<div class="a-panel" data-panel="security" hidden>
+  <section id="sec-panel" class="card" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Security risks by category</h2>
+        <p class="hint">Found by rules, Bandit, osv.dev and data-flow tracking, not by AI. Each risk links to the
+          exact line on GitHub at the analysed commit.</p>
+      </div>
+      <div class="row wrap" id="risk-actions"></div>
+    </div>
+    <div id="sec-body"></div>
+  </section>
+  <section id="sec-empty" class="empty" hidden><strong>No security risks</strong>
+    <div>No security or supply-chain problems were found in the lines this PR adds.</div></section>
+  <section id="jury-panel" class="card" hidden>
+    <div class="section-head">
+      <h2>Security jury</h2>
+      <span class="badge muted">rules first · small AI jurors · foreman on disagreement · never changes the verdict</span>
+    </div>
+    <div id="jury-body"></div>
+  </section>
+  <section id="risk-panel" class="card" hidden>
+    <div class="section-head"><h2>Moderator review</h2></div>
+    <div id="risk-body"></div>
+  </section>
+</div>
 
+<div class="a-panel" data-panel="tests" hidden>
+  <section id="gen-panel" class="card" hidden>
+    <div class="section-head">
+      <h2>AI-written tests</h2>
+      <span class="badge muted">written by AI · run by Receipts · does not change the verdict</span>
+    </div>
+    <div id="gen-body"></div>
+  </section>
+  <section id="checks" hidden></section>
+</div>
 
-<section id="jury-panel" class="card" hidden>
-  <div class="section-head">
-    <h2>Security jury</h2>
-    <span class="badge muted">rules first · small AI jurors · foreman only on disagreement · never changes the verdict</span>
-  </div>
-  <div id="jury-body"></div>
-</section>
+<div class="a-panel" data-panel="ai" hidden>
+  <section id="ai-panel" class="card" hidden>
+    <div class="section-head">
+      <h2>AI explanation</h2>
+      <span class="badge muted">AI-written · does not change the verdict</span>
+    </div>
+    <div id="ai-body" class="prose"></div>
+    <details class="attempts"><summary>Provider chain</summary><ul id="ai-attempts"></ul></details>
+  </section>
+</div>
 
-<section id="checks" hidden></section>
-<section id="files" class="card" hidden></section>
+<div class="a-panel" data-panel="files" hidden>
+  <section id="files" class="card" hidden></section>
+</div>
 {% endblock %}
