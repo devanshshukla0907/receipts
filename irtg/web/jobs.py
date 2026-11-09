@@ -381,7 +381,7 @@ class JobManager:
         if not report:
             raise ValueError("no report yet")
         try:
-            res = intel.enrich(report)
+            res = intel.enrich(report, blob_base=_blob_base(row, report))
         except Exception as exc:  # noqa: BLE001
             log.exception("intel failed for %s", aid)
             self.event(aid, "jury", f"Risk scoring failed: {exc}", "warn")
@@ -450,6 +450,15 @@ class JobManager:
             self.event(aid, "ai", reason, "warn")
         self.store.update_analysis(aid, ai=_json(payload))
         return payload
+
+
+def _blob_base(row: dict[str, Any], report: dict[str, Any]) -> str | None:
+    """GitHub permalink base pinned to the analysed commit (None for local repositories)."""
+    from irtg.receipts.evidence import blob_url
+
+    if row.get("source") != "github":
+        return None
+    return blob_url(row.get("repo"), (report.get("subject") or {}).get("head_sha"))
 
 
 def _json(value: Any) -> str:

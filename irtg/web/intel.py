@@ -228,14 +228,19 @@ def file_history(repo: str, commit: str, path: str, author_email: str | None) ->
             "sensitive": bool(SENSITIVE.search(path))}
 
 
-def enrich(report: dict[str, Any], author_email: str | None = None) -> dict[str, Any]:
-    """Attach incidents + history to every C6/C7 finding and compute the PR risk score."""
+def enrich(report: dict[str, Any], author_email: str | None = None, *,
+           blob_base: str | None = None) -> dict[str, Any]:
+    """Attach incidents + history + category + code location to every C6/C7/C8 finding,
+    and compute the PR risk score. ``blob_base`` makes file:line a GitHub permalink."""
     from irtg.receipts.checks.security_scan import finding_detail
+    from irtg.receipts.evidence import collect, group
 
     s = report.get("subject", {})
     repo, base = s.get("repo_path", "."), s.get("merge_base_sha", "HEAD")
     if author_email is None:
         author_email = git_text(["log", "-1", "--format=%ae", s.get("head_sha", "HEAD")], repo, check=False) or None
+    located = iter(collect(report, base=blob_base))      # same order and filter as the loop below
+    evidence_items: list[dict[str, Any]] = []
     items, total = [], 0.0
     for c in report.get("checks", []):
         if c["check_id"] not in ("C6", "C7", "C8"):
@@ -243,6 +248,8 @@ def enrich(report: dict[str, Any], author_email: str | None = None) -> dict[str,
         for f in c.get("findings", []):
             if f["severity"] == "info":
                 continue
+            ev = next(located)
+            evidence_items.append(ev)
             d = finding_detail(f)
             hist = file_history(repo, base, f.get("path") or "", author_email) if f.get("path") else {}
             inc = related_incidents(f["code"], f"{f['message']} {d.get('text', '')}", cwe=d.get("cwe"))
@@ -259,15 +266,19 @@ def enrich(report: dict[str, Any], author_email: str | None = None) -> dict[str,
                 pts *= 1.15
                 reasons.append("author never touched this file x1.15")
             total += pts
+            ev["points"], ev["incidents"] = round(pts, 1), inc
             items.append({"check": c["check_id"], "code": f["code"], "message": f["message"],
-                          "severity": f["severity"], "path": f.get("path"), "line": f.get("line"),
+                          "severity": f["severity"], "path": f.get("path"), "line": ev["line"] or f.get("line"),
                           "text": d.get("text", ""), "fix": d.get("fix", ""), "confidence": d.get("confidence"),
+                          "category": ev["category"], "category_label": ev["category_label"],
+                          "cwe": ev["cwe"], "link": ev["link"], "snippet": ev["snippet"],
                           "incidents": inc, "history": hist, "points": round(pts, 1), "why": reasons})
     score = min(100, round(total))
     level = "critical" if score >= 60 else "high" if score >= 35 else "medium" if score >= 12 else \
         "low" if score > 0 else "none"
     items.sort(key=lambda x: -x["points"])
-    return {"score": score, "level": level, "items": items, "author": author_email}
+    return {"score": score, "level": level, "items": items, "author": author_email,
+            "evidence": {**group(evidence_items), "blob_url": blob_base}}
 
 
 def sarif(report: dict[str, Any], intel: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -280,7 +291,9 @@ def sarif(report: dict[str, Any], intel: dict[str, Any] | None = None) -> dict[s
     for it in intel["items"]:
         rules.setdefault(it["code"], {"id": it["code"], "shortDescription": {"text": it["message"][:120]},
                                       "help": {"text": it["fix"] or it["message"]},
-                                      "properties": {"tags": ["security", it["check"]]}})
+                                      "properties": {"tags": ["security", it["check"],
+                                                              *([it["category_label"]] if it.get("category_label") else []),
+                                                              *([it["cwe"]] if it.get("cwe") else [])]}})
         loc = {"physicalLocation": {"artifactLocation": {"uri": it["path"] or "."}}}
         if it["line"]:
             loc["physicalLocation"]["region"] = {"startLine": int(it["line"])}

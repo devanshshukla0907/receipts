@@ -46,6 +46,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from irtg.config import get_settings
 from irtg.log import get_logger
+from irtg.receipts.evidence import blob_url, security_evidence
 from irtg.receipts.models import TOOL_VERSION, ReceiptsReport, Verdict
 from irtg.receipts.render import COMMENT_MARKER, to_markdown
 from irtg.receipts.verdict import RULES
@@ -661,8 +662,26 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             row["ai"]["html"] = _MD.render(row["ai"]["text"])
         if row.get("report"):
             row["verdict_label"] = Verdict(row["report"]["verdict"]).label
+            row["security"] = security_of(row)
         row["steps"] = STEPS
         return row
+
+    def blob_base(row: dict[str, Any]) -> str | None:
+        if row.get("source") != "github" or not row.get("report"):
+            return None
+        return blob_url(row["repo"], row["report"]["subject"].get("head_sha"))
+
+    def security_of(row: dict[str, Any]) -> dict[str, Any]:
+        """Categorised, code-located security risks: saved at triage time, or computed now
+        for analyses made before categories existed (reads the cached clone)."""
+        saved = ((row.get("meta") or {}).get("intel") or {}).get("evidence")
+        if saved:
+            return saved
+        try:
+            return security_evidence(row["report"], base=blob_base(row))
+        except Exception:  # noqa: BLE001 - the page must still load
+            log.warning("security evidence failed for %s", row.get("id"), exc_info=True)
+            return {"total": 0, "errors": 0, "warnings": 0, "categories": []}
 
     @app.get("/api/analyses/{aid}/events", tags=["analyses"])
     def get_events(aid: str, after: int = 0) -> dict[str, Any]:
@@ -736,7 +755,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         row = _get(aid)
         if not row.get("report"):
             raise HTTPException(409, "no report yet")
-        return to_markdown(ReceiptsReport.model_validate(row["report"]))
+        return to_markdown(ReceiptsReport.model_validate(row["report"]), blob_base=blob_base(row))
 
     @app.get("/api/analyses/{aid}/report.json", tags=["analyses"])
     def report_json(aid: str) -> Response:
@@ -753,6 +772,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         from irtg.web.export import report_html as build
 
         row = _get(aid)
+        if row.get("report"):
+            row["security"] = security_of(row)
         body = build(row, state.store.events(aid))
         return Response(body, media_type="text/html; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="receipts-{aid}.html"'})
@@ -880,7 +901,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         row = _get(aid)
         if row["source"] != "github" or not row.get("report"):
             raise HTTPException(409, "only finished GitHub analyses can be posted")
-        md = to_markdown(ReceiptsReport.model_validate(row["report"]))
+        md = to_markdown(ReceiptsReport.model_validate(row["report"]), blob_base=blob_base(row))
         if body.include_ai and row.get("ai") and row["ai"].get("text"):
             md += ("\n<details><summary>AI explanation (does not affect the verdict)</summary>"
                    f"\n\n{row['ai']['text'][:6000]}\n\n</details>\n")

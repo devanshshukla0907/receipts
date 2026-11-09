@@ -21,6 +21,15 @@
 
 <section id="verdict" hidden></section>
 
+<section id="sec-panel" class="card" hidden>
+  <div class="section-head">
+    <h2>Security risks by category</h2>
+    <span class="badge" id="sec-summary"></span>
+  </div>
+  <p class="hint">Found by rules, Bandit, osv.dev and data-flow tracking (not AI). Each risk links to the
+    exact line on GitHub at the analysed commit; the flagged line is highlighted.</p>
+  <div id="sec-body"></div>
+</section>
 <section id="risk-panel" class="card" hidden>
   <div class="section-head">
     <h2>Security audit</h2>

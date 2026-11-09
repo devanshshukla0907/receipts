@@ -134,6 +134,21 @@ function detailNodes(detail) {
 const REVIEW_LABEL = { open: "Open", confirmed: "Confirmed threat", dismissed: "False alarm", accepted_risk: "Accepted risk", fixed: "Fixed" };
 const RISK_CLS = { critical: "v-contradicted", high: "v-contradicted", medium: "v-verified_with_warnings", low: "v-unproven", none: "v-verified" };
 
+// file:line that opens the exact line on GitHub (pinned to the analysed commit). Links are
+// built by the server; we still only accept github.com URLs before using one as an href.
+function codeLink(path, line, link) {
+  const label = h("code", {}, `${path}${line ? ":" + line : ""}`);
+  return link && link.startsWith("https://github.com/")
+    ? h("a", { href: link, target: "_blank", rel: "noopener noreferrer", title: "Open this line on GitHub" }, label, " ↗")
+    : label;
+}
+
+// Numbered code around a finding; the flagged line is highlighted. Text only (textContent).
+function codeBlock(snippet) {
+  return h("pre", { class: "code-window" }, ...snippet.map(s =>
+    h("span", { class: s.hit ? "ln hit" : "ln" }, h("span", { class: "n" }, String(s.n)), s.code || " ")));
+}
+
 function reviewCard(r, onChange) {
   const note = h("input", { type: "text", placeholder: "Moderator note (optional)", value: r.note || "" });
   const act = (status) => h("button", { class: `btn small ${status === "confirmed" ? "danger" : ""}`, onclick: async (ev) => busy(ev.currentTarget, async () => {
@@ -144,11 +159,12 @@ function reviewCard(r, onChange) {
     h("div", { class: "section-head" },
       h("div", {}, h("strong", {}, r.code), " ", h("span", { class: "badge" }, r.check_id), " ",
         h("span", { class: `badge ${r.severity === "error" ? "o-failed" : ""}` }, r.severity === "error" ? "blocking" : "warning"),
-        " ", h("span", { class: "badge" }, `risk ${Math.round(r.points)}`)),
+        " ", h("span", { class: "badge" }, `risk ${Math.round(r.points)}`),
+        r.category ? h("span", { class: "badge cat" }, r.category) : null),
       h("span", { class: `verdict-pill v-${r.status === "open" ? "queued" : r.status === "confirmed" ? "contradicted" : "verified"}` }, REVIEW_LABEL[r.status])),
     h("div", {}, r.message),
     h("div", { class: "muted" }, r.title ? h("a", { href: `/a/${r.analysis_id}` }, `${r.repo}${r.pr_number ? " #" + r.pr_number : ""} · ${r.title}`) : null,
-      r.path ? ` · ${r.path}${r.line ? ":" + r.line : ""}` : ""),
+      r.path ? [" · ", codeLink(r.path, r.line, r.link)] : null),
     r.snippet ? h("pre", { class: "log" }, r.snippet) : null,
     r.jury ? h("div", {}, "AI jury: ", h("strong", { class: juryCls }, r.jury === "real" ? "likely real" : r.jury === "false_positive" ? "likely false alarm" : r.jury)) : null,
     (r.incidents || []).length ? h("div", { class: "callout warn" }, h("strong", {}, "Resembles: "),
@@ -574,6 +590,32 @@ pages.analysis = async () => {
     $("#jury-body").replaceChildren(...parts);
   }
 
+  function renderSecurity() {
+    const ev = row.security;
+    if (!ev || !ev.total) { $("#sec-panel").hidden = true; return; }
+    $("#sec-panel").hidden = false;
+    $("#sec-summary").textContent = `${ev.total} risk(s): ${ev.errors} blocking, ${ev.warnings} to review`;
+    const chips = h("div", { class: "row wrap" }, ...ev.categories.map(g =>
+      h("a", { class: `chip cat-chip ${g.errors ? "bad" : "warn"}`, href: `#cat-${g.key}` },
+        h("span", { class: `d ${g.errors ? "bad" : "warn"}` }), `${g.label}`, h("strong", {}, String(g.count)))));
+    const groups = ev.categories.map(g => h("div", { class: "cat-group", id: `cat-${g.key}` },
+      h("h3", {}, g.label, " ", h("span", { class: "muted" }, `(${g.count})`)),
+      h("p", { class: "hint" }, g.description),
+      ...g.items.map(it => h("div", { class: `risk-item sev-${it.severity}` },
+        h("div", { class: "row wrap" },
+          h("span", { class: `badge ${it.severity === "error" ? "o-failed" : ""}` }, it.severity === "error" ? "blocking" : "review"),
+          it.path ? codeLink(it.path, it.line, it.link) : h("span", { class: "muted" }, "whole PR"),
+          ...it.codes.map(c => h("span", { class: "badge" }, c)),
+          it.cwe ? h("span", { class: "badge" }, it.cwe) : null),
+        h("div", {}, it.message),
+        (it.also || []).length ? h("div", { class: "muted" }, "Also flagged: ", it.also.join("; ")) : null,
+        it.snippet && it.snippet.length ? codeBlock(it.snippet) : null,
+        it.trace && it.trace.length ? h("ol", { class: "flow" }, h("strong", {}, "Data flow, input to dangerous call:"),
+          ...it.trace.map(t => h("li", {}, codeLink(it.path, t.line, t.link), " ", h("code", {}, (t.code || "").trim()), " ", h("span", { class: "muted" }, t.note)))) : null,
+        it.fix ? h("div", { class: "muted" }, h("strong", {}, "Fix: "), it.fix) : null))));
+    $("#sec-body").replaceChildren(chips, ...groups);
+  }
+
   async function renderRisk() {
     const r = row.meta && row.meta.intel;
     if (!row.report) { $("#risk-panel").hidden = true; return; }
@@ -613,7 +655,7 @@ pages.analysis = async () => {
 
   async function refresh() {
     try { row = await api(`/api/analyses/${aid}`); } catch (e) { fail(e); return; }
-    header(); actions(); paintSteps(); renderVerdict(); renderGen(); renderRisk(); renderJury(); renderAI(); renderChecks(); renderFiles();
+    header(); actions(); paintSteps(); renderVerdict(); renderSecurity(); renderGen(); renderRisk(); renderJury(); renderAI(); renderChecks(); renderFiles();
     document.title = `${row.verdict ? VERDICT_LABEL[row.verdict] : row.status} · ${row.title} · Receipts`;
   }
 
