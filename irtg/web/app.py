@@ -276,9 +276,16 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         return JSONResponse({"detail": str(exc), "hint": hint}, status_code=status)
 
     # ------------------------------------------------------------------ pages
+    # Cache-busting: the static URL changes whenever app.js / app.css change, so browsers
+    # never keep showing an old UI after a deploy (the tool version alone rarely changes).
+    import hashlib
+
+    asset_version = hashlib.sha256(b"".join(
+        (HERE / "static" / f).read_bytes() for f in ("app.js", "app.css"))).hexdigest()[:10]
+
     def page(name: str, request: Request, **ctx: Any) -> HTMLResponse:
         return templates.TemplateResponse(
-            request, f"{name}.html", {"page": name, "version": TOOL_VERSION, **ctx}
+            request, f"{name}.html", {"page": name, "version": TOOL_VERSION, "asset_version": asset_version, **ctx}
         )
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)

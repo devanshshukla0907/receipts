@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Receipts{% endblock %} · Receipts</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/app.css?v={{ version }}">
-  <script src="/static/app.js?v={{ version }}" defer></script>
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}">
+  <script src="/static/app.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-page="{{ page }}" {% block bodyattrs %}{% endblock %}>
   <a class="skip" href="#main">Skip to content</a>
