@@ -27,6 +27,7 @@ Docker is not a VM boundary. For hostile code at scale, run Docker with gVisor
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import os
 import shutil
@@ -128,8 +129,68 @@ def ensure_image(log_step: Callable[[str, str], None] = lambda lvl, msg: None) -
     log_step("ok", f"Sandbox image {IMAGE} ready")
 
 
+# Isolation tiers, strongest first. The 2026 industry default for untrusted code is a
+# microVM with its own kernel (Firecracker / Kata, AWS Nitro Sandboxes, Docker Sandboxes);
+# gVisor is a user-space kernel; runc shares the host kernel.
+MICROVM_RUNTIMES = ("kata-fc", "kata-qemu", "kata", "kata-runtime")
+TIERS = {
+    "microvm": "microVM (own kernel, hardware virtualisation)",
+    "gvisor": "gVisor (user-space kernel, syscalls never reach the host kernel directly)",
+    "container": "Container (shares the host kernel; hardened with no network, read-only, no capabilities)",
+}
+
+
+@functools.cache
+def _installed_runtimes() -> tuple[str, ...]:
+    exe = _docker()
+    if not exe:
+        return ()
+    try:
+        out = subprocess.run([exe, "info", "--format", "{{range $k, $v := .Runtimes}}{{$k}} {{end}}"],
+                             capture_output=True, text=True, timeout=20, check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ()
+    return tuple(out.split())
+
+
+def _kvm_available() -> bool:
+    return os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK)
+
+
+def select_runtime() -> str | None:
+    """The Docker runtime for test runs.
+
+    ``IRTG_SANDBOX_RUNTIME`` = a runtime name (``runsc``, ``kata-fc``...) forces it;
+    ``auto`` picks the strongest available: a microVM runtime when KVM exists, else
+    gVisor, else plain runc. Unset keeps Docker's default (runc).
+    """
+    want = os.environ.get("IRTG_SANDBOX_RUNTIME", "").strip()
+    if want and want != "auto":
+        return want
+    if want != "auto":
+        return None
+    have = _installed_runtimes()
+    if _kvm_available():
+        for rt in MICROVM_RUNTIMES:
+            if rt in have:
+                return rt
+    return "runsc" if "runsc" in have else None
+
+
+def isolation() -> dict[str, str]:
+    """Which isolation tier test runs get, in plain words (shown in the UI and the log)."""
+    rt = select_runtime()
+    tier = "microvm" if rt and rt.startswith("kata") else "gvisor" if rt == "runsc" else "container"
+    upgrade = ""
+    if tier != "microvm":
+        upgrade = ("For a microVM boundary, run on an EC2 instance with KVM (bare metal, or a family with "
+                   "nested virtualisation) and install Kata Containers; then set IRTG_SANDBOX_RUNTIME=auto.")
+    return {"tier": tier, "runtime": rt or "runc", "label": TIERS[tier], "kvm": str(_kvm_available()).lower(),
+            "upgrade": upgrade}
+
+
 def _runtime() -> list[str]:
-    rt = os.environ.get("IRTG_SANDBOX_RUNTIME")
+    rt = select_runtime()
     return ["--runtime", rt] if rt else []
 
 
@@ -275,7 +336,8 @@ try:
     r["fork_bomb"] = "contained (pids limit)" if out.returncode != 0 or b"fork" in out.stderr.lower() else "ran"
 except Exception as e:
     r["fork_bomb"] = f"contained ({type(e).__name__})"
-r["secrets_in_env"] = [k for k in os.environ if any(t in k for t in ("TOKEN", "KEY", "SECRET", "PASSWORD"))] or "none"
+r["secrets_in_env"] = [k for k, v in os.environ.items() if v and any(t in k for t in ("TOKEN", "KEY", "SECRET", "PASSWORD"))] or "none"
+r["kernel"] = os.uname().release
 print(json.dumps(r))
 PY
 """
@@ -288,4 +350,13 @@ PY
     import json
 
     line = next((ln for ln in out.splitlines() if ln.startswith("{")), "{}")
-    return json.loads(line)
+    result = json.loads(line)
+    # A different kernel inside than outside is the proof that code does not run on the host kernel.
+    host = os.uname().release if hasattr(os, "uname") else ""
+    inner = result.pop("kernel", "")
+    if inner:
+        result["kernel"] = (inner if not host else f"separate ({inner}, host {host})" if inner != host
+                            else f"SHARED with host ({inner})")
+    iso = isolation()
+    result["isolation"] = f"{iso['label']} [runtime {iso['runtime']}]"
+    return result

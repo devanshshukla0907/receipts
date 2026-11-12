@@ -250,8 +250,10 @@ class JobManager:
         from irtg.vcs import add_worktree, remove_worktree
         from irtg.web.envs import env_key
 
-        self._step(aid, "env", "Sandbox mode: PR code will run in an isolated container "
-                   "(no network, read-only source, non-root, resource limits)")
+        iso = sandbox.isolation()
+        self._step(aid, "env", f"Sandbox mode: PR code runs isolated, {iso['label']} [runtime {iso['runtime']}]; "
+                   "no network, read-only source, non-root, resource limits")
+        meta["isolation"] = iso
         commit = subject.merge_base if settings["install_from"] == "base" else subject.head_sha
         if not settings["install_deps"]:
             sandbox.ensure_image(lambda lvl, msg: self.event(aid, "env", msg, lvl))
