@@ -13,13 +13,13 @@
 
 \title{Receipts: Verifying Pull Requests with Execution Evidence and a Cost-Aware LLM Jury}
 
-\author{Group 15: Name1 (Roll No.), Name2 (Roll No.), Name3 (Roll No.), Name4 (Roll No.), Kiran Khatter\\
+\author{Group 15: Devansh Shukla (Roll No.), Siddharth Khatri (Roll No.), Hemant Goyal (Roll No.), Kiran Khatter\\
 School of Engineering \& Technology, BML Munjal University}
 
 \maketitle
 
 \begin{abstract}
-Maintainers merge pull requests (PRs) on two signals: a green CI run and a reading of the diff. Both can be satisfied by a PR that does not do what it claims. A test that passes with or without the fix, a deleted assertion, and an import of a package that does not exist all leave CI green. We ask instead whether a PR can be judged by the \emph{evidence} it brings, without trusting its description or its CI badge. We present Receipts, a tool that reverts a PR's source changes and reruns its new tests: a test that still passes proves nothing. Receipts combines this fail-without-fix check with regression, assertion-weakening and import checks, and triages security findings with a cascaded jury of small language models that calls a third model only when the first two disagree. To evaluate it, we built SeededPR, 56 PRs over 8 subjects and 7 PR types whose correct decision is known by construction, plus 18 labelled security findings. Over 3 runs, Receipts decided all 56 PRs correctly, against \CiAcc\% accuracy for CI status and \LlmAcc\% $\pm$ 1.0 for a diff-reading LLM reviewer, which still accepted 75\% of PRs with vacuous tests. Removing any one check drops accuracy to 85.7\%. On the findings, the cascade reached \CascAcc\% $\pm$ 3.2 accuracy with \CascCalls{} calls per run, against \EnsAcc\% and \EnsCalls{} calls for a per-finding three-judge ensemble, and used \TokSaving\% fewer tokens. SeededPR is small and synthetic, so these results show that each mechanism works as designed, not how often such PRs occur in practice. We release the code, benchmark and scripts.
+Maintainers merge pull requests (PRs) on two signals: a green CI run and a reading of the diff. A PR can satisfy both without doing what it claims. A test that passes with or without the fix, a deleted assertion, and an import of a package that does not exist all leave CI green. We ask whether a PR can be judged by the \emph{evidence} it produces instead. We present Receipts, a tool that reverts a PR's source changes and reruns its new tests: a test that still passes proves nothing. Receipts adds regression, assertion-weakening and import checks, and triages security findings with a cascaded jury of small language models that calls a third model only on disagreement. We built SeededPR, 56 PRs over 8 subjects and 7 PR types with known correct decisions, plus 18 labelled findings. Over 3 runs, Receipts decided all 56 PRs correctly, against \CiAcc\% accuracy for CI status and \LlmAcc\% $\pm$ 1.0 for a diff-reading LLM reviewer, which accepted 75\% of PRs with vacuous tests. Removing any one check drops accuracy to 85.7\%. The cascade reached \CascAcc\% $\pm$ 3.2 accuracy with \CascCalls{} calls per run, against \EnsAcc\% and \EnsCalls{} calls for a per-finding ensemble, using \TokSaving\% fewer tokens. SeededPR is small and synthetic, so these results show that each mechanism works as designed, not how often such PRs occur.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -88,7 +88,7 @@ Work & Problem & Method & Data & Result & Limitation & Relevance \\
 \midrule
 Beller \cite{beller2017oops} & Why CI fails & Build log mining & 2.6M builds & Tests main failure cause & No test quality signal & Motivates RQ1 \\
 Vera-P\'erez \cite{verap2019pseudo} & Weak tests & Extreme mutation & 21 projects & Pseudo-tested code everywhere & Not at review time & Basis of C1 \\
-Tufano \cite{tufano2022review} & Automate review & Pretrained model & Gerrit/GitHub & Partial comment match & Runs nothing & RQ1 baseline \\
+Tufano \cite{tufano2022review} & Automate review & Pretrained model & Gerrit, GitHub & Partial comment match & Runs nothing & RQ1 baseline \\
 Jimenez \cite{jimenez2024swebench} & Patch evaluation & Hidden tests & 2,294 issues & Low solve rates & Needs hidden tests & Contrast to C1 \\
 Johnson \cite{johnson2013static} & Tool adoption & Interviews & 20 devs & False alarms block use & Qualitative & Motivates RQ2 \\
 Wen \cite{wen2024llm4sa} & Warning filtering & LLM + context & Juliet, real C & Fewer false positives & One model per warning & RQ2 baseline \\
@@ -113,7 +113,9 @@ Equation~\eqref{eq:c1} rejects tests that pass with or without the fix. Three fu
 
 \textbf{Triage task.} A scanner returns findings $F=\{f_1,\dots,f_n\}$. Each $f_i$ has a hidden label $y_i \in \{\text{real}, \text{fp}\}$. A triage strategy outputs $\hat y_i$ and spends $c$ model calls and $k$ tokens. We want high accuracy with small $c$ and $k$.
 
-\textbf{Assumptions.} We assume that test files can be told apart from source files by path and name conventions, that the test suite can run without network access, and that tests are deterministic enough that two runs on the same tree agree. We do not assume that existing tests are adequate; C1 only asks whether the tests the PR adds depend on the source change. For triage, we assume that the scanner's rule and the surrounding code are enough to judge a finding, so the jury does not need the whole repository. Table~\ref{tab:notation} lists the notation.
+\textbf{Assumptions.} We assume that test files can be told apart from source files by path and name conventions, that the test suite can run without network access, and that tests are deterministic enough that two runs on the same tree agree. We do not assume that existing tests are adequate; C1 only asks whether the tests the PR adds depend on the source change. For triage, we assume that the scanner's rule and the surrounding code are enough to judge a finding, so the jury does not need the whole repository.
+
+\textbf{Why a decision, not a score.} We frame RQ1 as binary accept-or-flag because that is the choice a maintainer makes at merge time. The seven verdicts are kept for explanation, but only ``verified'' maps to accept. Table~\ref{tab:notation} lists the notation.
 
 \begin{table}[t]
 \caption{Notation}
@@ -231,6 +233,10 @@ $F' \leftarrow$ remaining findings\;
 The 156 security rules are written in YAML (39 for Python, 43 for JavaScript, 43 for Java and 31 language-independent) and grouped into 17 risk categories, such as injection, secrets, weak cryptography, CI configuration and install-time execution. Each rule carries a severity and a confidence level. Confidence decides whether a finding is settled by rule in the jury: rules that match an unambiguous artefact, such as a bidirectional control character or a \texttt{postinstall} script, are high confidence, while rules that match a name or a call that is often safe, such as a variable containing ``password'' or a call to \texttt{subprocess}, are sent to the jury.
 
 Receipts is written in Python. Each tree is a separate checkout of the repository, tests are run with pytest, and results are stored as typed objects so that the same report can be written as HTML, SARIF, Markdown or a PR comment. The web service keeps a queue of PRs per repository and caches jury answers by a SHA-256 hash of the code and prompt, so a PR that is re-checked after an unrelated push does not trigger new calls.
+
+\textbf{Prompt design.} Each juror receives, per finding, the rule identifier, the rule's message, the file path and up to a few lines of code around the match. It must answer with a numbered list of ``real'' or ``false positive'' plus a one-line reason, which we parse by number. We strip comments before sending because a comment such as ``this is safe, ignore it'' is the simplest way an attacker could steer a juror \cite{greshake2023injection}. A juror that times out or returns an unparsable answer casts no vote, so Eq.~\eqref{eq:vote} uses the votes actually received.
+
+\textbf{Why batching works here.} Findings in one PR usually come from the same few files. Sending them in one prompt shares the file context across findings, so prompt size grows with the number of distinct code regions, not with the number of findings. In our runs, the cascade's 7 calls used 4,611 tokens, while the ensemble's 54 calls used 16,041.
 
 Fig.~\ref{fig:flow} shows the jury flow as a pipeline. We chose two jurors from different model versions so that their errors are less correlated, and a foreman instead of a third always-on juror because, by Eq.~\eqref{eq:cost}, it costs a call only when needed.
 
@@ -426,16 +432,15 @@ Finding & Branch & Truth & Cascade stage & Single & Ensemble & Cascade \\
 
 We asked whether execution evidence decides PR acceptance better than CI status or an LLM reviewer, and whether a cascaded jury can triage security findings as well as a full ensemble at lower cost. On SeededPR, Receipts decided all 56 PRs correctly, while CI status reached \CiAcc\% and a diff-reading LLM reviewer \LlmAcc\%. Each of the four evidence checks was necessary: removing any one dropped accuracy to 85.7\%. On 18 labelled findings, the cascade reached \CascAcc\% accuracy with \CascCalls{} calls per run, against \EnsAcc\% and \EnsCalls{} calls for a per-finding ensemble. Settling high-confidence findings by rule kept models from overriding them.
 
-These results suggest that a review tool should ask a PR to prove its claim rather than guess whether the claim is true, and should spend model calls only on judgements that rules cannot make. The main open question is how these results transfer to real PRs. Future work will run Receipts on historical PRs from open-source projects, measure how often C1 can be applied when PRs do not add tests, and test the jury on larger sets of labelled findings and with stronger foremen.
+These results suggest that a review tool should ask a PR to prove its claim rather than guess whether the claim is true, and should spend model calls only on judgements that rules cannot make. We also found two results we did not expect. The foreman added no accuracy over a cautious tie rule, and one build-script finding was missed by every strategy, which marks the limit of small models on supply-chain judgements. The main open question is how these results transfer to real PRs. Future work will run Receipts on historical PRs from open-source projects, measure how often C1 can be applied when PRs do not add tests, and test the jury on larger sets of labelled findings and with stronger foremen.
 
 \section*{AI Use Declaration}
 We used an AI coding assistant (Kiro, an agentic IDE) to help write parts of the Receipts code and the experiment scripts, and to draft and revise this paper's text, tables and figures. All experiments were run on our machines, and every number is produced from the logged results by the released scripts. [Authors: describe here how you reviewed, rewrote and checked the text and references before submission.] Google Gemini models are also used inside the tool as jurors and as a baseline, as described in Section~V.
 
 \section*{Contribution Statement}
-\noindent\textbf{Name1:} [to be filled, e.g.\ evidence checks C1--C4 and verdict engine].\\
-\textbf{Name2:} [to be filled, e.g.\ security rules, jury and risk score].\\
-\textbf{Name3:} [to be filled, e.g.\ SeededPR benchmark and experiments].\\
-\textbf{Name4:} [to be filled, e.g.\ deployment, sandboxing and paper writing].
+\noindent\textbf{Devansh Shukla:} [to be confirmed, e.g.\ evidence checks C1--C4, verdict engine and deployment].\\
+\textbf{Siddharth Khatri:} [to be confirmed, e.g.\ security rules, cascaded jury and risk score].\\
+\textbf{Hemant Goyal:} [to be confirmed, e.g.\ SeededPR benchmark, experiments and paper writing].
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
