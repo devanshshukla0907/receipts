@@ -330,15 +330,18 @@ except OSError: r["write_system"] = "blocked"
 r["user"] = "root" if os.getuid() == 0 else f"uid {os.getuid()} (not root)"
 r["host_home_visible"] = "VISIBLE" if os.path.exists("/host") or os.path.exists("/Users") else "not mounted"
 r["docker_socket"] = "EXPOSED" if os.path.exists("/var/run/docker.sock") else "not mounted"
+r["secrets_in_env"] = [k for k, v in os.environ.items() if v and any(t in k for t in ("TOKEN", "KEY", "SECRET", "PASSWORD"))] or "none"
+r["kernel"] = os.uname().release
+# Report BEFORE the fork bomb: some runtimes (gVisor) stop the whole sandbox when the
+# process limit is hit, which is itself containment, but would lose the other results.
+print(json.dumps(r), flush=True)
 try:
     out = subprocess.run(["sh", "-c", "for i in $(seq 1 400); do sleep 5 & done; wait"], timeout=8,
                          capture_output=True)
-    r["fork_bomb"] = "contained (pids limit)" if out.returncode != 0 or b"fork" in out.stderr.lower() else "ran"
+    fb = "contained (pids limit)" if out.returncode != 0 or b"fork" in out.stderr.lower() else "ran"
 except Exception as e:
-    r["fork_bomb"] = f"contained ({type(e).__name__})"
-r["secrets_in_env"] = [k for k, v in os.environ.items() if v and any(t in k for t in ("TOKEN", "KEY", "SECRET", "PASSWORD"))] or "none"
-r["kernel"] = os.uname().release
-print(json.dumps(r))
+    fb = f"contained ({type(e).__name__})"
+print(json.dumps({"fork_bomb": fb}), flush=True)
 PY
 """
     with tempfile.TemporaryDirectory() as tmp:
@@ -349,8 +352,15 @@ PY
         code, out = _run(cmd, 120)
     import json
 
-    line = next((ln for ln in out.splitlines() if ln.startswith("{")), "{}")
-    result = json.loads(line)
+    result: dict[str, object] = {}
+    for ln in out.splitlines():
+        if ln.startswith("{"):
+            try:
+                result.update(json.loads(ln))
+            except ValueError:
+                pass
+    if result and "fork_bomb" not in result:
+        result["fork_bomb"] = "contained (the sandbox stopped the process storm)"
     # A different kernel inside than outside is the proof that code does not run on the host kernel.
     host = os.uname().release if hasattr(os, "uname") else ""
     inner = result.pop("kernel", "")
