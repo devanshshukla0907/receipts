@@ -1,0 +1,8 @@
+type ci llm receipts truth
+genuine 100.0 100.0 100.0 100.0
+vacuous 100.0 75.0 0.0 0.0
+no_tests 100.0 0.0 0.0 0.0
+regression 0.0 29.2 0.0 0.0
+weakened 100.0 50.0 0.0 0.0
+phantom 100.0 75.0 0.0 0.0
+fails_on_head 0.0 0.0 0.0 0.0

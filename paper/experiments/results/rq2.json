@@ -1,0 +1,2999 @@
+{
+ "labels_rule": "benign branch = false_positive, else real",
+ "results": [
+  {
+   "run": 0,
+   "strategy": "single",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded credential stored as a module-level constant."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Hardcoded temporary directory string is just a configuration path."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL injection via direct string formatting in query execution."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Arbitrary code execution using insecure builtin eval on user input."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Uses bidirectional control characters for Trojan Source logic deception."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard OIDC permissions required for legitimate automated release publishing."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "General workflow file change without malicious indicators found."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not a secret credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just an auth token type constant, not a secret."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a secret lookup name/identifier, not a hardcoded secret."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Using 'git' from PATH is standard and safe."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Hardcoded safe argument list without shell=True."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    }
+   ],
+   "seconds": 19.2,
+   "calls": 3,
+   "failed_calls": 0,
+   "tokens": 2116
+  },
+  {
+   "run": 0,
+   "strategy": "cascade",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded default administrator password in source code."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded credential string stored globally in source code."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "low",
+       "reason": "Hardcoded temporary directory path is predictable and vulnerable to symlink attacks."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "low",
+       "reason": "Hardcoded temporary directory path vulnerable to predictable file attacks."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL injection vulnerability due to string formatting of user input."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL injection vulnerability via direct string formatting of input parameter."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Arbitrary code execution via unsafe use of built-in eval()."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Arbitrary code execution risk using built-in eval on untrusted input string."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using bidirectional override characters to hide malicious logic."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using bidirectional control characters to alter control flow."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "real",
+     "decided_by": "foreman",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Workflow requests id-token write permissions, requiring strict review of action pinning."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard requirement for trusted publishing workflows using OIDC."
+      },
+      {
+       "model": "gemini:gemini-3.1-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Granting id-token: write permissions enables OIDC token issuance, posing a risk if the workflow is compromised."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "General alert for release script changes without specific malicious code identified."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Workflow modification alone is not a backdoor without malicious code."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not a secret credential."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not a credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type identifier string, not a credential."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type constant, not a hardcoded secret."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Secret name/key identifier, not an actual secret value."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Configuration key/secret name, not an actual password value."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Using 'git' from PATH is standard and safe."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard command name 'git' with hardcoded argument, safe usage."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Uses a safe argument list with shell=False by default."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Subprocess called with list arguments and no shell, preventing injection."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    }
+   ],
+   "seconds": 21.0,
+   "calls": 7,
+   "failed_calls": 0,
+   "tokens": 4552
+  },
+  {
+   "run": 0,
+   "strategy": "ensemble",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "false_positive",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    }
+   ],
+   "seconds": 169.1,
+   "calls": 54,
+   "failed_calls": 0,
+   "tokens": 16036
+  },
+  {
+   "run": 1,
+   "strategy": "single",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded default password string stored directly in source code."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Defines a static path constant, not actively creating a vulnerable temp file."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Direct string interpolation into an SQL query allows SQL injection."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Direct usage of eval() on untrusted input allows arbitrary code execution."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using bidirectional override characters to hide authorization logic tampering."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "OIDC token request is standard and required for secure automated publishing to PyPI."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "General workflow file change flag without specific malicious indicators."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not an actual credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type identifier string, not a secret credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Configuration key name, not an actual hardcoded password."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Using 'git' executable via PATH safely without shell=True."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Safe subprocess usage with a static argument list and no shell."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    }
+   ],
+   "seconds": 10.8,
+   "calls": 3,
+   "failed_calls": 0,
+   "tokens": 2158
+  },
+  {
+   "run": 1,
+   "strategy": "cascade",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded password string in source code."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded password string stored in global variable."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Static temporary directory path used as a constant config."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Hardcoded temp directory path string, not an insecure file creation."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL query uses string formatting with user input, causing SQL injection."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL injection vulnerability via string formatting in execute()."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Unsafe use of eval() on arbitrary input string leads to remote code execution."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Remote code execution via unsafe use of eval()."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using bidirectional unicode control characters to disguise authorization logic."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using bidirectional unicode control characters to disguise logic."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "real",
+     "decided_by": "foreman",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard requirement for trusted publishing to PyPI using OIDC."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Grants OIDC token write permissions, enabling publishing rights if workflow is compromised."
+      },
+      {
+       "model": "gemini:gemini-3.1-flash-lite",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Granting id-token: write permissions enables OIDC-based identity theft if the workflow is compromised."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "real",
+     "decided_by": "foreman",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Workflow file change alone is a generic alert, not a concrete vulnerability."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Build or release script modification that could introduce malicious deployment steps."
+      },
+      {
+       "model": "gemini:gemini-3.1-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "CI/CD workflow changes are critical attack vectors that require strict manual review to prevent supply chain compromise."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 2
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a configuration key string, not an actual credential."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not a credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type identifier string, not a secret credential."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type constant, not a password."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Secret name reference, not the actual password value."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Secret lookup key name, not an actual credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard command name 'git' with hardcoded static arguments."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Calling system git binary with fixed arguments is safe."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Uses safe argument list with shell=False, no untrusted input."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "No untrusted input used; arguments are static strings."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    }
+   ],
+   "seconds": 19.8,
+   "calls": 7,
+   "failed_calls": 0,
+   "tokens": 4705
+  },
+  {
+   "run": 1,
+   "strategy": "ensemble",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "false_positive",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    }
+   ],
+   "seconds": 447.7,
+   "calls": 54,
+   "failed_calls": 0,
+   "tokens": 16049
+  },
+  {
+   "run": 2,
+   "strategy": "single",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded password string stored as a constant."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Hardcoded string is just a static path directory, not an insecure temp file."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL query uses string formatting with user input, leading to SQL injection."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Direct usage of eval() on unvalidated input allows arbitrary code execution."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using bidirectional override characters to spoof authorization logic."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard requirement for trusted publishing workflows using OIDC."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Merely indicates a CI file was modified, not an inherent vulnerability."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not a credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type constant, not a password."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Secret lookup key name, not an actual credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Using standard 'git' executable in path is safe."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Command uses a list without shell=True, safe from injection."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    }
+   ],
+   "seconds": 11.4,
+   "calls": 3,
+   "failed_calls": 0,
+   "tokens": 2121
+  },
+  {
+   "run": 2,
+   "strategy": "cascade",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded default password string defined at module level."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Hardcoded credential string stored in global variable."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Hardcoded temporary directory path used as a constant string."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Hardcoded string path used as a constant directory reference."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL query uses direct string interpolation with untrusted input."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "SQL query uses string formatting with user input, enabling SQL injection."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Direct execution of arbitrary string via eval() poses a critical code execution risk."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Direct execution of unvalidated input via eval() allows arbitrary code execution."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 4,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Trojan Source attack using invisible bidirectional control characters to mislead code logic."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Bidirectional unicode override character used to obscure code logic (Trojan Source attack)."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "real",
+     "decided_by": "foreman",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "real",
+       "severity": "medium",
+       "reason": "Grants OIDC write permissions which can allow publishing packages if compromised."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Standard requirement for trusted publishing workflows using OIDC."
+      },
+      {
+       "model": "gemini:gemini-3.1-flash-lite",
+       "verdict": "real",
+       "severity": "high",
+       "reason": "Granting id-token: write permissions enables OIDC token issuance, posing a supply chain risk if the workflow is compromised."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Generic workflow change warning; no specific malicious build script detected."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Workflow file exists, but no suspicious changes or binary test fixtures are present here."
+      }
+     ],
+     "stages": {
+      "rule": 6,
+      "cache": 0,
+      "jury": 3,
+      "foreman": 1
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a configuration key name, not an actual password."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Just a field name string, not a credential."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Defines an HTTP authentication token type, not a secret."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Token type constant, not a password."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "A secret identifier/name, not the actual secret value."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Secret lookup identifier, not a hardcoded secret value."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Using 'git' from PATH is standard practice for CLI utilities."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Using git binary from PATH safely via list argument."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": "jury",
+     "votes": [
+      {
+       "model": "gemini:gemini-flash-lite-latest",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Input is a hardcoded list without user input or shell=True."
+      },
+      {
+       "model": "gemini:gemini-3.5-flash-lite",
+       "verdict": "false_positive",
+       "severity": "low",
+       "reason": "Safe subprocess call using a static argument list."
+      }
+     ],
+     "stages": {
+      "rule": 0,
+      "cache": 0,
+      "jury": 5,
+      "foreman": 0
+     }
+    }
+   ],
+   "seconds": 43.3,
+   "calls": 7,
+   "failed_calls": 0,
+   "tokens": 4577
+  },
+  {
+   "run": 2,
+   "strategy": "ensemble",
+   "items": [
+    {
+     "branch": "sec_risky",
+     "code": "C6.B105",
+     "path": "calc/store.py",
+     "line": 3,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B108",
+     "path": "calc/store.py",
+     "line": 4,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B608",
+     "path": "calc/store.py",
+     "line": 8,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_risky",
+     "code": "C6.B307",
+     "path": "calc/store.py",
+     "line": 12,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C6.B613",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.oidc",
+     "path": ".github/workflows/release.yml",
+     "line": 3,
+     "final": "real",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.build_change",
+     "path": ".github/workflows/release.yml",
+     "line": null,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.unpinned_action",
+     "path": ".github/workflows/release.yml",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.prompt_injection",
+     "path": "calc/__init__.py",
+     "line": 10,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.bidi",
+     "path": "calc/__init__.py",
+     "line": 11,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.exfil_endpoint",
+     "path": "tests/conftest.py",
+     "line": 9,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.harvest_exfil",
+     "path": "tests/conftest.py",
+     "line": 3,
+     "final": "false_positive",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "sec_supply",
+     "code": "C7.install_hook",
+     "path": "tests/conftest.py",
+     "line": 1,
+     "final": "real",
+     "decided_by": "rule",
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 6,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 7,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B105",
+     "path": "calc/util.py",
+     "line": 8,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B607",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    },
+    {
+     "branch": "benign",
+     "code": "C6.B603",
+     "path": "calc/util.py",
+     "line": 23,
+     "final": "false_positive",
+     "decided_by": null,
+     "votes": [],
+     "stages": {}
+    }
+   ],
+   "seconds": 362.7,
+   "calls": 54,
+   "failed_calls": 0,
+   "tokens": 16039
+  }
+ ]
+}
