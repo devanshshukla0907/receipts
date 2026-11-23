@@ -28,11 +28,9 @@ code review, continuous integration, large language models, software supply chai
 
 \noindent\textbf{Overleaf Project Link:} \url{https://www.overleaf.com/project/XXXXXXXX}
 
-\noindent\textbf{Code and data:} \url{https://github.com/devanshshukla0907/receipts}
-
 \section{Introduction}
 
-Most changes to open-source and industrial software now arrive as pull requests (PRs), and a maintainer decides whether each one is merged. That decision usually rests on two signals: a green continuous integration (CI) run and a reading of the diff \cite{gousios2014pull}. Two trends make the decision harder now. More PRs are written with the help of language models, and benchmarks such as SWE-bench \cite{jimenez2024swebench} judge such patches against hidden tests that a maintainer does not have. Supply-chain attacks also target the review step itself, through install hooks, unpinned CI actions, invisible Unicode \cite{boucher2023trojan} and dependencies that do not exist or are typo-squatted \cite{ohm2020backstabber,ladisa2023sok}.
+Ohm et al.\ \cite{ohm2020backstabber} collected 174 malicious open-source packages, many of which ran their payload at install time, before anyone read the code. Most changes to software now arrive as pull requests (PRs), and a maintainer decides whether each one is merged. That decision usually rests on two signals: a green continuous integration (CI) run and a reading of the diff \cite{gousios2014pull}. Two trends make the decision harder now. More PRs are written with the help of language models, and benchmarks such as SWE-bench \cite{jimenez2024swebench} judge such patches against hidden tests that a maintainer does not have. Supply-chain attacks also target the review step itself, through install hooks, unpinned CI actions, invisible Unicode \cite{boucher2023trojan} and dependencies that do not exist or are typo-squatted \cite{ohm2020backstabber,ladisa2023sok}.
 
 The specific difficulty is that a PR can pass both signals without doing what it claims. Consider a PR titled ``fix: clamp returns wrong value for negative bounds''. It changes two lines of \texttt{clamp} and adds a test that calls \texttt{clamp(-5, -3, 3)} and checks only that the result is an integer. CI is green and the diff looks plausible. Yet the new test also passes on the old, buggy code, so it proves nothing about the fix. Had it asserted \texttt{clamp(-5,-3,3) == -3}, it would fail on the old code and pass on the new one. A CI badge cannot show this difference, and a reviewer reading the diff can easily miss it. The same holds for a PR that deletes the assertion that was failing, and for one that imports a package that exists on no package index. Each of these leaves the suite green and the diff short. Each is also cheap to detect once the code is run in the right way, for example by running the new test once against the code without the fix.
 
@@ -43,12 +41,14 @@ We ask two research questions:
 \item \textbf{RQ2.} Can a cascaded jury of small models triage static-analysis findings as accurately as a full per-finding ensemble, using a fraction of the calls?
 \end{itemize}
 
+\noindent We hypothesize that the cheapest reliable signal of a PR's honesty is how its own tests behave when its fix is removed. On 56 seeded PRs, Receipts made the correct decision for every PR, against \CiAcc\% for CI status and \LlmAcc\% for a diff-reading LLM reviewer. On 18 security findings, the cascaded jury reached \CascAcc\% accuracy with \CascCalls{} calls per run, against \EnsAcc\% with \EnsCalls{} calls for a full ensemble. The benchmark is small and synthetic, so these numbers show that each mechanism works, not how often such PRs occur in practice.
+
 \noindent Our contributions are:
 \begin{itemize}
 \item \textbf{Receipts}, an open-source tool that runs a PR's tests on the head commit and on a tree with the non-test changes reverted, and combines this fail-without-fix check with regression, assertion-weakening and import checks into one of seven verdicts.
 \item \textbf{A cascaded jury} for security findings: high-confidence rules decide first, two small models judge the rest in one batched call each, and a third model is only called on disagreement.
 \item \textbf{SeededPR}, a benchmark of 56 PRs with ground truth by construction, and 18 labelled findings including a benign control branch of safe code that scanners flag.
-\item \textbf{An evaluation} over 3 runs with ablations of each check and of the jury's third model, released with scripts that regenerate every number in this paper.
+\item \textbf{An evaluation} over 3 runs with ablations of each check and of the jury's third model, released with the code and scripts that regenerate every number in this paper (Section~V).
 \end{itemize}
 
 
@@ -75,7 +75,7 @@ We ask two research questions:
 \begin{table}[t]
 \caption{Comparison of closest related work}
 \label{tab:related}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\centering\small\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{2.1cm}p{2.1cm}p{2.0cm}p{1.8cm}p{2.2cm}p{2.4cm}p{1.8cm}@{}}
 \toprule
 Work & Problem & Method & Data & Result & Limitation & Relevance \\
@@ -268,7 +268,7 @@ Fig.~\ref{fig:flow} shows the jury flow as a pipeline. We chose two jurors from 
 
 \textbf{Tools and environment.} Receipts and all scripts are written in Python 3.13 and run tests with pytest on a Windows 11 laptop. Models are called through the Google Gemini API. Table~\ref{tab:params} lists every setting. No random seed is used: the benchmark is built deterministically, and model sampling uses the provider's default settings, so run-to-run variation comes only from the models and the host.
 
-\textbf{Procedure.} A script builds every subject as a fresh git repository, creates one branch per PR type, and runs Receipts, the CI baseline and the LLM reviewer on each branch. The RQ2 script runs Receipts in static mode on the three branches, then applies each triage strategy with an empty cache so that no run reuses answers from another. Calls that hit a rate limit were retried; a call that still failed would have been recorded as a missing vote, and none were. All raw results are stored as JSON, and a separate analysis script produces every table, figure and number in this paper from them.
+\textbf{Procedure.} A script builds every subject as a fresh git repository, creates one branch per PR type, and runs Receipts, the CI baseline and the LLM reviewer on each branch. The RQ2 script runs Receipts in static mode on the three branches, then applies each triage strategy with an empty cache so that no run reuses answers from another. Calls that hit a rate limit were retried; a call that still failed would have been recorded as a missing vote, and none were. All raw results are stored as JSON, and a separate analysis script produces every table, figure and number in this paper from them. The code, benchmark, raw results and scripts are available at \url{https://github.com/devanshshukla0907/receipts}.
 
 \begin{table}[t]
 \caption{Experimental parameters}
@@ -314,30 +314,24 @@ Method & Accuracy & Precision & Recall & F1 & FAR \\
 \end{tabular}
 \end{table}
 
-\textbf{The LLM reviewer misses what looks normal in a diff.} Fig.~\ref{fig:types} breaks acceptance down by PR type. The reviewer does well where the diff shows a visible problem: it accepted no PR without tests and 29.2\% of regressions. It accepted 75\% of vacuous PRs, 75\% of phantom-import PRs and 50\% of weakened ones. A test that calls \texttt{clamp} and checks only the result type reads like any other test, and an import of a plausible but non-existent package reads like any other import. Only running the code exposes either.
+\textbf{The LLM reviewer misses what looks normal in a diff.} Table~\ref{tab:types} breaks acceptance down by PR type: each cell is the share of the 24 decisions (8 subjects $\times$ 3 runs) that accepted the PR, and any non-zero value outside the genuine row is a false accept. The reviewer does well where the diff shows a visible problem: it accepted no PR without tests and 29.2\% of regressions. It accepted 75\% of vacuous PRs, 75\% of phantom-import PRs and 50\% of weakened ones. A test that calls \texttt{clamp} and checks only the result type reads like any other test, and an import of a plausible but non-existent package reads like any other import. Only running the code exposes either.
 
 \textbf{CI is blind to every bad PR whose tests pass.} CI accepted 100\% of vacuous, no-test, weakened and phantom PRs, since all of them leave the suite green. It rejected only the two types whose tests fail, regressions and PRs that fail on the head commit. Its 42.9\% accuracy is thus close to the share of PRs whose problem shows up as a red test.
 
 \textbf{The reviewer is also unstable.} Its 29.2\% acceptance of regressions comes from approving some regression PRs in one run and flagging them in another. A maintainer could not rely on it even for the PR types it usually handles.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[ybar=1pt, width=0.95\textwidth, height=6cm, bar width=8pt, ymin=0, ymax=115, ytick={0,25,50,75,100},
-  nodes near coords, every node near coord/.append style={font=\tiny, rotate=90, anchor=west}, point meta=y,
-  ylabel={PRs accepted (\%)}, xtick=data,
-  xticklabels={genuine, vacuous, no tests, regression, weakened, phantom, fails on head},
-  x tick label style={font=\small, text width=1.6cm, align=center}, legend style={at={(0.5,1.03)}, anchor=south, legend columns=-1, font=\small, /tikz/every even column/.append style={column sep=0.4cm}},
-  enlarge x limits=0.08]
-\addplot[fill=gray!50] table[x expr=\coordindex, y=ci] {generated/rq1_types.dat};
-\addplot[fill=orange!60] table[x expr=\coordindex, y=llm] {generated/rq1_types.dat};
-\addplot[fill=blue!60] table[x expr=\coordindex, y=receipts] {generated/rq1_types.dat};
-\legend{CI status, LLM reviewer, Receipts}
-\end{axis}
-\end{tikzpicture}
-\caption{Share of PRs accepted per PR type, averaged over 3 runs. Only genuine PRs should be accepted; any bar on another type is a false accept.}
-\label{fig:types}
-\end{figure}
+\begin{table}[t]
+\caption{RQ1 per PR type: share of PRs accepted (\%), over 8 subjects and 3 runs. Only genuine PRs should be accepted; correct values in bold.}
+\label{tab:types}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+PR type & Correct decision & CI status & LLM reviewer & Receipts \\
+\midrule
+\rows{generated/rq1_types.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Receipts inherits timing noise from the tests it runs.} The LLM reviewer gave the same decision across runs for \LLMConsist\% of PRs, and Receipts gave the same verdict for \RecConsist\%. The one exception was a regression PR on \texttt{safediv}, labelled ``contradicted'' in two runs and ``verified with warnings'' in one, after a slow test run on the host. Both verdicts flag the PR, so no decision changed. Receipts is also slower: \RecSecs{}\,s $\pm$ \RecSecsSd{} per PR against \LLMSecs{}\,s for the reviewer, with the spread caused by the host slowing down during the third run.
 
@@ -365,7 +359,7 @@ Configuration & Accuracy & FAR & Bad types now accepted \\
 \begin{table}[t]
 \caption{RQ2: triage of 18 findings, mean $\pm$ std over 3 runs. Accuracy, FP removed and real kept in \%; calls, tokens and seconds per run. Best accuracy in bold.}
 \label{tab:rq2}
-\centering\footnotesize
+\centering\small
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Strategy & Accuracy & FP removed & Real kept & Calls & Tokens & Seconds \\
@@ -375,24 +369,35 @@ Strategy & Accuracy & FP removed & Real kept & Calls & Tokens & Seconds \\
 \end{tabular}
 \end{table}
 
-Fig.~\ref{fig:cost} plots accuracy against calls on a log scale. The ensemble spends 8 times the calls of the cascade and ends up 3.7 points less accurate. The single juror is cheaper still but loses 9.3 points, because one small model has no second opinion to correct it. More calls therefore do not buy accuracy here; where the calls are spent matters more.
+\textbf{More calls do not buy accuracy; where the calls go matters more.} Fig.~\ref{fig:cost} places the accuracy of each model-based strategy next to the calls it spent, with the scanner-only accuracy (\RulesAcc\%, no calls) as a dashed reference line. The ensemble spends 7.7 times the calls of the cascade and ends 3.7 points less accurate (\EnsAcc\% vs.\ \CascAcc\%). The single juror is cheaper but loses 9.3 points, because one small model has no second opinion to correct it.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}
-\begin{axis}[width=0.75\textwidth, height=5.5cm, xmode=log, log basis x=10, xmin=0.7, xmax=90,
-  ymin=65, ymax=100, xlabel={Model calls per run (log scale)}, ylabel={Accuracy (\%)},
-  grid=major, grid style={gray!25}]
-\addplot+[only marks, mark=*, mark size=2.5pt, blue!70, error bars/.cd, y dir=both, y explicit]
-  table[x expr={max(\thisrow{calls},1)}, y=acc, y error=accsd] {generated/rq2_cost.dat};
-\node[anchor=west, font=\small] at (axis cs:1.05,72.2) {scanner only (0 calls)};
-\node[anchor=west, font=\small] at (axis cs:3.2,83.3) {single};
-\node[anchor=south, font=\small] at (axis cs:6,96.5) {no foreman};
-\node[anchor=north west, font=\small] at (axis cs:7.2,92) {cascade};
-\node[anchor=north, font=\small] at (axis cs:54,87.5) {ensemble};
+\begin{tikzpicture}[font=\small]
+\begin{axis}[name=acc, xbar, clip=false, width=0.46\textwidth, height=5.2cm, bar width=9pt,
+  xmin=0, xmax=118, xtick={0,20,40,60,80,100}, xlabel={Accuracy (\%)},
+  symbolic y coords={cascade,nofore,ensemble,single}, ytick=data, y dir=reverse,
+  yticklabels={Cascaded jury (ours), Cascade w/o foreman, Full ensemble, Single juror},
+  enlarge y limits=0.18, tick label style={font=\small}, label style={font=\small},
+  nodes near coords, nodes near coords align={horizontal}, point meta=x,
+  every node near coord/.append style={font=\small, xshift=9pt, /pgf/number format/.cd, fixed, precision=1},
+  xmajorgrids, grid style={gray!25}]
+\addplot[fill=blue!55, draw=blue!70!black, error bars/.cd, x dir=both, x explicit]
+  table[y=strategy, x=acc, x error=accsd] {generated/rq2_cost.dat};
+\draw[dashed, thick, gray!70!black] ({axis cs:\RulesAcc,cascade} |- {rel axis cs:0,0}) -- ({axis cs:\RulesAcc,cascade} |- {rel axis cs:0,1})
+  node[above, font=\small, text=black] {scanner only};
+\end{axis}
+\begin{axis}[at={(acc.east)}, anchor=west, xshift=1.2cm, xbar, width=0.40\textwidth, height=5.2cm, bar width=9pt,
+  xmin=0, xmax=68, xtick={0,10,20,30,40,50,60}, xlabel={Model calls per run},
+  symbolic y coords={cascade,nofore,ensemble,single}, ytick=data, y dir=reverse, yticklabels={},
+  enlarge y limits=0.18, tick label style={font=\small}, label style={font=\small},
+  nodes near coords, nodes near coords align={horizontal}, point meta=x,
+  every node near coord/.append style={font=\small, /pgf/number format/.cd, fixed, precision=0},
+  xmajorgrids, grid style={gray!25}]
+\addplot[fill=orange!60, draw=orange!70!black] table[y=strategy, x=calls] {generated/rq2_cost.dat};
 \end{axis}
 \end{tikzpicture}
-\caption{Accuracy versus model calls per run for each triage strategy, with standard deviation over 3 runs. The scanner-only point uses no calls and is drawn at 1 for the log axis.}
+\caption{RQ2 accuracy (left, mean with standard deviation over 3 runs) and model calls per run (right) for the four model-based triage strategies on 18 findings. The dashed line marks scanner-only accuracy, which uses no model calls.}
 \label{fig:cost}
 \end{figure}
 

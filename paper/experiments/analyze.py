@@ -63,13 +63,17 @@ def rq1(lines: list[str]) -> None:
         body.append(f"{m} & " + " & ".join(cells) + r" \\")
     (OUT / "rq1_table.tex").write_text("\n".join(body) + "\n", encoding="utf-8")
 
-    # per-type acceptance rate (mean over runs and subjects) for the bar chart
-    dat = ["type ci llm receipts truth"]
+    # per-type acceptance rate (mean over runs and subjects) for the per-type table
+    typ = []
     for t in TYPES:
         sel = [r for r in rows if r["type"] == t]
-        vals = [100 * st.mean(f(r) for r in sel) for f in methods.values()]
-        dat.append(f"{t} " + " ".join(f"{v:.1f}" for v in vals) + f" {100.0 if t == 'genuine' else 0.0}")
-    (OUT / "rq1_types.dat").write_text("\n".join(dat) + "\n", encoding="utf-8")
+        want = 100.0 if t == "genuine" else 0.0
+        cells = []
+        for f in methods.values():
+            v = 100 * st.mean(f(r) for r in sel)
+            cells.append(f"\\textbf{{{v:.1f}}}" if abs(v - want) < 1e-9 else f"{v:.1f}")
+        typ.append(f"{TYPE_TEX[t]} & {'accept' if t == 'genuine' else 'flag'} & " + " & ".join(cells) + r" \\")
+    (OUT / "rq1_types.tex").write_text("\n".join(typ) + "\n", encoding="utf-8")
 
     # ablation: drop one check, recompute verdict, accept iff verified
     abl = []
@@ -135,8 +139,8 @@ def rq2(lines: list[str]) -> None:
         derived["no_foreman"].append({**r, "calls": r["calls"] - foreman_calls, "tokens": None,
                                       "items": [{**i, "final": no_foreman(i)} for i in r["items"]]})
     strategies.update(derived)
-    names = {"rules_only": "Scanner only (all flagged = real)", "single": "Single small juror",
-             "ensemble": "Full ensemble (3 judges per finding)", "no_foreman": "Cascade without foreman",
+    names = {"rules_only": "Scanner only (all real)", "single": "Single juror",
+             "ensemble": "Full ensemble (3 per finding)", "no_foreman": "Cascade w/o foreman",
              "cascade": "Cascaded jury (ours)"}
     order = ["rules_only", "single", "ensemble", "no_foreman", "cascade"]
     stats = {}
@@ -167,9 +171,10 @@ def rq2(lines: list[str]) -> None:
         body.append(f"{names[s]} & {accs} & {ms(x['fp_removed'])} & {ms(x['real_kept'])} & "
                     f"{st.mean(x['calls']):.1f} & {toks} & {secs}" + r" \\")
     (OUT / "rq2_table.tex").write_text("\n".join(body) + "\n", encoding="utf-8")
+    # model-based strategies only; scanner-only (0 calls) is drawn as a reference line
     dat = ["strategy calls acc accsd"]
-    for s in ("rules_only", "single", "no_foreman", "cascade", "ensemble"):
-        dat.append(f"{s} {st.mean(stats[s]['calls']):.2f} {100 * st.mean(stats[s]['acc']):.1f} "
+    for s, tag in (("cascade", "cascade"), ("no_foreman", "nofore"), ("ensemble", "ensemble"), ("single", "single")):
+        dat.append(f"{tag} {st.mean(stats[s]['calls']):.2f} {100 * st.mean(stats[s]['acc']):.1f} "
                    f"{100 * (st.stdev(stats[s]['acc']) if len(stats[s]['acc']) > 1 else 0):.1f}")
     (OUT / "rq2_cost.dat").write_text("\n".join(dat) + "\n", encoding="utf-8")
     n = len(strategies["cascade"][0]["items"])
