@@ -438,13 +438,16 @@ This paper asked whether a pull request can be judged by the evidence it produce
 
 These results suggest that a review tool should ask a PR to prove its claim rather than guess whether the claim is true, and should spend model calls only on judgements that rules cannot make. We see three specific directions for future work. First, run Receipts on historical PRs from open-source Python projects and measure how often C1 can be applied when a PR adds no tests. Second, build a larger labelled set of security findings, with real supply-chain incidents, to test the jury beyond 18 findings. Third, compare small jurors against a stronger foreman and against locally hosted models, to separate the effect of model size from the effect of the cascade.
 \section*{AI Use Declaration}
-We used an AI coding assistant (Kiro, an agentic IDE) to help write parts of the Receipts code and the experiment scripts, and to draft and revise this paper's text, tables and figures. All experiments were run on our machines, and every number is produced from the logged results by the released scripts. [Authors: describe here how you reviewed, rewrote and checked the text and references before submission.] Google Gemini models are also used inside the tool as jurors and as a baseline, as described in Section~V.
+We used Kiro, an AI-powered IDE, to help write the Receipts code and the experiment scripts, and to help draft the text of this paper, which we then reviewed and rewrote.
+All experiments were run by us, and every number in the paper is produced from our logged results by the released scripts.
 
 \section*{Contribution Statement}
 \noindent\textbf{Devansh Shukla (230589):} designed Receipts and implemented the evidence checks C1--C4, the verdict engine, the sandbox isolation tiers and the cloud deployment.\\
 \textbf{Siddharth Khatri (230586):} implemented the security rules and risk categories, the risk score and the cascaded jury, and wrote the Related Work section.\\
 \textbf{Hemant Goyal (230558):} built the SeededPR benchmark, ran the RQ1 and RQ2 experiments, wrote the analysis scripts, figures and tables, and wrote the Experimental Setup and Results sections.\\
 All three authors wrote and revised the remaining sections and approved the final paper.
+
+\noindent\textbf{Code repository:} \url{https://github.com/devanshshukla0907/receipts}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
