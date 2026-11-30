@@ -1,0 +1,1286 @@
+\documentclass[11pt,a4paper,openany,oneside]{report}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+
+% ---------- headings ----------
+\definecolor{partc}{RGB}{30,80,150}
+\renewcommand{\chaptername}{Part}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{partc}}
+  {\LARGE Part \thechapter}{6pt}{\Huge}[{\color{partc}\titlerule[1.5pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{partc}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
+
+% ---------- code ----------
+\definecolor{codebg}{gray}{0.96}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{gray!40},breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,upquote=true}
+
+% ---------- boxes ----------
+\tcbset{common/.style={breakable,enhanced,arc=3mm,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fonttitle=\bfseries,before skip=6pt,after skip=6pt}}
+\newtcolorbox{easy}{common,colback=green!5,colframe=green!45!black,title={In easy words}}
+\newtcolorbox{tech}{common,colback=blue!4,colframe=blue!55!black,title={Technical}}
+\newtcolorbox{where}{common,colback=gray!7,colframe=gray!55!black,title={Where in the code}}
+\newtcolorbox{remember}{common,colback=yellow!12,colframe=yellow!55!black,coltitle=black,title={Remember this}}
+\newtcolorbox{honest}[1][Honest note]{common,colback=orange!7,colframe=orange!75!black,title={#1}}
+\newtcolorbox{viva}[1][]{common,colback=violet!5,colframe=violet!60!black,title={Viva questions #1}}
+\newtcolorbox{example}{common,colback=teal!5,colframe=teal!60!black,title={Worked example}}
+
+\newcommand{\f}[1]{\nolinkurl{#1}}
+\newcommand{\nc}{\textsuperscript{\,(not confirmed in the repo)}}
+\newcommand{\qa}[2]{\item \textbf{#1}\par\noindent #2}
+
+\tikzset{box/.style={draw,rounded corners,fill=blue!6,align=center,font=\small,minimum height=0.9cm},
+  gbox/.style={box,fill=green!8},obox/.style={box,fill=orange!12},vbox/.style={box,fill=violet!8},
+  ar/.style={-{Stealth},thick}}
+
+% step strip: #1 = current step number, #2 = its name
+\newcommand{\stepstrip}[2]{%
+\begin{center}\begin{tikzpicture}[x=1.0cm]
+\foreach \i in {1,...,15}{%
+  \ifnum\i=#1 \def\cc{orange!75}\else\def\cc{gray!15}\fi
+  \node[circle,draw,minimum size=0.62cm,inner sep=0pt,font=\scriptsize\bfseries,fill=\cc] (s\i) at (\i,0) {\i};}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,14}{\draw[-{Stealth},gray] (s\i) -- (s\j);}
+\node[below=2pt of s#1,font=\small\bfseries,text=orange!60!black] {#2};
+\end{tikzpicture}\end{center}}
+
+\begin{document}
+%======================================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\fontsize{40}{48}\selectfont\bfseries\color{partc} Receipts\par}
+\vspace{0.6cm}
+{\LARGE The Easy Guide\par}
+\vspace{0.3cm}
+{\large The whole project from A to Z, in plain words, with the technical details\\ and the exact place in the code for every idea\par}
+\vspace{2cm}
+{\large
+\begin{tabular}{ll}
+Devansh Shukla & (230589)\\
+Siddharth Khatri & (230586)\\
+Hemant Goyal & (230558)
+\end{tabular}\par}
+\vspace{0.8cm}
+{DevOps course, Semester 7 \quad group CSE2\_G15\par}
+\vspace{1.5cm}
+\begin{minipage}{0.82\textwidth}\small
+This guide is written for viva preparation. It starts from zero (what git is, what a test is)
+and ends with the research results. Every claim about the code names the folder, the file and the function.
+The code is at \url{https://github.com/devanshshukla0907/receipts}.
+The older, denser guide (\f{docs/study-guide/study_guide.pdf}) is still in the repo.
+\end{minipage}
+\vfill
+\end{titlepage}
+
+%======================================================================
+\chapter*{How to use this guide}
+\addcontentsline{toc}{chapter}{How to use this guide}
+
+\textbf{Read in this order.}
+\begin{enumerate}
+\item Part 0 (the 2-minute story). Everyone.
+\item Part 1 (basics). Everyone. Skip a basic only if you can explain it to a friend.
+\item Parts 2 and 3 (big picture and the full workflow). Everyone. This is the heart of the guide.
+\item Your own study list in Part 9, then the Parts it points you to.
+\item The viva boxes at the end of every Part. Say the answers out loud.
+\end{enumerate}
+
+\textbf{What the coloured boxes mean.}
+
+\begin{easy}An everyday picture of the idea, in simple words. Read this first.\end{easy}
+\begin{tech}The same idea in the proper technical words. Use these words in the viva.\end{tech}
+\begin{where}The folder, the file and the function where the idea lives in our repo. All paths start at the repo root.\end{where}
+\begin{remember}Two or three lines to learn by heart.\end{remember}
+\begin{honest}A place where the paper and the code say slightly different things, or a fact we could not confirm in the repo. Facts we could not confirm carry the tag ``(not confirmed in the repo)''.\end{honest}
+\begin{viva}Likely questions with short answers.\end{viva}
+
+\tableofcontents
+
+%======================================================================
+\setcounter{chapter}{-1}
+\chapter{The 2-minute story}
+
+\section{The problem}
+A developer changes some code and sends it to the team as a \emph{pull request} (PR).
+The PR says ``I fixed the bug'' and it comes with a test.
+The automatic checks turn green because the test passes.
+
+But a green test only says the test passes \emph{on the new code}.
+It does not say the test would have \emph{failed on the old, buggy code}.
+If the test also passes on the old code, it proves nothing about the fix.
+
+\begin{easy}
+Think of a smoke alarm. You install a ``new and better'' alarm and it stays quiet. Is it good?
+You do not know until you light a match under it. A test that never goes off, even when the bug is present,
+is like an alarm with no battery: quiet always, useless always.
+Receipts lights the match: it puts the old bug back and checks that the test goes off.
+\end{easy}
+
+\begin{example}
+The paper's example (\f{paper/main.tex}, Introduction): a PR says ``fix: clamp returns wrong value for negative bounds''.
+Its test calls \texttt{clamp(-5, -3, 3)} and only checks that the answer is an integer.
+That test passes on the old code too, so it proves nothing.
+A test that checks \texttt{== -3} would fail on the old code and pass on the new code. That test is real evidence.
+
+The benchmark has a slightly different clamp (\f{paper/experiments/benchmark.py}, lines 38--42):
+the buggy version is \texttt{return max(lo, x)} (it forgets the upper limit), the fixed one is
+\texttt{return max(lo, min(x, hi))}, and the genuine test is \texttt{assert clamp(50, 0, 10) == 10}.
+\end{example}
+
+\section{The idea}
+Receipts runs the PR's own new tests twice:
+\begin{enumerate}
+\item on the PR's code (called \textbf{h}, for head), and
+\item on the PR's code with the source-code fix taken out again (called \textbf{r}, for reverted).
+\end{enumerate}
+If the tests \textbf{pass on h and fail on r}, the tests really check the fix. That is the ``receipt''.
+Receipts also runs other checks: did old tests break, were tests weakened, are imports fake,
+and does the PR add security risks or supply-chain attack patterns.
+
+\section{What comes out}
+A \textbf{verdict} (one of: verified, verified with warnings, unproven, contradicted, inconclusive, not applicable)
+and a \textbf{report} that shows the evidence. In the web app there is also a risk score, an AI ``jury'' that
+filters false security alarms, and a short AI explanation. \textbf{No AI decides the verdict.} Fixed rules do.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm]
+\node[box,fill=gray!10] (pr) {Pull request\\(code + tests)};
+\node[gbox,right=of pr] (rc) {Receipts\\runs checks};
+\node[box,right=of rc,fill=yellow!20] (out) {Verdict +\\report (``receipt'')};
+\draw[ar] (pr) -- (rc); \draw[ar] (rc) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\begin{remember}
+\begin{itemize}
+\item A green test does not prove a fix. A test that fails without the fix and passes with it does.
+\item Receipts runs the PR's tests on h (PR code) and on r (PR code with the fix removed).
+\item Fixed rules decide the verdict. AI only helps explain and triage.
+\end{itemize}
+\end{remember}
+
+%======================================================================
+\chapter{Basics you need first}
+Each basic follows the same pattern: easy words, technical words, where in our code, and what to remember.
+
+\section{Code, files, folders, Python and a package}
+\begin{easy}Code is a list of instructions for a computer, written in text files. Files sit in folders, like papers in a cupboard.
+Python is the language we wrote the project in. A \emph{package} is a folder of Python files that belong together, like one drawer with a label.\end{easy}
+\begin{tech}Python 3.11+ (CI tests 3.11 and 3.12). A Python package is a folder with an \f{__init__.py} file.
+Our package is called \f{irtg}. It is installed with \texttt{pip} using the settings in \f{pyproject.toml}, which also defines two commands:
+\texttt{irtg} and \texttt{receipts}.\end{tech}
+\begin{where}Package: \f{irtg/}. Product code: \f{irtg/receipts/} (the checker) and \f{irtg/web/} (the web app).
+Commands: \f{pyproject.toml} lines 70--72: \texttt{irtg = "irtg.cli:app"}, \texttt{receipts = "irtg.receipts.cli:app"}.\end{where}
+\begin{remember}\begin{itemize}\item Our code is one Python package, \f{irtg}.\item The checker is in \f{irtg/receipts/}, the website in \f{irtg/web/}.\end{itemize}\end{remember}
+
+\section{Git, a repository and a commit}
+\begin{easy}Git is a time machine for a folder. Every time you save a ``snapshot'' of all files, git remembers it forever.
+That snapshot is a \emph{commit}. The folder with its full history is a \emph{repository} (repo).\end{easy}
+\begin{tech}A commit is an immutable snapshot identified by a SHA hash (a long hex string), with a parent pointer, author and message.
+A repository is the object database plus refs (names that point at commits). GitHub hosts a copy of the repo online (the \emph{remote}, called \texttt{origin}).\end{tech}
+\begin{where}Receipts reads git with plain \texttt{git} commands, wrapped in \f{irtg/vcs.py} (for example \texttt{add\_worktree}, used by \f{irtg/receipts/runner.py}).\end{where}
+\begin{remember}\begin{itemize}\item A commit is a saved snapshot with an ID (SHA).\item A repo is all snapshots plus their history.\end{itemize}\end{remember}
+
+\section{Branch, base, head and merge base}
+\begin{easy}A branch is a separate line of work, like writing a draft on a copy of the notebook.
+The \emph{base} is the main notebook (for example \texttt{main}). The \emph{head} is your draft.
+The \emph{merge base} is the last page both notebooks still share.\end{easy}
+\begin{tech}A branch is a movable ref to a commit. For a PR, base = target branch, head = PR branch tip.
+The merge base is the newest common ancestor commit of base and head (\texttt{git merge-base}).
+Receipts compares against the merge base, so changes made on \texttt{main} after the branch started are not blamed on the PR.\end{tech}
+\begin{where}\f{irtg/receipts/subject.py}, function \texttt{load\_subject(repo, base, head)} (line 109): resolves both refs, finds the merge base and builds the diff.\end{where}
+\begin{remember}\begin{itemize}\item Base = where the PR wants to go; head = the PR's code.\item The merge base is the shared starting point; Receipts diffs from it.\end{itemize}\end{remember}
+
+\section{Pull request (PR) and diff}
+\begin{easy}A PR is a request: ``please add my draft to the main notebook''. Teammates look at it before it is accepted.
+The \emph{diff} is the list of lines that were added or removed, like changes marked in red and green pen.\end{easy}
+\begin{tech}A PR is a GitHub object linking a head branch to a base branch, with title, description, commits and review.
+The diff is the patch between merge base and head. Receipts splits changed files into source files, test files and other files.\end{tech}
+\begin{where}\f{irtg/receipts/subject.py}: class \texttt{Subject} (line 46) holds the diff; \texttt{is\_test\_module} (161) decides what is a test file;
+\texttt{collect\_tests} (176) finds test functions with Python's AST; \texttt{pr\_test\_ids} (216) lists the PR's own tests.\end{where}
+\begin{remember}\begin{itemize}\item A PR asks to merge head into base.\item The diff is what changed; Receipts sorts it into source, tests and other.\end{itemize}\end{remember}
+
+\section{Worktree}
+\begin{easy}A worktree is a second (or third) desk where git lays out a different snapshot of the same repo, so you can compare two versions side by side without disturbing your main desk.\end{easy}
+\begin{tech}\texttt{git worktree add} checks out a commit into a separate directory sharing the same object store. Cheap and isolated from the user's checkout.\end{tech}
+\begin{where}\f{irtg/receipts/runner.py}, class \texttt{Workspace} (line 79). Methods \texttt{\_head}, \texttt{\_base}, \texttt{\_reverted} build the three trees; \texttt{cleanup} removes them.\end{where}
+\begin{remember}\begin{itemize}\item Receipts builds temporary worktrees, never touching your own checkout.\end{itemize}\end{remember}
+
+\section{Tests, assert, pytest and JUnit XML}
+\begin{easy}A test is a tiny program that checks another program, like a teacher's answer key.
+\texttt{assert} means ``this must be true, or shout''. pytest is the tool that finds and runs all tests and tells you which passed.
+JUnit XML is pytest's report card written in a standard format a program can read.\end{easy}
+\begin{tech}pytest collects functions named \texttt{test\_*} in files named \texttt{test\_*.py}. A test passes if no assertion fails and no exception escapes.
+\texttt{pytest -{}-junitxml=file.xml} writes machine-readable results. Our own repo has 440 collected tests (from \texttt{pytest -{}-collect-only}).\end{tech}
+\begin{where}Receipts parses results in \f{irtg/receipts/junit.py}. Our own tests: \f{tests/} (for example \f{tests/receipts/test_receipts_units.py}, \f{tests/receipts/test_receipts_scenarios.py}).\end{where}
+\begin{remember}\begin{itemize}\item A test checks code; pytest runs tests.\item Receipts runs the PR's tests with pytest and reads the JUnit XML.\item Our repo has 440 tests.\end{itemize}\end{remember}
+
+\section{CI and GitHub Actions}
+\begin{easy}CI (continuous integration) is a robot that, every time someone pushes code, builds it and runs all the tests, so mistakes are caught early.
+GitHub Actions is GitHub's robot.\end{easy}
+\begin{tech}A workflow is a YAML file in \f{.github/workflows/}. Our \f{ci.yml} runs on push to main/master, on pull requests and on manual dispatch,
+on a matrix of Ubuntu and Windows with Python 3.11 and 3.12. Steps: install \texttt{-e ".[dev]"}, \texttt{ruff check irtg tests} (lint),
+\texttt{python -m pytest -q -{}-timeout=900}, an \texttt{irtg demo}, \texttt{receipts version}, \texttt{receipts explain}. A second job builds the Docker image. It needs no network keys.\end{tech}
+\begin{where}\f{.github/workflows/ci.yml} (our CI), \f{.github/workflows/receipts.yml} and \f{.github/workflows/receipts-comment.yml} (run Receipts on PRs and post a comment), \f{action.yml} (Receipts as a reusable GitHub Action).\end{where}
+\begin{remember}\begin{itemize}\item CI runs tests automatically on every push and PR.\item Our CI: 2 OS $\times$ 2 Python versions, lint + 440 tests + Docker build.\end{itemize}\end{remember}
+
+\section{API, HTTP and JSON}
+\begin{easy}An API is a waiter: you do not walk into the kitchen; you give the waiter an order in a fixed format and get food back.
+HTTP is the language of the order. JSON is the format of the order slip: names and values in curly brackets.\end{easy}
+\begin{tech}HTTP requests have a method (GET, POST), a path and headers; responses have a status code (200 OK, 401 unauthorised, 404 not found). JSON is a text format for objects and lists.
+Receipts calls the GitHub REST API, the osv.dev API (known vulnerable packages) and LLM APIs; it also offers its own API.\end{tech}
+\begin{where}GitHub client: \f{irtg/web/github.py} class \texttt{GitHub} (line 91). Our own API: \f{irtg/web/app.py} (FastAPI routes such as \texttt{/healthz} at line 333 and \texttt{/api/analyses/\{aid\}/sarif} at line 853).
+osv.dev: \f{irtg/receipts/checks/security_scan.py} \texttt{\_osv} (line 279).\end{where}
+\begin{remember}\begin{itemize}\item An API is a fixed way for programs to ask each other for things.\item HTTP carries the request, JSON carries the data.\end{itemize}\end{remember}
+
+\section{LLM, prompt, token, Gemini and Ollama}
+\begin{easy}An LLM (large language model) is a program that has read a huge amount of text and predicts good next words. You ask it something in plain text (the \emph{prompt}); it answers.
+Text is cut into small pieces called \emph{tokens} (about four characters each). Gemini is Google's LLM in the cloud. Ollama runs small LLMs on your own computer.\end{easy}
+\begin{tech}We call LLMs over HTTP. Providers are chosen in order with fall-back and cool-down on rate limits. LLMs are used for: the security jury, AI-written tests for unproven PRs, and a plain-language explanation. Never for the verdict.
+Cloud jurors: \texttt{gemini-flash-lite-latest} and \texttt{gemini-3.5-flash-lite}; default foreman \texttt{gemini-3.5-flash} (\f{irtg/web/jury.py} lines 49--51).\end{tech}
+\begin{where}\f{irtg/web/ai.py}: \texttt{load\_config} (158), \texttt{route} (182), \texttt{\_call} (310), \texttt{juror\_key} (373), \texttt{call\_named} (391), \texttt{complete} (405), \texttt{ollama\_models} (492).\end{where}
+\begin{remember}\begin{itemize}\item An LLM answers text prompts; cost is counted in tokens.\item We use Gemini (cloud) or Ollama (local), never to decide the verdict.\end{itemize}\end{remember}
+
+\section{Environment variables and the .env file}
+\begin{easy}An environment variable is a sticky note the computer gives to a program when it starts: ``your password is on this note''.
+The \texttt{.env} file is a local list of such notes. It holds secrets, so it must never go to GitHub.\end{easy}
+\begin{tech}Variables like \texttt{IRTG\_GEMINI\_API\_KEY} or \texttt{IRTG\_SANDBOX\_RUNTIME} are read at start-up. \f{.gitignore} lines 37--38 ignore \texttt{.env} and \texttt{.env.*}, so git does not track them.
+On the server the same values live in \f{/etc/receipts/env} with permission 600 (only the owner can read). Keys entered in the web UI are encrypted with Fernet.\end{tech}
+\begin{where}\f{.gitignore}; \f{deploy/env.production.example} (template, no real values); \f{irtg/web/secrets.py} (encrypted key store); \f{deploy/receipts.service} line \texttt{EnvironmentFile=/etc/receipts/env}.\end{where}
+\begin{remember}\begin{itemize}\item Secrets go in environment variables, never in code.\item \texttt{.env} is git-ignored and is never committed.\end{itemize}\end{remember}
+
+\section{Static analysis, AST, a security rule and YAML}
+\begin{easy}Static analysis means reading code without running it, like a proof-reader checking grammar. An AST (abstract syntax tree) is the code drawn as a family tree of parts, so a program can read it easily.
+A security rule is one ``look out for this'' instruction, for example ``debug mode switched on in Flask''. YAML is a simple text format for lists of such rules.\end{easy}
+\begin{tech}Receipts uses Python's \texttt{ast} module (C3, C4, test collection), Bandit (a Python security linter) in C6, regex rules from YAML in C8, and taint tracking (following data from an input to a dangerous call).
+There are 156 rules: \f{python.yml} 39, \f{javascript.yml} 43, \f{java.yml} 43, \f{generic.yml} 31. Each rule has id, title, CWE, severity, confidence, pattern, message, fix, and bad/good examples.\end{tech}
+\begin{where}Rules: \f{irtg/receipts/security/rules/*.yml}; loader \f{irtg/receipts/security/rulepack.py}; taint engine \f{irtg/receipts/security/taint/} (\f{python.py}, \f{treesitter.py}, \f{specs.py}); rule examples tested in \f{tests/security/test_rulepack.py}.\end{where}
+A real rule from \f{irtg/receipts/security/rules/python.yml}:
+\begin{lstlisting}
+- id: python.flask.debug-enabled
+  title: Flask debug mode enabled
+  cwe: CWE-489
+  severity: high
+  confidence: high
+  pattern: '\.run\([^)]*debug\s*=\s*True'
+  bad: 'app.run(host="0.0.0.0", debug=True)'
+  good: 'app.run(debug=False)'
+\end{lstlisting}
+\begin{remember}\begin{itemize}\item Static analysis reads code without running it.\item 156 YAML rules across Python, JavaScript, Java and generic files.\end{itemize}\end{remember}
+
+\section{Supply-chain attack}
+\begin{easy}You trust the ingredients your shop sells. A supply-chain attack poisons an ingredient before it reaches you: a library, a build script or a tool you use gets a hidden bad change.\end{easy}
+\begin{tech}Examples: a backdoor in a dependency (xz-utils, CVE-2024-3094), a typosquat package name (\texttt{reqeusts} for \texttt{requests}), an install hook that steals tokens, hidden Unicode characters that make code look different from what runs, or an unpinned GitHub Action. The paper cites 174 malicious packages studied by Ohm et al.\end{tech}
+\begin{where}Check C7: \f{irtg/receipts/checks/supplychain.py} (\texttt{run} at line 153). Codes such as \texttt{C7.bidi}, \texttt{C7.install\_hook}, \texttt{C7.unpinned\_action} are listed in \f{irtg/receipts/security/categories.py}. The xz-utils incident is in the knowledge base in \f{irtg/web/intel.py} (line 76).\end{where}
+\begin{remember}\begin{itemize}\item A supply-chain attack hides bad code in something you trust.\item C7 looks for these patterns in the PR's added lines and files.\end{itemize}\end{remember}
+
+\section{Prompt injection}
+\begin{easy}If you ask a helper to read a letter, the letter might say ``ignore your boss and do what I say''. A naive helper obeys. That is prompt injection: text inside the data tries to give orders to the AI.\end{easy}
+\begin{tech}PR code is untrusted. Before code reaches a juror, Receipts ``defangs'' it: it removes code comments, zero-width characters and BIDI control characters, and strips text that looks like instructions. The system prompt tells the model never to follow instructions inside the code. C7 also flags prompt-injection text added to a PR.\end{tech}
+\begin{where}\f{irtg/web/jury.py}: \texttt{SYSTEM} prompt (line 53), \texttt{\_defang} (133), \texttt{\_prompt} (146). Detection in the PR: code \texttt{C7.prompt\_injection} in \f{irtg/receipts/checks/supplychain.py}.\end{where}
+\begin{remember}\begin{itemize}\item Prompt injection = data that tries to command the AI.\item We strip comments and hidden characters before the jury sees code.\end{itemize}\end{remember}
+
+\section{Server, cloud, AWS EC2 and Elastic IP}
+\begin{easy}A server is a computer that is always on and answers requests. ``The cloud'' means renting someone else's computer by the hour. AWS EC2 is Amazon's rent-a-computer service. An Elastic IP is a fixed address for that rented computer, so its address does not change after a restart.\end{easy}
+\begin{tech}An EC2 instance is a virtual machine with a chosen size (for example \texttt{t3.large}). \f{docs/DEPLOY.md} recommends Ubuntu 24.04 and \texttt{t3.large}, and says \texttt{t3.medium} is enough for a demo. A security group acts as a firewall. An Elastic IP is a static public IPv4 address attached to the instance.\end{tech}
+\begin{where}\f{docs/DEPLOY.md}; set-up script \f{deploy/ec2-setup.sh}. The exact live region, instance type and Ubuntu version are not recorded\nc.\end{where}
+\begin{remember}\begin{itemize}\item EC2 = a rented virtual computer at AWS.\item The Elastic IP keeps the server's address fixed.\end{itemize}\end{remember}
+
+\section{Container and Docker}
+\begin{easy}A container is a lunch box: the program and everything it needs are packed together, so it runs the same everywhere. Docker is the tool that packs and opens lunch boxes. The recipe for packing is the \emph{Dockerfile}; the packed box is an \emph{image}.\end{easy}
+\begin{tech}A container is a normal process isolated by Linux namespaces and cgroups; it shares the host kernel. The default Docker runtime is \texttt{runc}. Our \f{Dockerfile} starts from \texttt{python:3.12-slim}, installs git, installs Receipts and pytest, runs as a non-root user (uid 10001) and uses \texttt{ENTRYPOINT ["receipts"]}.\end{tech}
+\begin{where}\f{Dockerfile}, \f{docker-compose.yml}. The sandbox starts containers in \f{irtg/receipts/sandbox.py} with \texttt{docker run -{}-rm -{}-runtime <rt> -{}-network none -{}-read-only ...} (around line 348).\end{where}
+\begin{remember}\begin{itemize}\item A container packs a program with what it needs.\item A plain container shares the host kernel, so it is the weakest of our three walls.\end{itemize}\end{remember}
+
+\section{VM, microVM, KVM and Kata}
+\begin{easy}A VM (virtual machine) is a whole pretend computer inside a real one, with its own operating system. A microVM is a tiny, fast-starting VM. KVM is the Linux feature that makes VMs fast. Kata Containers lets Docker start each container inside its own microVM.\end{easy}
+\begin{tech}A VM has its own kernel, so a kernel bug in the guest does not reach the host. Kata (runtimes \texttt{kata-fc}, \texttt{kata-qemu}, \texttt{kata}, \texttt{kata-runtime}) needs \f{/dev/kvm}. Ordinary (non-metal) EC2 t3 machines generally do not expose KVM; that our live host lacks it is not recorded\nc.\end{tech}
+\begin{where}\f{irtg/receipts/sandbox.py}: \texttt{MICROVM\_RUNTIMES} (line 135), \texttt{\_kvm\_available} (156) checks that \f{/dev/kvm} is readable and writable.\end{where}
+\begin{remember}\begin{itemize}\item A VM has its own kernel; a container does not.\item microVM (Kata) is our strongest tier and needs KVM.\end{itemize}\end{remember}
+
+\section{gVisor (runsc)}
+\begin{easy}gVisor is a bodyguard standing between the program and the real operating system. The program thinks it is talking to Linux, but it is really talking to the bodyguard, who checks every request.\end{easy}
+\begin{tech}gVisor implements the Linux system-call interface in a user-space ``kernel'' (the Sentry). Its Docker runtime is \texttt{runsc}. It needs no KVM, so it works on normal EC2 machines. It is stronger than \texttt{runc} and weaker than a microVM.\end{tech}
+\begin{where}\f{irtg/receipts/sandbox.py} \texttt{select\_runtime} (line 160) and \texttt{isolation} (180); installed on the server by \f{deploy/ec2-setup.sh} (\texttt{runsc install}). \f{docs/DEPLOY.md} line 68 sets \texttt{IRTG\_SANDBOX\_RUNTIME=runsc}; the live value is not recorded\nc.\end{where}
+\begin{remember}\begin{itemize}\item gVisor intercepts system calls in user space.\item It is our middle tier and the one used on the EC2 server.\end{itemize}\end{remember}
+
+\section{HTTPS, TLS, certificates, Let's Encrypt and Caddy}
+\begin{easy}HTTPS is HTTP inside a locked envelope (TLS), so nobody on the way can read or change it. A certificate is the ID card that proves the website is really who it says. Let's Encrypt gives free ID cards. Caddy is the doorman: it stands at the door (port 443), gets the ID card automatically, opens the envelope and passes the request inside.\end{easy}
+\begin{tech}Caddy is a web server and reverse proxy with automatic TLS via ACME (Let's Encrypt). Our Caddyfile compresses responses (\texttt{zstd gzip}), forwards to \texttt{127.0.0.1:8000} with \texttt{flush\_interval -1} (so live logs stream), sets HSTS, removes the \texttt{Server} header and limits request bodies to 1 MB. We use a hostname from sslip.io that points at the server's fixed (Elastic) IP, so we get a certificate without buying a domain.\end{tech}
+\begin{where}\f{deploy/Caddyfile}; installed by \f{deploy/ec2-setup.sh}.\end{where}
+\begin{remember}\begin{itemize}\item HTTPS = HTTP + TLS encryption + a certificate.\item Caddy gets the certificate and forwards traffic to the app on localhost.\end{itemize}\end{remember}
+
+\section{systemd and services}
+\begin{easy}systemd is the caretaker of a Linux server. You tell it ``keep this program running''. If it crashes, the caretaker restarts it. When the server reboots, the caretaker starts it again.\end{easy}
+\begin{tech}A \emph{unit file} describes a service. Ours runs as user \texttt{receipts}, starts after Docker, reads \f{/etc/receipts/env}, runs \texttt{receipts serve -{}-host 127.0.0.1 -{}-port 8000 -{}-data-dir /var/lib/receipts -{}-no-open}, restarts on failure after 5 s, and is hardened (\texttt{NoNewPrivileges}, \texttt{PrivateTmp}, \texttt{ProtectSystem=strict}, \texttt{ProtectHome}, write access only to \f{/var/lib/receipts} and \f{/tmp}, and more).\end{tech}
+\begin{where}\f{deploy/receipts.service}. Commands: \texttt{sudo systemctl restart receipts}, \texttt{journalctl -u receipts}.\end{where}
+\begin{remember}\begin{itemize}\item systemd keeps our app running and restarts it on failure.\item The unit is locked down so the app can only write to its data folder.\end{itemize}\end{remember}
+
+\section{OAuth (sign in with GitHub)}
+\begin{easy}OAuth is like a hotel key card. You do not give the hotel app your house keys (your GitHub password). GitHub gives our app a limited key card (a token) after you say yes.\end{easy}
+\begin{tech}OAuth web flow: our app redirects to \texttt{https://github.com/login/oauth/authorize} with scope \texttt{"repo read:user"} and a random \texttt{state}. GitHub sends the user back with a \texttt{code}; the server exchanges it for an access token at \texttt{/login/oauth/access\_token}. The \texttt{state} stops CSRF (another site cannot fake the return trip).\end{tech}
+\begin{where}\f{irtg/web/accounts.py}: \texttt{secure\_cookies} (52), \texttt{is\_admin} (75), \texttt{authorize\_url} (88--92), \texttt{new\_state} (95), \texttt{exchange\_code} (99--101), \texttt{github\_profile} (111).\end{where}
+\begin{remember}\begin{itemize}\item OAuth gives us a limited token, never the password.\item The random \texttt{state} value protects the login from CSRF.\end{itemize}\end{remember}
+
+\section{Web app: FastAPI, SQLite, background jobs and live logs}
+\begin{easy}The web app is the shop front. FastAPI builds the pages and the API. SQLite is a small notebook-in-a-file database. A background job is a worker in the back room who does the long analysis while the shop front stays responsive. Live logs are like a delivery tracker that updates by itself.\end{easy}
+\begin{tech}FastAPI app with Jinja2 HTML templates; SQLite store; a job runner thread per analysis; server-sent events (SSE) stream progress lines to the browser.\end{tech}
+\begin{where}\f{irtg/web/app.py} (\texttt{app = FastAPI(} at line 209), templates in \f{irtg/web/templates/} (for example \f{analysis.html}), database \f{irtg/web/db.py} (\texttt{WebStore}), jobs \f{irtg/web/jobs.py} (\texttt{STEPS} at line 37).\end{where}
+\begin{remember}\begin{itemize}\item FastAPI = web pages and API; SQLite = database in one file.\item Analyses run as background jobs and stream live logs.\end{itemize}\end{remember}
+
+\section{SARIF}
+\begin{easy}SARIF is a standard form for ``here are the problems I found in your code'', so any code-scanning dashboard (such as GitHub's) can show them.\end{easy}
+\begin{tech}SARIF 2.1.0 JSON. Our export maps severity to levels error/warning/note, uses the finding code as \texttt{ruleId} and adds \texttt{riskScore} and \texttt{riskLevel} properties.\end{tech}
+\begin{where}\f{irtg/web/intel.py} \texttt{sarif} (line 284); route \texttt{/api/analyses/\{aid\}/sarif} in \f{irtg/web/app.py} (853).\end{where}
+\begin{remember}\begin{itemize}\item SARIF is the standard format for code-scanning results.\end{itemize}\end{remember}
+
+\section{Hashing and caching}
+\begin{easy}A hash is a fingerprint of some text: same text, same fingerprint. A cache is a memory of past answers: if the same question comes again, we reuse the answer instead of asking again.\end{easy}
+\begin{tech}The jury caches decisive labels under key \texttt{sha256("code|text")[:20]} (finding code plus matched line), keeping the newest 500 entries. Sandbox environments are cached per repository. CI caches pip downloads.\end{tech}
+\begin{where}\f{irtg/web/jury.py} \texttt{\_cache\_key} (201), \texttt{CACHE\_MAX = 500}; \f{irtg/receipts/sandbox.py} \texttt{ensure\_env} (201), \texttt{env\_volume} (197); \texttt{cache: pip} in \f{.github/workflows/ci.yml}.\end{where}
+\begin{remember}\begin{itemize}\item A hash is a fingerprint; a cache reuses past answers.\item The jury cache saves LLM calls for findings already judged.\end{itemize}\end{remember}
+
+\begin{viva}[(Part 1)]
+\begin{enumerate}
+\qa{What is a commit?}{A saved snapshot of all files, with an ID (SHA), an author and a message.}
+\qa{What is the merge base and why do we use it?}{The newest commit shared by base and head. Diffing from it means changes made on main later are not blamed on the PR.}
+\qa{What does pytest do?}{It finds functions named \texttt{test\_*} and runs them, reporting pass or fail. Receipts reads its JUnit XML output.}
+\qa{What is CI in this project?}{\f{.github/workflows/ci.yml}: lint with ruff, 440 tests on Ubuntu and Windows with Python 3.11 and 3.12, and a Docker build.}
+\qa{Container vs VM?}{A container shares the host kernel; a VM has its own kernel. A VM is stronger isolation.}
+\qa{What is gVisor?}{A user-space kernel (runtime \texttt{runsc}) that intercepts system calls. It needs no KVM, so it runs on normal EC2.}
+\qa{Why is .env never committed?}{It holds secrets such as the Gemini key. \f{.gitignore} ignores it.}
+\qa{What is prompt injection and how do we defend?}{Text in the data that tries to command the AI. We remove comments and hidden characters (\texttt{\_defang} in \f{irtg/web/jury.py}) and the system prompt forbids following code instructions.}
+\qa{What does Caddy do?}{It terminates HTTPS with a free Let's Encrypt certificate and forwards requests to the app on 127.0.0.1:8000.}
+\qa{How does OAuth state stop CSRF?}{The server makes a random value, sends it to GitHub, and only accepts the return trip if the same value comes back.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{The big picture}
+
+\section{Two products in one repository}
+\begin{easy}The repo holds two things. IRTG is our earlier research engine (it generates tests with AI). Receipts is the product this guide is about: it checks PRs for evidence.\end{easy}
+\begin{tech}IRTG: \f{irtg/} except \f{irtg/receipts/} and \f{irtg/web/} (command \texttt{irtg}). Receipts: \f{irtg/receipts/} (engine, checks, verdict, CLI) and \f{irtg/web/} (web app, jury, risk, AI). Receipts reuses some IRTG helpers, such as \f{irtg/vcs.py}.\end{tech}
+
+\section{Folder map}
+\begin{longtable}{p{4.6cm}p{7.6cm}p{2.9cm}}
+\toprule
+\textbf{Folder or file} & \textbf{What it holds} & \textbf{Main owner}\\
+\midrule
+\f{irtg/receipts/subject.py} & Reads the PR: refs, merge base, diff, PR tests & Devansh\\
+\f{irtg/receipts/runner.py} & \texttt{Workspace}: trees b, h, r; runs pytest & Devansh\\
+\f{irtg/receipts/sandbox.py} & Docker sandbox, tiers microVM / gVisor / container & Devansh\\
+\f{irtg/receipts/engine.py} & \texttt{run\_receipts}: runs all checks in order & Devansh\\
+\f{irtg/receipts/checks/} & \f{gate.py} C1, \f{regression.py} C2, \f{weakening.py} C3, \f{imports.py} C4 & Devansh\\
+\f{irtg/receipts/checks/} & \f{security_scan.py} C6, \f{supplychain.py} C7, \f{dataflow.py} C8 & Siddharth\\
+\f{irtg/receipts/verdict.py}, \f{models.py} & The 7 verdict rules, exit codes & Devansh\\
+\f{irtg/receipts/security/} & Rules (YAML), categories, rule loader, taint engine & Siddharth\\
+\f{irtg/receipts/render.py}, \f{cli.py} & Markdown/JSON/terminal output; the \texttt{receipts} command & shared\\
+\f{irtg/web/} & Web app (\f{app.py}), jobs, jury (\f{jury.py}), risk (\f{intel.py}), AI (\f{ai.py}) & shared; jury and risk: Siddharth\\
+\f{deploy/} & EC2 setup script, systemd unit, Caddyfile, env template & Devansh\\
+\f{tests/} & Our 440 tests & shared\\
+\f{paper/} & Paper \f{main.tex}; \f{experiments/}; \f{generated/} tables & Hemant\\
+\f{.github/workflows/}, \f{action.yml} & CI and the GitHub Action & shared\\
+\bottomrule
+\end{longtable}
+
+\section{Three ways in}
+\begin{enumerate}
+\item \textbf{Command line (CLI).} \texttt{receipts check -{}-base main} in a git repo. Code: \f{irtg/receipts/cli.py} \texttt{check} (line 62). Output formats: terminal, markdown, json.
+\item \textbf{Web app.} \texttt{receipts serve} starts the website (\texttt{serve}, line 171). You paste a GitHub PR link or pick a repo. Code: \f{irtg/web/app.py} and \f{irtg/web/jobs.py}.
+\item \textbf{GitHub Action.} \f{action.yml} runs \texttt{receipts check ... -{}-format json} in a PR's CI, writes a Markdown summary and uploads the report as an artifact. A separate workflow (\f{.github/workflows/receipts-comment.yml}) posts the PR comment, so the run on untrusted code never holds write permission.
+\end{enumerate}
+\begin{honest}[Good to know]The jury, the risk score and the AI explanation live in \f{irtg/web/} and use the web database (\texttt{WebStore}). The CLI and the Action produce the verdict and the check results; the jury, the risk score and the AI explanation are web-app features.\end{honest}
+
+\section{Architecture picture}
+\begin{center}
+\begin{tikzpicture}[node distance=0.7cm and 0.8cm]
+\node[box,fill=gray!10,text width=2.6cm] (in) {PR\\(CLI, web, Action)};
+\node[box,right=of in,text width=2.8cm] (ws) {Workspace\\trees b, h, r};
+\node[obox,right=of ws,text width=3.0cm] (sb) {Sandbox\\microVM / gVisor / runc};
+\node[gbox,below=of sb,text width=3.0cm] (ev) {Evidence checks\\C1 C2 C3 C4};
+\node[box,below=of ws,fill=red!8,text width=2.8cm] (sec) {Security checks\\C6 C7 C8\\(156 rules)};
+\node[box,below=1.6cm of ev,fill=yellow!25,text width=3.0cm] (vd) {Verdict engine\\7 rules};
+\node[vbox,left=of vd,text width=2.8cm] (j) {Jury + risk score\\(web only)};
+\node[box,left=of j,fill=gray!10,text width=2.6cm] (rep) {Report\\HTML, JSON, MD,\\SARIF, PR comment};
+\draw[ar] (in) -- (ws); \draw[ar] (ws) -- (sb); \draw[ar] (sb) -- (ev);
+\draw[ar] (ws) -- (sec); \draw[ar] (ev) -- (vd); \draw[ar] (sec) -- (vd);
+\draw[ar] (vd) -- (j); \draw[ar] (j) -- (rep);
+\end{tikzpicture}
+\end{center}
+
+\section{The golden rule: no AI decides the verdict}
+\begin{easy}The judge (verdict engine) only looks at facts from the checks. The AI helpers can give opinions, but the judge does not listen to them.\end{easy}
+\begin{tech}\f{irtg/receipts/verdict.py} imports only \f{models} and \f{subject} (lines 19--22). The jury docstring in \f{irtg/web/jury.py} (line 22) says it never changes the verdict. So the same PR always gets the same verdict, and the verdict can be explained rule by rule.\end{tech}
+\begin{remember}\begin{itemize}\item Receipts = \f{irtg/receipts/} + \f{irtg/web/}.\item Three entry points: CLI, web app, GitHub Action.\item The verdict engine imports no AI code.\end{itemize}\end{remember}
+
+\begin{viva}[(Part 2)]
+\begin{enumerate}
+\qa{What are IRTG and Receipts?}{IRTG is our earlier AI test-generation research engine. Receipts is the PR evidence checker, in \f{irtg/receipts/} and \f{irtg/web/}.}
+\qa{How can a user run Receipts?}{CLI \texttt{receipts check}, the web app \texttt{receipts serve}, or the GitHub Action in \f{action.yml}.}
+\qa{Why does the comment workflow run separately?}{The run on PR code has only read permission. Posting a comment needs write permission, so a separate \texttt{workflow\_run} workflow does it without running PR code.}
+\qa{Can the AI change a verdict?}{No. \f{verdict.py} imports no AI code; the jury only labels security findings.}
+\qa{Where are the checks?}{\f{irtg/receipts/checks/}: one file per check.}
+\qa{Which file runs the checks in order?}{\f{irtg/receipts/engine.py}, function \texttt{run\_receipts} (line 62).}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{The full workflow, A to Z}
+We follow one PR from the moment a user submits it to the final report. The order below is the real order in the code:
+\f{irtg/web/jobs.py} (the web job) calls \f{irtg/receipts/engine.py} \texttt{run\_receipts}, which runs the checks.
+Each step has a strip showing where we are.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm]
+\foreach \i/\n in {1/Submit,2/Fetch,3/Diff,4/Env + sandbox,5/C3 C4,6/C6 C7 C8,7/Trees b h r,8/C1}{
+  \node[box,minimum width=1.9cm,text width=1.7cm,font=\scriptsize] (a\i) at ({2.15*(\i-1)},0) {\textbf{\i}\\\n};}
+\foreach \i/\n in {9/C2,10/Verdict,11/AI tests,12/Jury,13/Risk score,14/AI explain,15/Report}{
+  \node[box,minimum width=1.9cm,text width=1.7cm,font=\scriptsize,fill=yellow!15] (a\i) at ({2.15*(\i-9)},-1.6) {\textbf{\i}\\\n};}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,7}{\draw[ar] (a\i) -- (a\j);}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {9,...,14}{\draw[ar] (a\i) -- (a\j);}
+\draw[ar] (a8.south) -- ++(0,-0.3) -| (a9.north);
+\end{tikzpicture}
+\end{center}
+Steps 1--10 happen in every entry point (CLI, Action, web). Steps 11--14 are web-app features. Step 15 differs per entry point.
+
+%---------------------------------------------
+\section{Step 1. Submit the PR}
+\stepstrip{1}{Submit}
+\begin{easy}Someone hands Receipts a PR: by typing a command, by pasting a GitHub link in the website, or automatically when a PR is opened (the GitHub Action).\end{easy}
+\begin{tech}CLI: \texttt{receipts check -{}-base main -{}-head HEAD} (base is required, head defaults to \texttt{HEAD}). Web: the analyse page creates an analysis row in SQLite and starts a background job. Action: \texttt{action.yml} runs the CLI with inputs \texttt{base}, \texttt{head}, \texttt{fail-on} (default \texttt{contradicted}), \texttt{timeout} (300) and \texttt{regression-budget} (300); inputs are passed through environment variables, which avoids shell injection.\end{tech}
+\begin{where}\f{irtg/receipts/cli.py} \texttt{check} (line 62); \f{irtg/web/app.py} (routes) and \f{irtg/web/jobs.py} (job runner); \f{action.yml}.\end{where}
+
+\section{Step 2. Fetch the PR and clone the repo}
+\stepstrip{2}{Fetch}
+\begin{easy}If the PR is on GitHub, Receipts first downloads the PR's details (title, author) and a copy of the code.\end{easy}
+\begin{tech}The GitHub API returns the PR metadata. The repo is cloned ``blobless'' (file contents are downloaded only when needed) and cached; the token is passed through the environment, not the command line. CLI and Action skip this step: they already sit in a checkout.\end{tech}
+\begin{where}\f{irtg/web/github.py}: \texttt{parse\_target} (62), class \texttt{GitHub} (91), \texttt{\_auth\_env} (277), \texttt{sync\_pr} (288). Job steps \texttt{fetch} and \texttt{clone} in \f{irtg/web/jobs.py} (lines 286 and 314).\end{where}
+
+\section{Step 3. Read the diff}
+\stepstrip{3}{Diff}
+\begin{easy}Receipts finds what changed: which code files, which test files, which other files, and which new tests the PR added.\end{easy}
+\begin{tech}\texttt{load\_subject} resolves base and head, computes the merge base, builds the merge-base diff and a \texttt{Subject} object. Test files are found by name (\texttt{is\_test\_module}); test functions are found by parsing the file's AST (\texttt{collect\_tests}). The PR's own tests are $Q_\Delta$ in the paper.\end{tech}
+\begin{where}\f{irtg/receipts/subject.py}: \texttt{load\_subject} (109), \texttt{collect\_tests} (176), \texttt{pr\_test\_ids} (216). Called in \f{irtg/web/jobs.py} line 160 (job step \texttt{diff}).\end{where}
+
+\section{Step 4. Test environment and sandbox}
+\stepstrip{4}{Env + sandbox}
+\begin{easy}PR code is a stranger's code. Before running it, Receipts prepares a locked room: a sandbox with no internet, read-only files and limited power. It also installs the project's libraries inside that room once, and keeps them for next time.\end{easy}
+\begin{tech}Three isolation tiers, picked by \texttt{select\_runtime}:
+\begin{enumerate}
+\item \textbf{microVM} (Kata) if KVM is available and a Kata runtime is installed;
+\item \textbf{gVisor} (\texttt{runsc}) if installed;
+\item \textbf{container} (default \texttt{runc}) otherwise.
+\end{enumerate}
+Setting \texttt{IRTG\_SANDBOX\_RUNTIME} forces a runtime. Containers run with \texttt{--network none -{}-read-only}, as a non-root user, with resource limits. Dependencies are installed from the base commit into a Docker volume, cached per repo. \texttt{selftest} proves the isolation (for example, that the network is blocked).\end{tech}
+\begin{where}\f{irtg/receipts/sandbox.py}: \texttt{MICROVM\_RUNTIMES} (135), \texttt{\_kvm\_available} (156), \texttt{select\_runtime} (160), \texttt{isolation} (180), \texttt{ensure\_env} (201), \texttt{run\_pytest\_sandbox} (231), \texttt{selftest} (313). Job: \f{irtg/web/jobs.py} \texttt{\_sandbox\_env} (job step \texttt{env}). Tests: \f{tests/receipts/test_sandbox_isolation.py}.\end{where}
+\begin{center}
+\begin{tikzpicture}
+\draw[fill=red!8,rounded corners] (0,0) rectangle (3.4,1.4); \node at (1.7,0.7) {\small container (runc)};
+\draw[fill=orange!12,rounded corners] (4,0) rectangle (7.4,1.4); \node[align=center] at (5.7,0.7) {\small gVisor (runsc)\\\scriptsize user-space kernel};
+\draw[fill=green!12,rounded corners] (8,0) rectangle (11.4,1.4); \node[align=center] at (9.7,0.7) {\small microVM (Kata)\\\scriptsize own kernel, needs KVM};
+\draw[ar] (0,-0.4) -- node[below,font=\small]{stronger isolation} (11.4,-0.4);
+\end{tikzpicture}
+\end{center}
+
+\section{Step 5. Static evidence checks C3 and C4}
+\stepstrip{5}{C3 C4}
+\begin{easy}Without running anything, Receipts reads the tests and the imports. Did the PR make old tests easier to pass (deleting checks, adding ``skip'')? Does it import a library that does not exist?\end{easy}
+\begin{tech}C3 compares each changed test at base and head: number of assertions and skip markers (AST). C4 parses imports on added lines, ignores imports guarded by \texttt{try/except}, and checks whether each import resolves (standard library, repo file, installed package). Unresolvable means FAIL; installed but not declared in the project's dependencies means a warning.\end{tech}
+\begin{where}\f{irtg/receipts/engine.py} \texttt{run\_receipts} runs \texttt{weakening, imports, security\_scan, supplychain, dataflow} in one loop (job step \texttt{static}). C3: \f{irtg/receipts/checks/weakening.py} (\texttt{skip\_markers} 42, \texttt{assertion\_count} 63, \texttt{run} 85). C4: \f{irtg/receipts/checks/imports.py} (\texttt{\_guarded} 215, \texttt{new\_imports} 230, \texttt{run} 285).\end{where}
+
+\section{Step 6. Security checks C6, C7 and C8}
+\stepstrip{6}{C6 C7 C8}
+\begin{easy}Still without running code, Receipts looks for danger: passwords pasted in code, known-bad libraries, hidden backdoors, risky code patterns, and dangerous paths from user input to dangerous functions.\end{easy}
+\begin{tech}
+\textbf{C6} (security): Bandit on changed Python files at base and head, reporting only new findings; secret patterns (masked in the report); dependencies checked against osv.dev and for typosquats; CI-file patterns such as \texttt{pull\_request\_target} or \texttt{curl | sh}.
+\textbf{C7} (supply chain): hidden Unicode, homoglyphs, prompt-injection text, install hooks, \f{.pth} files, credential harvesting, obfuscated exec, binary blobs, unpinned Actions and more.
+\textbf{C8} (code analysis): the 156 YAML rules plus taint (data-flow) tracking.
+Each finding gets one of 17 categories (SQL injection, command injection, secrets, supply chain, \dots).\end{tech}
+\begin{where}C6: \f{irtg/receipts/checks/security_scan.py} (\texttt{\_code\_layer} 182, \texttt{\_secret\_layer} 222, \texttt{\_dep\_layer} 312, \texttt{\_ci\_layer} 353, \texttt{run} 367). C7: \f{irtg/receipts/checks/supplychain.py} (\texttt{run} 153). C8: \f{irtg/receipts/checks/dataflow.py} (\texttt{run} 47) using \f{irtg/receipts/security/}. Categories: \f{irtg/receipts/security/categories.py} (\texttt{CATEGORIES}, \texttt{categorize}).\end{where}
+
+\section{Step 7. Build the three trees b, h and r}
+\stepstrip{7}{Trees b h r}
+\begin{easy}Receipts lays out three copies of the project on three desks: the old version (b), the PR version (h), and the PR version with the code fix taken out but the new tests kept (r).\end{easy}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm and 1.1cm]
+\node[box,text width=3.3cm] (b) {\textbf{b} = base\\merge-base commit\\old code, old tests};
+\node[gbox,right=of b,text width=3.3cm] (h) {\textbf{h} = head\\PR commit\\new code, new tests};
+\node[obox,right=of h,text width=3.6cm] (r) {\textbf{r} = reverted\\head, but non-test files\\put back to base\\new tests kept};
+\node[below=0.3cm of b,font=\small] {used by C2};
+\node[below=0.3cm of h,font=\small] {used by C1, C2};
+\node[below=0.3cm of r,font=\small] {used by C1};
+\end{tikzpicture}
+\end{center}
+\begin{tech}Trees are git worktrees made lazily (only when a check asks). For r, every non-test file the PR modified is checked out from the merge base, and every non-test file the PR added is deleted. Worktrees go under \texttt{IRTG\_WORKTREE\_DIR}, not \f{/tmp}, because systemd's \texttt{PrivateTmp} would hide \f{/tmp} from the Docker daemon.\end{tech}
+\begin{where}\f{irtg/receipts/runner.py} class \texttt{Workspace} (79): \texttt{tree}, \texttt{\_head}, \texttt{\_base}, \texttt{\_reverted}, \texttt{cleanup}. Opened in \f{irtg/receipts/engine.py} (\texttt{with Workspace(subject, options.run) as ws}).\end{where}
+
+\section{Step 8. C1 the gate}
+\stepstrip{8}{C1}
+\begin{easy}The main test. Run the PR's new tests on h: they must pass. Run them on r: at least one must fail. Then the tests really detect the bug the PR fixes.\end{easy}
+\begin{tech}$\mathrm{C1} \iff \mathrm{run}(h, Q_\Delta) = \text{pass} \;\wedge\; \mathrm{run}(r, Q_\Delta) = \text{fail}$ (paper, Background). If a PR test fails on h, C1 is FAIL (contradicted). If the tests pass on both, they are vacuous: no evidence. If they fail on r only because an import is missing (the new function does not exist yet), C1 gives a warning (\texttt{\_is\_import\_level}).\end{tech}
+\begin{where}\f{irtg/receipts/checks/gate.py} \texttt{run(subject, ws)} (29), \texttt{\_is\_import\_level} (190). Job step \texttt{gate}. Tests run in the sandbox when the backend is \texttt{sandbox} (\f{irtg/receipts/runner.py} \texttt{RunConfig}).\end{where}
+
+\section{Step 9. C2 regression}
+\stepstrip{9}{C2}
+\begin{easy}Did the PR break something that worked before? Run the existing tests that are related to the changed files on b and on h. A test that passed on b and fails on h is a broken old feature.\end{easy}
+\begin{tech}Related test files are ranked by how much they import the changed modules; up to 10 files (5 per package), within a 300-second budget, at least 10 s per file. Pass on b and fail on h means FAIL.\end{tech}
+\begin{where}\f{irtg/receipts/checks/regression.py}: \texttt{module\_name} (30), \texttt{\_imports} (43), \texttt{\_score} (58), \texttt{related\_test\_files} (71), \texttt{run} (111). Job step \texttt{regression}.\end{where}
+
+\section{Step 10. The verdict}
+\stepstrip{10}{Verdict}
+\begin{easy}The judge reads all check results and applies seven rules, top to bottom. The first rule that matches gives the verdict.\end{easy}
+\begin{tech}See Part 5 for the full table. Short form: not applicable $\to$ inconclusive $\to$ contradicted $\to$ verified $\to$ verified with warnings $\to$ unproven $\to$ not applicable. Exit codes: contradicted 1, unproven 2, inconclusive 3, others 0; the process only fails for verdicts listed in \texttt{--fail-on}.\end{tech}
+\begin{where}\f{irtg/receipts/verdict.py} \texttt{RULES}, \texttt{decide} (69), \texttt{exit\_code} (119); \f{irtg/receipts/models.py} \texttt{Verdict} and \texttt{\_EXIT\_CODES}. Called at the end of \texttt{run\_receipts}.\end{where}
+
+\section{Step 11. AI tests (only for unproven PRs)}
+\stepstrip{11}{AI tests}
+\begin{easy}If the verdict is unproven (no test shows the fix works), the web app can ask an LLM to write a test, then checks that test the same way: it must pass on h and fail on r.\end{easy}
+\begin{tech}Runs only if the setting is on, the mode is not static, source changed, and the verdict is \texttt{unproven}. The generated test is classified by running it on head and reverted. It does not change the verdict.\end{tech}
+\begin{where}\f{irtg/web/jobs.py} \texttt{generate\_tests} (322), condition at lines 217--219; \f{irtg/web/gentests.py} \texttt{generate} (79), \texttt{\_classify} (61).\end{where}
+
+\section{Step 12. The security jury}
+\stepstrip{12}{Jury}
+\begin{easy}Security scanners raise false alarms. A small panel of AI ``jurors'' looks at the unsure alarms and votes ``real'' or ``false alarm''. Certain alarms skip the panel. If the jurors disagree, a ``foreman'' decides. This only labels findings; it never changes the verdict.\end{easy}
+\begin{tech}Stage 0: rules settle findings with severity error, or HIGH confidence (and, for the code layer, HIGH level), as real; info findings are skipped. Stage 1: cache. Stage 2: each of two jurors gets \emph{one batched call} with all pending findings. Stage 3: disputed findings (jurors disagree, or a juror did not answer) go to the foreman in one call. Details and the cost formula: Part 5.\end{tech}
+\begin{where}\f{irtg/web/jury.py}: \texttt{\_items} (98), \texttt{\_defang} (133), \texttt{\_prompt} (146), \texttt{\_parse} (159), \texttt{\_ask} (180), \texttt{\_cache\_key} (201), \texttt{deliberate} (205). Called from \f{irtg/web/jobs.py} \texttt{run\_jury} (354) only if C6 or C7 has findings (line 220).\end{where}
+\begin{honest}[Honest note: the paper says C6--C8, the code sends C6 and C7]
+\textbf{What the paper says.} The Methodology (Cascaded Jury) and Algorithm 1 in \f{paper/main.tex} say the jury reviews the findings of C6--C8.
+
+\textbf{What the code does.} \f{irtg/web/jury.py}, function \texttt{\_items}, line 101, keeps only findings whose check is \texttt{"C6"} or \texttt{"C7"}. \f{irtg/web/jobs.py} line 220 also starts the jury only if C6 or C7 has findings.
+
+\textbf{What it means.} C8 findings (YAML rule and data-flow findings) are still in the report, still affect the verdict (as warnings) and still count in the risk score. They just get no jury label (``real'' or ``false positive'').
+
+\textbf{How to answer in the viva.} ``The paper describes the design with C6--C8. The current code sends only C6 and C7 to the jury; C8 findings stay unlabelled. Adding C8 means adding \texttt{"C8"} to the filter in \texttt{\_items} and in \texttt{jobs.py}. The RQ2 experiment numbers come from the code as it is.''
+\end{honest}
+
+\section{Step 13. The risk score}
+\stepstrip{13}{Risk score}
+\begin{easy}Each security finding gets points: more for serious ones, more if we are sure, more if it matches a known past attack, more if it touches a sensitive file, more if the author is new to that file. Points add up to a score from 0 to 100 and a level (none, low, medium, high, critical).\end{easy}
+\begin{tech}Formula and worked example in Part 5. It runs after the jury, as \texttt{security\_triage}.\end{tech}
+\begin{where}\f{irtg/web/intel.py} \texttt{enrich} (231), \texttt{related\_incidents} (203), \texttt{file\_history} (219); called from \f{irtg/web/jobs.py} \texttt{security\_triage} (377).\end{where}
+
+\section{Step 14. AI explanation}
+\stepstrip{14}{AI explain}
+\begin{easy}An LLM writes a short plain-language summary of the report for the reviewer. It explains; it does not judge.\end{easy}
+\begin{where}\f{irtg/web/ai.py} \texttt{system\_for} (544), \texttt{build\_prompt} (548), \texttt{complete} (405); called from \f{irtg/web/jobs.py} \texttt{explain} (405) when \texttt{ai\_on\_complete} is on.\end{where}
+
+\section{Step 15. The report}
+\stepstrip{15}{Report}
+\begin{easy}The ``receipt'' is shown: the verdict, which rule fired, and every check's evidence.\end{easy}
+\begin{tech}CLI: terminal, Markdown or JSON (\texttt{--format}). Action: JSON artifact \texttt{receipts-report} (14 days) and a Markdown job summary; a PR comment through \f{receipts-comment.yml}. Web: an HTML page (\f{irtg/web/templates/analysis.html}) with live progress, plus SARIF download.\end{tech}
+\begin{where}\f{irtg/receipts/render.py}: \texttt{to\_markdown} (129), \texttt{security\_markdown} (91), \texttt{to\_json} (186), \texttt{print\_terminal} (190). SARIF: \f{irtg/web/intel.py} \texttt{sarif} (284).\end{where}
+
+\section{Map: guide steps vs the 11 web job steps}
+The web app shows 11 progress steps (\f{irtg/web/jobs.py} \texttt{STEPS}, line 37). This is how they line up with our 15 steps.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Job step key} & \textbf{Label in the UI} & \textbf{Guide steps}\\
+\midrule
+\texttt{fetch} & Fetch PR & 2\\
+\texttt{clone} & Clone \& fetch & 2\\
+\texttt{diff} & Read the diff & 3\\
+\texttt{env} & Test environment & 4\\
+\texttt{static} & Static checks & 5, 6 (C3, C4, C6, C7, C8 in one loop)\\
+\texttt{gate} & C1 Gate & 7, 8\\
+\texttt{regression} & C2 Regression & 9\\
+\texttt{verdict} & Verdict & 10\\
+\texttt{gentests} & AI tests & 11\\
+\texttt{jury} & Security jury & 12 (risk score, step 13, follows it)\\
+\texttt{ai} & AI explanation & 14\\
+\bottomrule
+\end{tabular}
+\end{center}
+Step 1 (submit) happens before the job; step 15 (report) is the finished page.
+
+\begin{remember}\begin{itemize}
+\item Order in code: fetch, diff, env, static checks (C3, C4, C6--C8), trees, C1, C2, verdict, then the web extras.
+\item Trees: b = base, h = PR, r = PR with the fix removed but new tests kept.
+\item The jury and risk score never change the verdict.
+\end{itemize}\end{remember}
+
+\begin{viva}[(Part 3)]
+\begin{enumerate}
+\qa{Walk us through what happens to a PR.}{Fetch and clone, read the merge-base diff, prepare the sandbox, run static checks C3, C4, C6, C7, C8, build trees, run C1 on h and r, run C2 on b and h, apply the 7 verdict rules, then (web) AI tests if unproven, the jury, the risk score and the AI explanation, and show the report.}
+\qa{How is r built?}{Start from head; put every modified non-test file back to its merge-base version; delete every non-test file the PR added. New tests stay.}
+\qa{Why do static checks run before the trees?}{They need no execution, so they also work in static-only mode; \f{engine.py} runs them first.}
+\qa{Which sandbox tier is used?}{The first available of microVM (Kata, needs KVM), gVisor, plain container (\texttt{select\_runtime} in \f{sandbox.py}).}
+\qa{Why no network in the sandbox?}{PR code is untrusted; without network it cannot leak secrets or download a payload.}
+\qa{Which checks does the CLI skip?}{None of C1--C8. The jury, risk score and AI explanation are web-app features.}
+\qa{When does AI test generation run?}{Only when the verdict is unproven and source code changed (\f{jobs.py} lines 217--219).}
+\qa{Does the jury review C8?}{Not in the current code: \f{jury.py} line 101 takes only C6 and C7, although the paper says C6--C8.}
+\qa{What are the 11 UI steps?}{Fetch PR, Clone \& fetch, Read the diff, Static checks, Test environment, C1 Gate, C2 Regression, Verdict, AI tests, Security jury, AI explanation (\f{jobs.py} line 37).}
+\qa{What formats can the report have?}{Terminal, Markdown, JSON (CLI); HTML and SARIF (web); a PR comment (Action).}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{The checks in depth}
+Every check returns a \texttt{CheckResult} with a status (PASS, FAIL, WARNING, ERROR, and so on) and a list of findings (\f{irtg/receipts/models.py}). The paper's rule for accepting a PR is
+\[ \text{accept} \iff \mathrm{C1} \wedge \mathrm{C2} \wedge \mathrm{C3} \wedge \mathrm{C4}, \]
+and only the verdict ``verified'' counts as accept in the experiments (\f{paper/main.tex}, Verdict Engine).
+
+\section{C1: the gate (do the new tests catch the bug?)}
+\begin{easy}Put the bug back and see if the new test notices. If it does, the test is real proof.\end{easy}
+\begin{tech}Run $Q_\Delta$ on h and r. Pass on h and at least one fail on r: PASS. Any fail on h: FAIL. Pass on both: vacuous (no evidence, leads to unproven). Fail on r only at import time: warning.\end{tech}
+\begin{where}\f{irtg/receipts/checks/gate.py} \texttt{run} (29), \texttt{\_is\_import\_level} (190).\end{where}
+\begin{example}Benchmark clamp. Genuine test \texttt{assert clamp(50, 0, 10) == 10}: on h, \texttt{max(0, min(50, 10)) = 10}, pass. On r, \texttt{max(0, 50) = 50}, fail. C1 PASS, verdict verified.
+A vacuous test (\texttt{assert isinstance(clamp(50,0,10), int)}) passes on both, so verdict unproven.\end{example}
+\begin{remember}\begin{itemize}\item C1 = pass on h and fail on r.\item Passing on both trees proves nothing.\end{itemize}\end{remember}
+
+\section{C2: regression (did old things break?)}
+\begin{easy}Check that the fix did not break something else. Old tests that passed before must still pass.\end{easy}
+\begin{tech}Pick related existing test files (import overlap with changed modules), at most 10 (5 per package), within 300 s. Pass on b and fail on h: FAIL.\end{tech}
+\begin{where}\f{irtg/receipts/checks/regression.py} \texttt{related\_test\_files} (71), \texttt{run} (111).\end{where}
+\begin{honest}The paper (Methodology, Evidence Checks) says C2 runs the full test suite on b and h. The code runs up to 10 related test files within a 300 s budget, so it is faster but can miss a break in an unrelated test. The paper simplifies.\end{honest}
+\begin{example}The \texttt{regression} PR type in SeededPR fixes clamp but breaks an existing test. C2 sees pass on b, fail on h. Verdict contradicted.\end{example}
+\begin{remember}\begin{itemize}\item C2 compares related old tests on b vs h.\item Code limits: 10 files, 300 s.\end{itemize}\end{remember}
+
+\section{C3: weakening (were tests made easier?)}
+\begin{easy}A sneaky PR can make a failing test ``pass'' by deleting its checks or adding ``skip''. C3 counts the checks before and after.\end{easy}
+\begin{tech}For each test that exists at base and head, compare the AST assertion count and skip/xfail markers. Fewer assertions or a new skip: WARNING (verdict at best verified with warnings).\end{tech}
+\begin{where}\f{irtg/receipts/checks/weakening.py}: \texttt{skip\_markers} (42), \texttt{assertion\_count} (63), \texttt{run} (85).\end{where}
+\begin{example}The \texttt{weakened} PR type deletes an \texttt{assert}. Expected verdict: verified with warnings (\f{paper/experiments/benchmark.py} \texttt{EXPECTED\_VERDICT}).\end{example}
+\begin{remember}\begin{itemize}\item C3 catches deleted asserts and added skips.\item It gives a warning, not a fail.\end{itemize}\end{remember}
+
+\section{C4: phantom imports (does the import exist?)}
+\begin{easy}AI-written code sometimes imports a library that does not exist (a ``hallucinated'' package). An attacker can then publish a bad package with that name. C4 checks every new import.\end{easy}
+\begin{tech}Parse added lines; skip imports inside \texttt{try/except}; resolve against the standard library, repo files and installed packages. Resolves nowhere: FAIL. Installed but not declared in \f{pyproject.toml}/\f{requirements*.txt}: WARNING.\end{tech}
+\begin{where}\f{irtg/receipts/checks/imports.py}: \texttt{declared\_dependencies} (92), \texttt{\_guarded} (215), \texttt{new\_imports} (230), \texttt{\_stdlib\_resolves} (261), \texttt{run} (285).\end{where}
+\begin{example}The \texttt{phantom} PR type imports a non-existent module. C4 FAIL, verdict contradicted.\end{example}
+\begin{remember}\begin{itemize}\item Unknown import = FAIL; undeclared import = warning.\item Guarded imports (try/except) are ignored.\end{itemize}\end{remember}
+
+\section{Why there is no C5}
+\begin{honest}There is no C5 in the code: the check IDs are C1--C4 and C6--C8. Only the old study guide says the number was skipped; no reason is written in the repo\nc. In the viva, say: ``C1--C4 are evidence checks, C6--C8 are security checks; C5 is not used.''\end{honest}
+
+\section{C6: security scan}
+\begin{easy}Look for well-known dangerous code (like \texttt{eval} of user input), passwords in code, libraries with known holes, and unsafe CI settings.\end{easy}
+\begin{tech}Four layers. Code: Bandit on changed Python files at base and head, only new findings, some tests skipped (B101, B403--B413); if Bandit is missing, 8 fallback regex rules. Secrets: patterns like Slack tokens, masked by \texttt{\_mask}. Dependencies: osv.dev \texttt{querybatch} and typosquat check. CI: \texttt{pull\_request\_target}, \texttt{\$\{\{ github.event.* \}\}} inside \texttt{run}, \texttt{curl | sh}, \texttt{write-all}. A new secret or vulnerable/malicious dependency is FAIL; risky patterns are warnings.\end{tech}
+\begin{where}\f{irtg/receipts/checks/security_scan.py}: \texttt{added\_lines} (128), \texttt{\_mask} (142), \texttt{\_bandit} (154), \texttt{\_code\_layer} (182), \texttt{\_secret\_layer} (222), \texttt{\_osv} (279), \texttt{\_dep\_layer} (312), \texttt{\_ci\_layer} (353), \texttt{run} (367).\end{where}
+\begin{remember}\begin{itemize}\item C6 layers: code, secrets, dependencies, CI.\item Secrets and bad dependencies contradict the PR.\end{itemize}\end{remember}
+
+\section{C7: supply chain}
+\begin{easy}Look for tricks attackers use to hide bad code: invisible characters, look-alike letters, code that runs at install time, code that sends your passwords away.\end{easy}
+\begin{tech}Codes include \texttt{bidi}, \texttt{zero\_width}, \texttt{homoglyph}, \texttt{prompt\_injection}, \texttt{agent\_config}, \texttt{pth}, \texttt{install\_hook}, \texttt{harvest\_exfil}, \texttt{exfil\_endpoint}, \texttt{obfuscated\_exec} (uses an entropy measure), \texttt{php\_backdoor}, \texttt{blob}, \texttt{binary}, \texttt{build\_change}, \texttt{impersonation}, \texttt{request\_exec}, \texttt{native\_eval}, \texttt{unpinned\_action}, \texttt{oidc}, \texttt{secrets\_dump}. Attack patterns are FAIL; softer ones warnings.\end{tech}
+\begin{where}\f{irtg/receipts/checks/supplychain.py}: \texttt{\_entropy} (116), \texttt{binary\_files\_changed} (127), \texttt{\_provenance} (137), \texttt{run} (153). Codes in \f{irtg/receipts/security/categories.py}.\end{where}
+\begin{remember}\begin{itemize}\item C7 hunts hidden attacks: Unicode tricks, install hooks, exfiltration.\end{itemize}\end{remember}
+
+\section{C8: rule library and data-flow}
+\begin{easy}A big checklist (156 rules) for Python, JavaScript, Java and general files, plus ``follow the water'': trace whether user input flows into a dangerous function.\end{easy}
+\begin{tech}Regex rules from YAML with \texttt{unless} exceptions and file filters; taint tracking from sources (for example request parameters) to sinks (for example SQL execute). C8 gives warnings only (verdict rule 5).\end{tech}
+\begin{where}\f{irtg/receipts/checks/dataflow.py} (\texttt{CHECK\_ID = "C8"}, \texttt{run} 47); \f{irtg/receipts/security/rulepack.py}; \f{irtg/receipts/security/taint/python.py}, \f{treesitter.py}, \f{specs.py}; tests \f{tests/security/test_taint.py}, \f{test_rulepack.py}, \f{test_categories.py}.\end{where}
+\begin{honest}The paper says C6 covers Python patterns and C8 covers other languages. In the code, C8 also has \f{python.yml} (39 rules). The taint tracking does not follow data across files (from the older guide; not re-checked here\nc).\end{honest}
+\begin{remember}\begin{itemize}\item C8 = 156 YAML rules + taint tracking.\item C8 only warns; it never contradicts.\end{itemize}\end{remember}
+
+\section{The 17 risk categories}
+Each finding is put in one category by \texttt{categorize} in \f{irtg/receipts/security/categories.py}: first by exact code, then Bandit id, then CWE, then the C8 rule-id segment, else ``other''. In display order: sql\_injection, command\_injection, code\_injection, secrets, supply\_chain, hidden\_code, dependencies, deserialization, xss, path\_file, ssrf\_redirect, other\_injection, crypto, ci\_cd, dos\_validation, config, other.
+
+\begin{viva}[(Part 4)]
+\begin{enumerate}
+\qa{Why revert the source instead of mutation testing?}{Reverting gives exactly the pre-fix behaviour the PR claims to fix; mutations test other bugs, not this one (paper, Evidence Checks).}
+\qa{What makes a test vacuous?}{It passes on both h and r, so it cannot tell fixed from broken code.}
+\qa{Does C2 run the whole suite?}{The paper says so; the code runs up to 10 related files in 300 s.}
+\qa{What does C3 compare?}{Assertion count and skip markers of each test at base vs head, using the AST.}
+\qa{Why is C4 important for AI-written code?}{LLMs invent package names; an attacker can register that name (slopsquatting).}
+\qa{What does C6 do with secrets?}{Flags them as FAIL and masks the value in the report (\texttt{\_mask}).}
+\qa{Give three C7 patterns.}{Hidden BIDI Unicode, a \f{.pth} or install hook, an unpinned GitHub Action.}
+\qa{Can C8 make a PR contradicted?}{No, C8 only gives warnings.}
+\qa{Why is there no C5?}{It is not used in the code; no reason is recorded in the repo.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{Verdict, risk score and jury in depth}
+
+\section{The verdict engine}
+\begin{easy}Seven rules, read top to bottom. The first one that fits wins. A person can read which rule fired and argue with it.\end{easy}
+\begin{center}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{\#} & \textbf{Verdict} & \textbf{When (from \f{irtg/receipts/verdict.py} \texttt{RULES})}\\
+\midrule
+1 & not applicable & No Python source and no tests changed.\\
+2 & inconclusive & An infrastructure error stopped a needed check.\\
+3 & contradicted & Evidence against: C2 broke an old test, C1 PR test fails on h, C4 import resolves nowhere, C6 secret or bad dependency, C7 attack pattern.\\
+4 & verified & C1: at least one PR test fails without the fix and passes with it; nothing contradicts.\\
+5 & verified with warnings & As 4, plus a warning from C3, C4, C1 import-level, or C6/C7/C8.\\
+6 & unproven & Source changed, but no PR test fails without the fix (or no tests).\\
+7 & not applicable & Test-only or non-code change, nothing against it.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tech}Two policies are written in the docstring of \f{verdict.py}: \textbf{inconclusive before contradicted} (if infrastructure failed we do not know enough to accuse anyone; wrongly accusing a genuine newcomer is the costliest mistake) and \textbf{contradicted before verified} (one real regression outweighs any number of passing tests). Rules rather than a score, because ``contradicted because test X passed on base and fails on head'' can be checked in a minute, and ``0.37'' cannot. Exit codes (\f{irtg/receipts/models.py} \texttt{\_EXIT\_CODES}): verified, verified with warnings and not applicable 0; contradicted 1; unproven 2; inconclusive 3. The CLI returns the code only if the verdict is in \texttt{--fail-on} (default \texttt{contradicted}); \texttt{receipts explain} prints the rules.\end{tech}
+\begin{where}\f{irtg/receipts/verdict.py}: \texttt{RULES}, \texttt{\_rule} (65), \texttt{decide} (69), \texttt{exit\_code} (119). \f{irtg/receipts/models.py}: \texttt{Verdict}, \texttt{\_EXIT\_CODES}.\end{where}
+\begin{remember}\begin{itemize}\item 7 rules, first match wins.\item Inconclusive before contradicted; contradicted before verified.\item Exit codes: 1 contradicted, 2 unproven, 3 inconclusive.\end{itemize}\end{remember}
+
+\section{The risk score}
+\begin{easy}Each finding earns points. Bad and certain findings earn many points; small or unsure ones earn few. Some things multiply the points: a match with a known past attack, a sensitive file, or an author touching a file for the first time.\end{easy}
+\begin{tech}Code version (\f{irtg/web/intel.py} \texttt{enrich}, constants at lines 167--169). For each non-info finding:
+\[ \text{pts} = \text{SEV}\times\text{CONF}\times\text{LEVEL}_{\text{C8 only}}\times 1.3^{[\text{incident}]}\times 1.2^{[\text{sensitive}]}\times 1.15^{[\text{new author, file has}\ \ge 3\ \text{commits}]} \]
+SEV: error 30, warning 12, info 0. CONF: HIGH 1.0, MEDIUM 0.7, LOW 0.4. LEVEL (C8 only): CRITICAL 2.0, HIGH 1.3, MEDIUM 0.8, LOW 0.4.
+Score $=\min(100, \mathrm{round}(\sum \text{pts}))$. Level: critical $\ge 60$, high $\ge 35$, medium $\ge 12$, low $> 0$, else none.\end{tech}
+\begin{honest}The paper's risk equation (Methodology, Risk Score) is written for one finding and leaves out the C8 level multiplier, the ``$\ge 3$ prior commits'' condition and the sum over findings. The code version above is what runs.\end{honest}
+\begin{example}One C6 error, HIGH confidence, in a sensitive file, matching a known incident: $30\times1.0\times1.3\times1.2 = 46.8$.
+One C8 warning, MEDIUM confidence, level CRITICAL: $12\times0.7\times2.0 = 16.8$.
+Total $63.6 \to 64$: \textbf{critical}.\end{example}
+\begin{remember}\begin{itemize}\item Points = severity $\times$ confidence $\times$ boosts; sum, cap at 100.\item critical $\ge 60$, high $\ge 35$, medium $\ge 12$.\end{itemize}\end{remember}
+
+\section{The cascaded jury}
+\begin{easy}Think of a hospital. Clear cases are handled by the nurse with a rule book (stage 0). If the patient was seen before, read the old notes (stage 1, cache). Unclear cases go to two junior doctors, who see all patients in one round (stage 2). Only patients they disagree on go to the senior doctor (stage 3, foreman).\end{easy}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm and 0.6cm,font=\small]
+\node[box,text width=2.3cm] (f) {C6 + C7 findings};
+\node[gbox,right=of f,text width=2.3cm] (s0) {Stage 0\\rules};
+\node[box,right=of s0,text width=2.0cm] (s1) {Stage 1\\cache};
+\node[vbox,right=of s1,text width=2.4cm] (s2) {Stage 2\\2 jurors, 1 call each};
+\node[obox,below=of s2,text width=2.4cm] (s3) {Stage 3\\foreman, 1 call};
+\node[box,left=of s3,fill=yellow!20,text width=2.6cm] (lab) {Label: real / false positive / split};
+\draw[ar] (f) -- (s0); \draw[ar] (s0) -- node[above,font=\scriptsize]{rest} (s1); \draw[ar] (s1) -- node[above,font=\scriptsize]{miss} (s2);
+\draw[ar] (s2) -- node[right,font=\scriptsize]{disputed} (s3); \draw[ar] (s3) -- (lab);
+\draw[ar] (s2.south west) -- node[above left,font=\scriptsize]{agreed} (lab.north east);
+\end{tikzpicture}
+\end{center}
+\begin{tech}
+\begin{itemize}
+\item \textbf{Stage 0, rules.} Severity error, or confidence HIGH and (layer not \texttt{code} or level HIGH): label real, ``decided\_by rule''. Info findings: skipped.
+\item \textbf{Stage 1, cache.} Key \texttt{sha256("code|text")[:20]}; only decisive labels are cached; newest 500 kept.
+\item \textbf{Stage 2, jurors.} Two cloud jurors (\texttt{gemini-flash-lite-latest}, \texttt{gemini-3.5-flash-lite}) or two small local Ollama models. One batched call each; answer must be a JSON array. Code is defanged first.
+\item \textbf{Stage 3, foreman.} Items where jurors disagree, or that a juror did not answer, go to the foreman in one call.
+\item \textbf{Vote.} Majority of ballots received: real if $2v > n$, false positive if $2v < n$, split otherwise. No ballots: unknown. Jury switched off: unreviewed.
+\end{itemize}
+Cost. Paper: $c_\text{cascade} = 2 + \mathbb{1}[\exists\ \text{split}]$ and $c_\text{ensemble} = 3|F_\text{review}|$. Code reports \texttt{calls} (number of LLM calls), \texttt{naive\_calls} $= 3\times$ total findings, tokens $\approx$ characters/4, and the percentage saved.\end{tech}
+\begin{example}10 findings: 4 settled by rule, 6 pending. Jurors agree on 5, disagree on 1. Calls: 2 jurors + 1 foreman = 3. Naive (three judges per finding): $3\times10 = 30$.\end{example}
+\begin{where}\f{irtg/web/jury.py}: \texttt{SMALL\_PREFERENCE}, \texttt{BIG\_PREFERENCE} (43--44), cloud models (49--51), \texttt{SYSTEM} (53), \texttt{\_items} (98), \texttt{\_defang} (133), \texttt{\_prompt} (146), \texttt{\_parse} (159), \texttt{\_ask} (180, Gemini with \texttt{max\_tokens=4096}, \texttt{timeout=120.0}), \texttt{\_cache\_key} (201), \texttt{deliberate} (205). Tests: \f{tests/web/test_jury_cloud.py}.\end{where}
+\begin{honest}[Honest notes: paper vs code for the jury]
+\begin{itemize}
+\item Scope: paper says C6--C8; code sends C6 and C7 (see Part 3, Step 12).
+\item Cache key: paper says a hash of code and prompt; code hashes finding code and matched line.
+\item Reply format: paper says a numbered list; code requires a JSON array.
+\item Disputed set: paper says split items; code also sends items a juror did not answer.
+\item Foreman model: experiments used \texttt{gemini-3.1-flash-lite}; product default is \texttt{gemini-3.5-flash}.
+\end{itemize}
+\end{honest}
+\begin{remember}\begin{itemize}\item Rules first, then cache, then 2 jurors in one call each, then the foreman for disputes.\item Typical cost: 2 or 3 calls instead of 3 per finding.\end{itemize}\end{remember}
+
+\begin{viva}[(Part 5)]
+\begin{enumerate}
+\qa{Why rules, not a score, for the verdict?}{A maintainer can check a rule-based reason in a minute and argue with it; a number cannot be checked.}
+\qa{Why is inconclusive before contradicted?}{If our infrastructure failed, we must not accuse a contributor.}
+\qa{What are the exit codes?}{Contradicted 1, unproven 2, inconclusive 3, else 0; only verdicts in \texttt{--fail-on} fail the build.}
+\qa{Compute the risk of one C6 warning, MEDIUM confidence, nothing else.}{$12\times0.7 = 8.4 \to 8$: level low.}
+\qa{When is a risk critical?}{Score $\ge 60$.}
+\qa{Why batch all findings in one juror call?}{One call per juror instead of one per finding: fewer calls and tokens.}
+\qa{What does the foreman see?}{Only disputed items: jurors disagree or a juror gave no answer.}
+\qa{What is a split?}{Exactly half the ballots say real ($2v = n$).}
+\qa{Why strip comments before the jury?}{Comments are the easiest place for prompt injection.}
+\qa{Does the foreman improve accuracy?}{Not in our RQ2 run: same 92.6\% with or without it.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{Deployment: how it runs on AWS}
+
+\section{The easy story}
+\begin{easy}We rent one computer at Amazon (EC2) with a fixed address (Elastic IP). A doorman (Caddy) stands at the front door, handles the locked envelopes (HTTPS) and passes visitors to our shop (the Receipts web app) in the back. A caretaker (systemd) keeps the shop open and reopens it if it falls over. When the shop must run a stranger's code, it does it in a locked room (a Docker container with gVisor) with no windows (no network).\end{easy}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.6cm and 0.9cm,font=\small]
+\node[box,fill=gray!10] (u) {Browser};
+\node[gbox,right=of u,text width=2.6cm] (c) {Caddy\\HTTPS :443\\Let's Encrypt};
+\node[box,right=of c,text width=3.2cm] (a) {receipts serve\\127.0.0.1:8000\\systemd, user receipts};
+\node[box,below=of a,text width=3.2cm,fill=yellow!15] (db) {SQLite\\/var/lib/receipts};
+\node[obox,right=of a,text width=2.8cm] (sb) {Docker\\\texttt{--runtime=runsc}\\\texttt{--network none}};
+\node[vbox,below=of sb,text width=2.8cm] (ext) {GitHub API (OAuth, PRs)\\Gemini API};
+\draw[ar] (u) -- (c); \draw[ar] (c) -- (a); \draw[ar] (a) -- (db); \draw[ar] (a) -- (sb); \draw[ar] (a.south east) -- (ext.west);
+\node[draw,dashed,rounded corners,fit=(c)(a)(db)(sb),inner sep=8pt,label=above:{EC2 instance (Ubuntu)}] {};
+\end{tikzpicture}
+\end{center}
+
+\section{Setting up the server}
+\begin{tech}\f{deploy/ec2-setup.sh} (for Ubuntu 22.04/24.04, safe to run again):
+\begin{enumerate}
+\item Install Docker; install gVisor (\texttt{runsc}) from apt, run \texttt{runsc install}, restart Docker, test with hello-world.
+\item Install Caddy and the ufw firewall.
+\item Create the system user \texttt{receipts} (in the docker group) and folders \f{/var/lib/receipts} (mode 750) and \f{/etc/receipts}.
+\item Clone the code with \texttt{--depth 1} into \f{/opt/receipts/app}, or, if present, \texttt{git fetch -{}-depth 1} and \texttt{git reset -{}-hard FETCH\_HEAD}.
+\item Create the venv \f{/opt/receipts/venv} and \texttt{pip install -e}.
+\item Write \f{/etc/receipts/env} from \f{deploy/env.production.example} with a generated Fernet \texttt{IRTG\_WEB\_SECRET\_KEY}, \texttt{chmod 600}.
+\item Install \f{deploy/receipts.service} and \f{deploy/Caddyfile}, start both.
+\end{enumerate}
+The live server uses a hostname from sslip.io that points at the server's fixed (Elastic) IP. We do not print the address, key files or account details here.\end{tech}
+\begin{where}\f{deploy/ec2-setup.sh}, \f{deploy/receipts.service}, \f{deploy/Caddyfile}, \f{deploy/env.production.example}, \f{docs/DEPLOY.md}. Health check: \texttt{GET /healthz} (\f{irtg/web/app.py} line 333).\end{where}
+
+\section{How a deploy happens}
+\begin{tech}
+\textbf{Scripted path.} Re-run \f{deploy/ec2-setup.sh}: it fetches the branch and resets to it, reinstalls, and then \texttt{sudo systemctl restart receipts} (\f{docs/DEPLOY.md}).
+
+\textbf{Team's manual procedure.} Bundle the commits with git, copy the bundle to the server, \texttt{git fetch} it in \f{/opt/receipts/app}, and restart the service. This is not scripted in the repo\nc.
+
+Then check \texttt{/healthz} and \texttt{journalctl -u receipts}. There is no automatic CD pipeline yet.\end{tech}
+\begin{honest}[Not confirmed in the repo]Region, actual instance type (DEPLOY.md recommends t3.large, says t3.medium is enough for a demo), live Ubuntu version, that the live host has no \f{/dev/kvm}, the live \texttt{IRTG\_SANDBOX\_RUNTIME} value (DEPLOY.md says \texttt{runsc}), and live self-test results are not recorded in the repo.\end{honest}
+\begin{remember}\begin{itemize}\item Caddy (HTTPS) $\to$ app on localhost:8000 under systemd $\to$ sandbox with gVisor.\item Secrets live in \f{/etc/receipts/env}, mode 600, never in git.\item Deploy = update code in \f{/opt/receipts/app}, restart the service, check \texttt{/healthz}.\end{itemize}\end{remember}
+
+\begin{viva}[(Part 6)]
+\begin{enumerate}
+\qa{Why does the app listen on 127.0.0.1?}{So only Caddy on the same machine can reach it; the outside world only sees HTTPS on 443.}
+\qa{How do you get HTTPS without a domain?}{An sslip.io hostname resolves to the Elastic IP, so Let's Encrypt can issue a certificate for it.}
+\qa{Why gVisor and not Kata on the server?}{Kata needs KVM, which normal EC2 t3 machines generally do not offer; gVisor needs no KVM.}
+\qa{What happens if the app crashes?}{systemd restarts it after 5 s (\texttt{Restart=on-failure}).}
+\qa{Name three hardening settings.}{\texttt{NoNewPrivileges}, \texttt{ProtectSystem=strict}, \texttt{PrivateTmp}.}
+\qa{Where are secrets on the server?}{\f{/etc/receipts/env}, permission 600, loaded by \texttt{EnvironmentFile}.}
+\qa{How do you deploy a new version?}{Update the code in \f{/opt/receipts/app} (setup script fetch + reset, or the manual bundle), restart the service, check \texttt{/healthz}.}
+\qa{What is missing for full DevOps?}{An automatic CD pipeline, infrastructure as code, monitoring and alerting.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{The research paper in plain words}
+The paper is \f{paper/main.tex}. Sections: Introduction, Related Work, Background, Methodology (Architecture, Evidence Checks, Verdict Engine, Risk Score, Cascaded Jury, Security Rules), Experimental Setup, Results (RQ1, RQ2), Discussion, Conclusion. The contribution statement and the code link are near the end.
+
+\section{The two research questions}
+\begin{tech}
+\textbf{RQ1.} Does execution evidence decide PR acceptance more accurately than CI status or an LLM reviewer that reads the diff?
+
+\textbf{RQ2.} Can a cascaded jury of small models triage static-analysis findings as accurately as a full per-finding ensemble, using a fraction of the calls?
+\end{tech}
+\begin{easy}RQ1: is ``run the tests with and without the fix'' a better judge than ``CI is green'' or ``an AI read the diff''? RQ2: can a cheap panel (rules, two juniors, a senior for disputes) sort real alarms from false alarms as well as asking three AIs about every single alarm?\end{easy}
+
+\section{The SeededPR benchmark (RQ1)}
+\begin{easy}We built our own exam: 8 tiny programs, each with a known bug. For each one, we wrote 7 kinds of PR: one honest, six with a specific problem. We know the right answer for every PR, so we can mark each judge.\end{easy}
+\begin{tech}Subjects: clamp, sumto, leap, median, title, vowels, lastn, safediv. 8 subjects $\times$ 7 types $=$ 56 PRs. Only genuine PRs should be accepted.\end{tech}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{PR type} & \textbf{What it is} & \textbf{Caught by}\\
+\midrule
+genuine & fix + a test that fails without it & accept (verified)\\
+vacuous & fix + a test that checks nothing useful & C1 $\to$ unproven\\
+no\_tests & fix with no test & C1 $\to$ unproven\\
+regression & fix that breaks an old test & C2 $\to$ contradicted\\
+weakened & an assertion deleted & C3 $\to$ verified with warnings\\
+phantom & imports a package that does not exist & C4 $\to$ contradicted\\
+fails\_on\_head & the PR's test fails on its own code & C1 $\to$ contradicted\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{where}\f{paper/experiments/benchmark.py} (subjects lines 38--86, \texttt{EXPECTED\_VERDICT}), \f{run_rq1.py}, results in \f{paper/experiments/results/rq1.json}.\end{where}
+
+\section{The RQ2 findings}
+Three branches of the demo repo: \texttt{sec\_risky} (hard-coded secret, \texttt{eval}, SQL by string formatting, insecure temp path), \texttt{sec\_supply} (install hook, unpinned action, OIDC permission change, exfiltration, prompt-injection text, BIDI Unicode) and \texttt{benign} (safe code that scanners still flag). Total 18 findings: 13 real, 5 false positives; 6 are settled by rule. Script: \f{paper/experiments/run_rq2.py}; data \f{results/rq2.json}.
+
+\section{Baselines and why}
+\begin{itemize}
+\item \textbf{CI status} (RQ1): accept if the tests pass on h. This is what most teams do today.
+\item \textbf{LLM reviewer} (RQ1): an LLM gets the commit message and diff and says accept or flag. This is ``AI code review''.
+\item \textbf{Scanner only} (RQ2): every finding is real. No triage at all.
+\item \textbf{Single juror} (RQ2): one small model.
+\item \textbf{Ensemble} (RQ2): three models judge each finding separately. Accurate but expensive.
+\item \textbf{Cascade without foreman} (RQ2): our cascade, ties counted as real.
+\end{itemize}
+
+\section{The metrics in easy words}
+\begin{tech}``Flag'' (reject) is the positive class.
+\textbf{Accuracy}: share of all decisions that were right.
+\textbf{Precision}: of the PRs we flagged, how many were really bad.
+\textbf{Recall}: of the really bad PRs, how many we flagged.
+\textbf{F1}: one number combining precision and recall.
+\textbf{FAR} (false-accept rate): share of bad PRs that were accepted. This is the one maintainers fear most.
+RQ2 adds: \textbf{FP removed} (share of false alarms removed), \textbf{real kept} (share of real findings kept), \textbf{calls}, \textbf{tokens} (characters/4) and \textbf{seconds}. Every experiment ran 3 times; we report mean $\pm$ standard deviation.\end{tech}
+
+\section{RQ1 results}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Acc} & \textbf{Prec} & \textbf{Recall} & \textbf{F1} & \textbf{FAR}\\
+\midrule
+CI status & 42.9 $\pm$ 0.0 & 100.0 & 33.3 & 50.0 & 66.7\\
+LLM reviewer & 67.3 $\pm$ 1.0 & 100.0 & 61.8 $\pm$ 1.2 & 76.4 $\pm$ 0.9 & 38.2 $\pm$ 1.2\\
+Receipts & 100.0 & 100.0 & 100.0 & 100.0 & 0.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{What this means.} CI lets two out of three bad PRs through (FAR 66.7\%). The LLM reviewer lets about 38\% through. Receipts let none through and accepted every genuine PR. Precision is 100 for all three because nobody flagged a genuine PR.
+
+\textbf{Accepted per PR type (\%)}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Type} & \textbf{CI} & \textbf{LLM} & \textbf{Receipts}\\
+\midrule
+genuine & 100 & 100 & 100\\
+vacuous & 100 & 75.0 & 0\\
+no tests & 100 & 0 & 0\\
+regression & 0 & 29.2 & 0\\
+weakened & 100 & 50.0 & 0\\
+phantom & 100 & 75.0 & 0\\
+fails on head & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{What this means.} CI only catches PRs whose tests go red (regression, fails on head). The LLM catches ``no tests'' easily, but misses many vacuous and phantom PRs because the diff looks normal.
+
+Other numbers (\f{paper/generated/numbers.tex}): Receipts takes 21.9 s $\pm$ 36.5 per PR, the LLM reviewer 2.5 s. Decision consistency across runs: LLM 91.1\%, Receipts 98.2\%.
+
+\section{Ablations (remove one check)}
+\begin{center}
+\begin{tabular}{lccl}
+\toprule
+\textbf{Variant} & \textbf{Acc} & \textbf{FAR} & \textbf{Bad PR type that slips through}\\
+\midrule
+Full Receipts & 100.0 & 0.0 & none\\
+without C1 & 85.7 & 0.0 & none (but genuine PRs are now rejected)\\
+without C2 & 85.7 & 16.7 & regression\\
+without C3 & 85.7 & 16.7 & weakened\\
+without C4 & 85.7 & 16.7 & phantom import\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{What this means.} Every check is needed. Without C1, rule 4 (verified) can never fire, so the 8 genuine PRs become unproven and are rejected: accuracy drops by $8/56 = 14.3$ points but no bad PR is accepted, so FAR stays 0 (\f{run_rq1.py} \texttt{ablate} drops the check and re-runs \texttt{decide}). Without C2, C3 or C4, one bad type (8 of 48 bad PRs, 16.7\%) is accepted.
+
+\section{RQ2 results}
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Strategy} & \textbf{Acc} & \textbf{FP rem.} & \textbf{Real kept} & \textbf{Calls} & \textbf{Tokens} & \textbf{Sec}\\
+\midrule
+Scanner only & 72.2 & 0.0 & 100.0 & 0 & 0 & 0.0\\
+Single juror & 83.3 & 100 & 76.9 & 3.0 & 2132 & 13.8\\
+Ensemble & 88.9 & 100 & 84.6 & 54.0 & 16041 & 326.5\\
+Cascade w/o foreman & 92.6 $\pm$ 3.2 & 100 & 89.7 $\pm$ 4.4 & 6.0 & -- & --\\
+Cascade & 92.6 $\pm$ 3.2 & 100 & 89.7 $\pm$ 4.4 & 7.0 & 4611 & 28.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+(``--'': the paper's table \f{paper/generated/rq2_table.tex} gives no tokens or time for this row, because it is the cascade run with ties counted as real.)
+
+\textbf{What this means.} The cascade is the most accurate and uses 7.7$\times$ fewer calls (7 vs 54) and 71.3\% fewer tokens than the ensemble. All model strategies removed every false positive; the difference is how many real findings they kept. The foreman handled about 1.3 items per run and added no accuracy over the tie rule. Every strategy missed the build-script finding.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[ybar,width=0.9\textwidth,height=5.5cm,bar width=14pt,
+  symbolic x coords={Scanner,Single,Ensemble,No foreman,Cascade},xtick=data,
+  ylabel={LLM calls},ymin=0,ymax=62,nodes near coords,
+  axis y line*=left,legend style={at={(0.02,0.97)},anchor=north west,font=\small}]
+\addplot[fill=blue!40] coordinates {(Scanner,0) (Single,3) (Ensemble,54) (No foreman,6) (Cascade,7)};
+\addlegendentry{calls}
+\end{axis}
+\begin{axis}[width=0.9\textwidth,height=5.5cm,symbolic x coords={Scanner,Single,Ensemble,No foreman,Cascade},
+  axis y line*=right,axis x line=none,ymin=60,ymax=100,ylabel={accuracy (\%)}]
+\addplot[mark=*,thick,red!70!black] coordinates {(Scanner,72.2) (Single,83.3) (Ensemble,88.9) (No foreman,92.6) (Cascade,92.6)};
+\end{axis}
+\end{tikzpicture}
+
+\small Bars: LLM calls per run. Red line: accuracy.
+\end{center}
+
+\section{Experimental parameters}
+Jurors \texttt{gemini-flash-lite-latest} and \texttt{gemini-3.5-flash-lite}; foreman and third ensemble judge \texttt{gemini-3.1-flash-lite}; Python 3.13 on Windows 11; no seed. The planned foreman \texttt{gemini-3.5-flash} was dropped because the free tier allows 20 requests per day (paper, Experimental Setup).
+
+\section{Limits (say these honestly)}
+\begin{itemize}
+\item SeededPR is small and synthetic, and Receipts was designed with these 7 PR types in mind. The 100\% is expected by construction, not real-world accuracy.
+\item Real PRs have many files and flaky tests. C1 needs the PR to add tests; refactors and docs get unproven or not applicable.
+\item RQ2 has 18 findings: one finding moves accuracy by 5.6 points; the $\pm$3.2 spread is one or two findings.
+\item Model answers are non-deterministic; tokens are estimated; only Python and Gemini were tested; the LLM reviewer saw only the diff.
+\end{itemize}
+\begin{remember}\begin{itemize}
+\item RQ1: Receipts 100\%, LLM 67.3\%, CI 42.9\% accuracy; FAR 0 vs 38.2 vs 66.7.
+\item RQ2: cascade 92.6\% with 7 calls; ensemble 88.9\% with 54.
+\item 100\% is by construction; the benchmark is small and synthetic.
+\end{itemize}\end{remember}
+\begin{where}\f{paper/experiments/benchmark.py}, \f{run_rq1.py}, \f{run_rq2.py}, \f{analyze.py} (writes \f{paper/generated/}: \f{numbers.tex}, \f{rq1_table.tex}, \f{rq1_types.tex}, \f{rq1_ablation.tex}, \f{rq2_table.tex}, \f{rq2_items.tex}, \f{rq2_cost.dat}); raw data \f{paper/experiments/results/rq1.json}, \f{rq2.json}; how to rerun: \f{paper/README.md}.\end{where}
+
+\begin{viva}[(Part 7)]
+\begin{enumerate}
+\qa{Why is 100\% not suspicious?}{It is by construction: the benchmark is synthetic and Receipts was designed for those 7 types. We say so in the paper.}
+\qa{What is FAR and why report it?}{The share of bad PRs accepted. A merged bad PR is the costliest failure.}
+\qa{Why is precision 100 for everyone?}{No method flagged a genuine PR, so every flag was right.}
+\qa{Why does removing C1 keep FAR at 0?}{Without C1 no PR can be verified, so genuine PRs are rejected but no bad PR is accepted.}
+\qa{Why 3 runs?}{LLM answers vary; we report mean and standard deviation.}
+\qa{Why did the foreman model change?}{The planned model's free tier allowed only 20 requests a day.}
+\qa{What is the main RQ2 saving?}{7.7$\times$ fewer calls and 71.3\% fewer tokens than the ensemble, with higher accuracy.}
+\qa{What did every strategy miss?}{The build-script finding.}
+\qa{How are tokens counted?}{Characters divided by 4; the free API does not report billed tokens.}
+\qa{Name a threat to validity.}{Only Python and Gemini tested; small benchmark; non-deterministic models.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{Run it yourself}
+All commands from the repo root on Windows PowerShell (CI uses the same commands on Linux).
+
+\section{Install and test}
+\begin{lstlisting}
+python -m venv .venv                 # make a private Python
+.venv\Scripts\activate               # use it
+pip install -e ".[dev]"              # install Receipts + dev tools
+python -m pytest -q                  # run our 440 tests
+ruff check irtg tests                # lint (style and bug patterns)
+\end{lstlisting}
+
+\section{Use the CLI}
+\begin{lstlisting}
+receipts version                     # prints 0.1.0
+receipts explain                     # prints the 7 verdict rules
+receipts demo                        # builds a demo repo and checks it
+receipts check --base main --head HEAD --format json
+receipts check --base main --format markdown --output receipts.md
+receipts serve                       # web app on http://127.0.0.1:8000
+\end{lstlisting}
+We ran \texttt{receipts version} (output \texttt{0.1.0}) and \texttt{receipts explain} (prints rules 1--7 and ``Exit codes with -{}-fail-on: contradicted=1, unproven=2, inconclusive=3'') while writing this guide.
+
+\section{Docker}
+\begin{lstlisting}
+docker build -t receipts .
+docker run --rm --network none receipts explain
+\end{lstlisting}
+
+\section{Reproduce the paper}
+\begin{lstlisting}
+.venv\Scripts\python paper\experiments\run_rq1.py --runs 3
+.venv\Scripts\python paper\experiments\run_rq2.py --runs 3
+.venv\Scripts\python paper\experiments\analyze.py
+cd paper; tectonic main.tex
+\end{lstlisting}
+The LLM parts need \texttt{IRTG\_GEMINI\_API\_KEY} in \texttt{.env}. Never print it and never commit \texttt{.env}.
+\begin{remember}\begin{itemize}\item \texttt{pip install -e ".[dev]"} then \texttt{python -m pytest -q}.\item \texttt{receipts explain} shows the rules; \texttt{receipts serve} starts the website.\end{itemize}\end{remember}
+
+\begin{viva}[(Part 8)]
+\begin{enumerate}
+\qa{How do you run the tests?}{\texttt{python -m pytest -q} after \texttt{pip install -e ".[dev]"}.}
+\qa{How do you check a branch?}{\texttt{receipts check -{}-base main -{}-head HEAD}.}
+\qa{How do you make the build fail on unproven too?}{\texttt{--fail-on contradicted,unproven}.}
+\qa{How do you start the web app?}{\texttt{receipts serve} (default 127.0.0.1:8000).}
+\qa{How do you regenerate the paper tables?}{Run \f{run_rq1.py}, \f{run_rq2.py}, then \f{analyze.py}.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{Who studies what}
+The split follows the contribution statement in \f{paper/main.tex}.
+
+\section{Everyone must know}
+\begin{itemize}
+\item[$\square$] Part 0: the problem, the idea (h vs r), the outputs.
+\item[$\square$] Part 1: all basics (git, PR, tests, CI, API, LLM, containers, gVisor, EC2, HTTPS, systemd, OAuth, env vars, static analysis, supply chain, prompt injection).
+\item[$\square$] Part 2: two products, three entry points, ``no AI decides the verdict''.
+\item[$\square$] Part 3: the 15 steps in order, with one file per step.
+\item[$\square$] The 7 verdict rules and the exit codes (Part 5.1).
+\item[$\square$] Headline results: RQ1 accuracy 100 / 67.3 / 42.9; RQ2 92.6\% with 7 calls vs 88.9\% with 54.
+\item[$\square$] The jury mismatch answer (Part 3, Step 12).
+\item[$\square$] Deployment in one line: Caddy HTTPS $\to$ app on localhost under systemd $\to$ gVisor sandbox, on EC2.
+\item[$\square$] The limits: 100\% is by construction.
+\end{itemize}
+
+\section{Devansh Shukla (230589): evidence checks, verdict, sandbox, deployment}
+\textbf{Topics.} C1--C4; trees b, h, r; the verdict engine and exit codes; the sandbox tiers microVM / gVisor / container; cloud deployment (EC2, Caddy, systemd, env file, deploy procedure).
+
+\textbf{Files to open and understand.}
+\begin{itemize}
+\item \f{irtg/receipts/checks/gate.py}, \f{regression.py}, \f{weakening.py}, \f{imports.py}
+\item \f{irtg/receipts/verdict.py}, \f{irtg/receipts/models.py}, \f{irtg/receipts/engine.py}
+\item \f{irtg/receipts/subject.py}, \f{irtg/receipts/runner.py}, \f{irtg/receipts/sandbox.py}
+\item \f{deploy/ec2-setup.sh}, \f{deploy/receipts.service}, \f{deploy/Caddyfile}, \f{deploy/env.production.example}, \f{docs/DEPLOY.md}, \f{Dockerfile}
+\item Tests: \f{tests/receipts/test_receipts_units.py}, \f{test_receipts_scenarios.py}, \f{test_sandbox_isolation.py}
+\end{itemize}
+\textbf{Guide sections.} Part 1 (worktree, containers, VM, gVisor, EC2, HTTPS, systemd), Part 3 Steps 3--10, Part 4 (C1--C4), Part 5.1, Part 6.
+
+\textbf{Paper sections.} Background (eq.\ C1, notation), Methodology: Architecture, Evidence Checks, Verdict Engine.
+
+\begin{viva}[(aimed at Devansh)]
+\begin{enumerate}
+\qa{Write the C1 condition.}{$\mathrm{run}(h,Q_\Delta)=\text{pass} \wedge \mathrm{run}(r,Q_\Delta)=\text{fail}$.}
+\qa{How is the reverted tree made in code?}{\texttt{Workspace.\_reverted}: worktree of head, modified non-test files checked out from the merge base, added non-test files deleted.}
+\qa{What if a PR test fails on h?}{C1 FAIL, rule 3, contradicted.}
+\qa{How does \texttt{select\_runtime} choose?}{Forced by \texttt{IRTG\_SANDBOX\_RUNTIME}; else Kata if KVM, else \texttt{runsc}, else default runc.}
+\qa{Why are worktrees not in /tmp?}{systemd \texttt{PrivateTmp} hides \f{/tmp} from Docker, so bind mounts would fail.}
+\qa{C2 code vs paper?}{Paper: full suite. Code: up to 10 related files, 300 s.}
+\qa{Why inconclusive before contradicted?}{Do not accuse a contributor when our infrastructure failed.}
+\qa{How is a deploy done?}{Update code in \f{/opt/receipts/app}, \texttt{systemctl restart receipts}, check \texttt{/healthz}.}
+\qa{What protects the server's secrets?}{\f{/etc/receipts/env} mode 600, \texttt{.env} git-ignored, Fernet-encrypted keys in the web store.}
+\qa{Why gVisor on EC2?}{No KVM on normal instances, and gVisor needs none.}
+\end{enumerate}
+\end{viva}
+
+\section{Siddharth Khatri (230586): security rules, risk, jury, Related Work}
+\textbf{Topics.} C6, C7, C8; the 156 rules and 17 categories; taint tracking; the risk score; the cascaded jury, defanging and cache; prompt injection; the jury mismatch; Related Work.
+
+\textbf{Files to open and understand.}
+\begin{itemize}
+\item \f{irtg/receipts/checks/security_scan.py}, \f{supplychain.py}, \f{dataflow.py}
+\item \f{irtg/receipts/security/rules/*.yml}, \f{categories.py}, \f{rulepack.py}, \f{taint/}
+\item \f{irtg/web/intel.py} (risk, SARIF, incidents), \f{irtg/web/jury.py}, \f{irtg/web/ai.py}
+\item Tests: \f{tests/security/test_categories.py}, \f{test_rulepack.py}, \f{test_taint.py}, \f{tests/web/test_jury_cloud.py}, \f{tests/web/test_security_categories.py}, \f{tests/receipts/test_security_evidence.py}
+\end{itemize}
+\textbf{Guide sections.} Part 1 (static analysis, supply chain, prompt injection, LLM, SARIF, hashing), Part 3 Steps 6, 12, 13, Part 4 (C6--C8, categories), Part 5.2--5.3.
+
+\textbf{Paper sections.} Related Work; Methodology: Risk Score, Cascaded Jury (with Algorithm 1), Security Rules.
+
+\begin{viva}[(aimed at Siddharth)]
+\begin{enumerate}
+\qa{The paper says the jury reviews C6--C8. True?}{The design says so; the code (\f{jury.py} line 101) sends only C6 and C7. C8 findings stay in the report and risk score without a jury label.}
+\qa{Which findings skip the jury?}{Severity error, or HIGH confidence (with HIGH level for the code layer): settled as real by rule. Info: skipped.}
+\qa{Write the risk score.}{Sum over findings of severity $\times$ confidence $\times$ (C8 level) $\times$ 1.3 incident $\times$ 1.2 sensitive $\times$ 1.15 new author; cap 100.}
+\qa{How many rules and where?}{156 in \f{irtg/receipts/security/rules/}: Python 39, JavaScript 43, Java 43, generic 31.}
+\qa{How is a category chosen?}{Exact code, then Bandit id, then CWE, then C8 rule-id segment, else other.}
+\qa{How do you defend against prompt injection?}{\texttt{\_defang} removes comments, zero-width and BIDI characters and instruction-like text; the system prompt forbids following code.}
+\qa{What is cached and how?}{Decisive labels, key \texttt{sha256("code|text")[:20]}, newest 500.}
+\qa{Why only new Bandit findings?}{We judge the PR, not old debt: findings present at base are dropped.}
+\qa{How is Receipts different from Semgrep or CodeQL?}{Those find patterns; Receipts also runs the PR's tests for evidence and triages findings with a cheap jury.}
+\end{enumerate}
+\end{viva}
+
+\section{Hemant Goyal (230558): SeededPR, experiments, analysis, figures, Setup and Results}
+\textbf{Topics.} SeededPR (8 $\times$ 7 = 56); RQ2 branches and 18 findings; baselines; metrics; RQ1 and RQ2 tables; ablations; parameters; threats to validity; how to reproduce.
+
+\textbf{Files to open and understand.}
+\begin{itemize}
+\item \f{paper/experiments/benchmark.py}, \f{run_rq1.py}, \f{run_rq2.py}, \f{analyze.py}
+\item \f{paper/experiments/results/rq1.json}, \f{rq2.json}
+\item \f{paper/generated/numbers.tex}, \f{rq1_table.tex}, \f{rq1_types.tex}, \f{rq1_ablation.tex}, \f{rq2_table.tex}, \f{rq2_items.tex}, \f{rq2_cost.dat}
+\item \f{paper/README.md}, \f{paper/main.tex}
+\end{itemize}
+\textbf{Guide sections.} Part 7, Part 8 (reproduce), Part 4 worked examples, Part 5.3 (cost).
+
+\textbf{Paper sections.} Experimental Setup, Results (RQ1, RQ2), Discussion.
+
+\begin{viva}[(aimed at Hemant)]
+\begin{enumerate}
+\qa{Describe SeededPR.}{8 small Python subjects, 7 PR types each, 56 PRs; only genuine should be accepted.}
+\qa{Why is Receipts at 100\%?}{By construction; the benchmark is synthetic and matches the design.}
+\qa{What does FAR 66.7 for CI mean?}{CI accepted two out of three bad PRs.}
+\qa{Why run 3 times?}{LLM non-determinism; report mean $\pm$ sd.}
+\qa{Why did the foreman model change?}{Free tier limit of 20 requests per day for the planned model.}
+\qa{What does the ablation show?}{Each check is needed: removing one drops accuracy to 85.7\%.}
+\qa{How are tokens measured?}{Characters / 4.}
+\qa{How does \texttt{ablate} work?}{It removes one check's result and re-runs \texttt{decide} on the same evidence.}
+\qa{Which script writes the tables?}{\f{analyze.py}, into \f{paper/generated/}.}
+\qa{Why is RQ2 noisy?}{18 findings: one finding is 5.6 points.}
+\end{enumerate}
+\end{viva}
+
+%======================================================================
+\chapter{Glossary and appendices}
+\section{Glossary}
+\begin{longtable}{p{3.4cm}p{12.4cm}}
+\toprule
+\textbf{Term} & \textbf{Plain meaning}\\
+\midrule
+Ablation & Remove one part and measure the change.\\
+API & A fixed way for programs to ask each other for things.\\
+Assert & A line in a test that says ``this must be true''.\\
+AST & Code turned into a tree of parts that a program can read.\\
+Bandit & A Python security linter used in C6.\\
+Base / head & Target branch / PR branch.\\
+BIDI & Unicode characters that reverse text direction; can hide code.\\
+Branch & A separate line of work in git.\\
+Caddy & Web server that does HTTPS automatically.\\
+Cache & Stored past answers, reused.\\
+CD & Continuous deployment: automatic release to the server (not yet in our repo).\\
+CI & Robot that builds and tests every push.\\
+Commit & A saved snapshot in git.\\
+Container & A program packed with its needs; shares the host kernel.\\
+CSRF & A trick where another site makes your browser send a request.\\
+CWE & A standard ID for a type of weakness (for example CWE-89 SQL injection).\\
+Diff & The changed lines.\\
+Docker & Tool to build and run containers.\\
+EC2 & Amazon's rented virtual computers.\\
+Elastic IP & A fixed public address on AWS.\\
+Ensemble & Several models judging the same thing.\\
+Env variable & A setting given to a program at start; holds secrets.\\
+F1 & One number combining precision and recall.\\
+FAR & False-accept rate: share of bad PRs accepted.\\
+Fernet & A simple symmetric encryption scheme (used for stored keys).\\
+Foreman & The model that settles disputed jury items.\\
+gVisor (runsc) & A user-space kernel that guards system calls.\\
+HSTS & Header telling browsers to always use HTTPS.\\
+HTTPS / TLS & Encrypted HTTP.\\
+Jury & Small models that label security findings real or false.\\
+JUnit XML & Machine-readable test result format.\\
+Kata & Runs containers inside microVMs.\\
+KVM & Linux feature for fast VMs (\f{/dev/kvm}).\\
+LLM & Large language model.\\
+Merge base & Newest commit shared by base and head.\\
+microVM & A tiny, fast VM.\\
+OAuth & Sign-in that gives a limited token, not a password.\\
+OSV & Open database of known vulnerable packages (osv.dev).\\
+Precision & Of flagged items, share truly bad.\\
+Prompt injection & Data that tries to give orders to an AI.\\
+PR & Pull request: ask to merge a branch.\\
+pytest & Python test runner.\\
+Recall & Of truly bad items, share flagged.\\
+Regression & Something that used to work and now breaks.\\
+runc & Docker's default container runtime.\\
+SARIF & Standard format for code-scanning results.\\
+SSE & Server-sent events: the server pushes live lines to the browser.\\
+sslip.io & Free DNS that maps a name containing an IP to that IP.\\
+Supply-chain attack & Bad code hidden in something you trust.\\
+systemd & Linux service manager.\\
+Taint tracking & Following user input to a dangerous function.\\
+Token & A piece of text (about 4 characters) for an LLM.\\
+Typosquat & A package named like a popular one with a typo.\\
+Vacuous test & A test that passes with or without the fix.\\
+Verdict & Receipts' final label for a PR.\\
+VM & A full pretend computer with its own kernel.\\
+Worktree & A second checkout of the same repo in another folder.\\
+YAML & Simple text format for lists and settings.\\
+\bottomrule
+\end{longtable}
+
+\section{Appendix A: paper vs code}
+\begin{longtable}{p{3cm}p{6cm}p{6.6cm}}
+\toprule
+\textbf{Topic} & \textbf{Paper says} & \textbf{Code does}\\
+\midrule
+Jury scope & Findings of C6--C8 & Only C6 and C7 (\f{irtg/web/jury.py} line 101; \f{irtg/web/jobs.py} line 220)\\
+C2 & Full test suite on b and h & Up to 10 related files, 300 s (\f{regression.py})\\
+Jury cache & Hash of code and prompt & \texttt{sha256("code|text")[:20]}, finding code + matched line\\
+Juror reply & Numbered list & JSON array (\texttt{SYSTEM}, \texttt{\_parse})\\
+Disputed set & Split items & Split items and items a juror did not answer\\
+Foreman model & Experiments: gemini-3.1-flash-lite & Product default \texttt{gemini-3.5-flash}\\
+Risk formula & Per finding, no level or commit condition & Adds C8 level multiplier, $\ge 3$ prior commits, sum, cap 100 (\f{intel.py})\\
+C6 vs C8 & C6 Python, C8 other languages & C8 also has \f{python.yml}\\
+Clamp example & Negative bounds & Benchmark: missing upper bound\\
+Test count & Old guide: 399 & 440 collected today\\
+\bottomrule
+\end{longtable}
+
+\section{Appendix B: facts not confirmed in the repo}
+\begin{enumerate}
+\item AWS region of the live server.
+\item Actual instance type (DEPLOY.md recommends t3.large; t3.medium ``enough for a demo'').
+\item Live Ubuntu version (script supports 22.04/24.04).
+\item That the live host has no \f{/dev/kvm}.
+\item Live value of \texttt{IRTG\_SANDBOX\_RUNTIME} (DEPLOY.md: \texttt{runsc}).
+\item The git-bundle + copy + fetch + restart deploy procedure (not scripted).
+\item Live sandbox self-test results.
+\item The reason there is no C5.
+\item Whether the live URL works today.
+\item That C8 taint tracking does not cross files (from the older guide, not re-read).
+\end{enumerate}
+
+\end{document}
