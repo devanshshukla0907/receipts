@@ -28,6 +28,10 @@ from irtg.receipts.security.taint import specs
     ("C6.B108", None, "path_file"),
     ("C8.java.crypto.weak-cipher", "CWE-327", "crypto"),
     ("C6.Bxyz", None, "other"),
+    ("C8.generic.ci.secrets-inherit", "CWE-266", "ci_cd"),
+    ("C8.generic.agent.ignore-instructions", "CWE-1427", "hidden_code"),
+    ("C8.generic.agent.mcp-shell-command", "CWE-78", "hidden_code"),
+    ("C8.generic.ci.github-env-injection", "CWE-74", "ci_cd"),
 ])
 def test_known_codes(code: str, cwe: str | None, key: str) -> None:
     assert categorize(code, cwe).key == key
@@ -35,7 +39,7 @@ def test_known_codes(code: str, cwe: str | None, key: str) -> None:
 
 def test_every_rule_in_the_library_has_a_real_category() -> None:
     rules = rulepack.load()
-    assert len(rules) >= 156
+    assert len(rules) >= 177
     uncategorised = [r.id for r in rules if categorize(f"C8.{r.id}", r.cwe).key == "other"]
     assert uncategorised == [], f"add these to categories.py: {uncategorised}"
 

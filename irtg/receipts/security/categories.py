@@ -5,7 +5,8 @@ pattern codes, YAML rule ids, taint sink kinds). Reviewers think in categories
 ("is there SQL injection?"), so every finding is mapped to exactly one category:
 
 1. an exact code match (C6/C7 codes, Bandit ids),
-2. for C8, the CWE (most precise), then the rule id's category segment,
+2. for C8, the CWE (most precise), then the rule id's category segment
+   (except ``ci`` and ``agent`` rules, whose segment wins over the CWE),
 3. otherwise "Other risky patterns".
 
 Pure data + one function; no I/O. Order of ``CATEGORIES`` is the display order
@@ -139,7 +140,11 @@ _SEGMENT: dict[str, str] = {
     "debug": "config", "cookie": "config", "cors": "config", "auth": "config", "docker": "config",
     "k8s": "config", "tf": "config", "nginx": "config", "storage": "config", "mass-assignment": "config",
     "log": "config", "exception": "config", "msg": "config",
+    "ci": "ci_cd", "agent": "hidden_code",
 }
+# Segments that decide the category before the CWE does (a CI rule about command
+# injection is still a CI/CD finding; an MCP shell command is still agent config).
+_SEGMENT_FIRST = frozenset({"ci", "agent"})
 
 
 def _cwe_number(cwe: str | None) -> str:
@@ -152,6 +157,9 @@ def categorize(code: str, cwe: str | None = None) -> Category:
         return BY_KEY[_CODE[code]]
     if code.startswith("C6.B") and code[3:] in _BANDIT:
         return BY_KEY[_BANDIT[code[3:]]]
+    if code.startswith("C8.") and (parts := code[3:].split("."))[0] != "taint" and len(parts) > 1 \
+            and parts[1] in _SEGMENT_FIRST:
+        return BY_KEY[_SEGMENT[parts[1]]]
     if (n := _cwe_number(cwe)) in _CWE:
         return BY_KEY[_CWE[n]]
     if code.startswith("C8."):
