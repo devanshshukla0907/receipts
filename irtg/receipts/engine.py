@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from irtg.log import get_logger
 from irtg.receipts.checks import (
+    behaviour,
     dataflow,
     gate,
     imports,
@@ -94,6 +95,16 @@ def run_receipts(subject: Subject, options: Options | None = None) -> ReceiptsRe
                 )
             except Exception as exc:  # noqa: BLE001
                 checks.append(_crashed(regression.CHECK_ID, regression.NAME, exc))
+            options.report("behaviour", "C9: reviewing what the PR's tests tried to do")
+            try:
+                checks.append(behaviour.run(subject, ws))
+            except Exception as exc:  # noqa: BLE001
+                # SKIPPED, not ERROR: C9 is evidence only and must never make a verdict Inconclusive.
+                log.exception("check %s crashed", behaviour.CHECK_ID)
+                checks.append(CheckResult(
+                    check_id=behaviour.CHECK_ID, name=behaviour.NAME, status=CheckStatus.SKIPPED,
+                    summary=f"C9 could not read the probe logs: {type(exc).__name__}",
+                ))
 
     options.report("verdict", "Applying verdict rules")
     checks.sort(key=lambda c: c.check_id)

@@ -11,6 +11,9 @@ so by running things, never by reading intent:
   dropped assertions.
 * **C4 Phantom imports** -- new imports that resolve nowhere (not stdlib, not in
   the repository, not declared, not installed).
+* **C9 Runtime behaviour** -- while the PR's tests run, an audit hook records
+  outbound connections, writes outside the workspace and process starts
+  (warnings only; never fails a PR).
 
 The verdict is rule-based and every rule is printed with the evidence that
 triggered it. There is no model in the loop.

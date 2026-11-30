@@ -51,7 +51,9 @@ RULES: tuple[Rule, ...] = (
         Verdict.VERIFIED_WITH_WARNINGS,
         "As rule 4, but tests were weakened (C3), a dependency is undeclared (C4), the "
         "PR tests only fail at import time without the fix (C1), or a risky security or "
-        "supply-chain pattern, rule match or data-flow path needs a human look (C6, C7, C8).",
+        "supply-chain pattern, rule match or data-flow path needs a human look (C6, C7, C8), "
+        "or the PR's tests reached for the network, wrote outside the workspace or started a "
+        "shell or network tool (C9).",
     ),
     Rule(
         6,

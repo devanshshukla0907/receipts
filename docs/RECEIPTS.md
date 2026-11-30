@@ -8,6 +8,7 @@ Receipts tells a maintainer whether a pull request's fix is real, by running thi
 | **C2 Regression** | Runs existing tests that import the changed modules, on the merge-base and on the PR, one file at a time within a time budget. Flags pass → fail only. | Contradicted |
 | **C3 Weakening** | AST-diffs modified test files: deleted tests, added skip/xfail, fewer assertions. | Warnings |
 | **C4 Imports** | Every import on an added line must resolve: stdlib, repo, declared deps, or installed (then flagged as undeclared). | Contradicted (phantom) / warnings |
+| **C9 Runtime behaviour** | While the PR's tests run (head and reverted trees), a Python audit hook records connections to non-loopback hosts, writes outside the workspace and temp dir, and process starts. | Warnings only (never Contradicted or Inconclusive) |
 
 No model is involved in any verdict. `receipts explain` prints the rules.
 
@@ -19,7 +20,7 @@ No model is involved in any verdict. `receipts explain` prints the rules.
 | 2 | Inconclusive | Infrastructure stopped a needed check (timeout, missing deps, docker down) | 0 (3 with `--fail-on inconclusive`) |
 | 3 | Contradicted | C2 regression, PR test fails on head, or phantom import | **1** |
 | 4 | Verified | A PR test fails without the fix, passes with it; nothing contradicts | 0 |
-| 5 | Verified (with warnings) | As 4, plus weakening, undeclared deps, import-level-only evidence, or partial C2 | 0 |
+| 5 | Verified (with warnings) | As 4, plus weakening, undeclared deps, import-level-only evidence, partial C2, or C9 saw network use, outside writes or a shell/network tool | 0 |
 | 6 | Unproven | Source changed, but no PR test fails without the fix | 0 (2 with `--fail-on unproven`) |
 | 7 | Not applicable | Test-only change with nothing contradicting it | 0 |
 
@@ -105,7 +106,41 @@ directory while no run is active.
 Finding codes are stable: `C1.revealing`, `C1.vacuous`, `C1.import_level`,
 `C1.no_tests`, `C1.fails_on_head`, `C2.regression`, `C2.partial`,
 `C3.file_deleted`, `C3.test_removed`, `C3.skip_added`, `C3.assert_removed`,
-`C4.phantom`, `C4.undeclared`, `C4.optional`.
+`C4.phantom`, `C4.undeclared`, `C4.optional`, `C9.network`, `C9.write_outside`,
+`C9.process`.
+
+## C9: what the PR's tests tried to do
+
+Every pytest run on the `head` and `reverted` trees loads a small stdlib-only
+plugin with `-p receipts_probe` (`irtg/receipts/probe/receipts_probe.py`). The
+plugin installs a PEP 578 audit hook (`sys.addaudithook`) before any conftest is
+imported and appends one JSON line per event to `.receipts/<tag>.probe.jsonl`:
+
+- `socket.connect` / `socket.sendto` to a host that is not loopback -> `C9.network` (warning);
+- `open` for writing outside the worktree, the workspace root, the temp dir and
+  the null device -> `C9.write_outside` (warning);
+- `subprocess.Popen`, `os.system`, `os.exec*`, `os.posix_spawn`, `os.spawn*`,
+  `os.startfile` -> `C9.process`: a warning for shells and network tools
+  (`sh`, `bash`, `cmd`, `powershell`, `curl`, `wget`, `nc`, `ssh`, ...), info otherwise.
+
+Each finding's `detail` is JSON with the target, the test node id, the
+`file:line` in the PR that caused it, the tree and a repeat count. Runs on the
+`base` tree are ignored (that is code the maintainers already accepted).
+The probe runs with the `subprocess` and `sandbox` backends; with `sandbox` the
+plugin is mounted read-only at `/probe` and the log is written to `/out`.
+
+Why warnings only: a test that touches the network may be sloppy rather than
+hostile, so C9 never fails a PR. A warning turns Verified into Verified (with
+warnings) through rule 5; a clean PR produces no warnings and keeps its verdict.
+If C9 itself breaks, it reports SKIPPED, never ERROR.
+
+**Limits.** The hook sees Python-level events only: native extensions, `ctypes`
+calls and non-Python child processes are not traced (a child is recorded when it
+starts, but not followed). Hostile test code can tamper with the probe's
+in-process state (for example its log descriptor) before an event is logged; it
+cannot remove an audit hook. The `docker` backend is not instrumented (C9 is
+SKIPPED). In the sandbox the network is off, so a recorded connect is an attempt,
+not a successful connection. Events are capped at 500 per run and findings at 50.
 
 Python API:
 
@@ -120,9 +155,10 @@ print(report.verdict, report.rule.reason)
 ```
 subject.py   git merge-base, diff (--no-renames), PR test ids from the head AST
 claims.py    "Fixes #N" / conventional type  (display only)
-runner.py    Workspace: head / reverted / base worktrees; pytest + JUnit XML
+runner.py    Workspace: head / reverted / base worktrees; pytest + JUnit XML + probe logs
 junit.py     node id <-> JUnit mapping, per-test outcomes
-checks/      gate (C1), regression (C2), weakening (C3), imports (C4)
+probe/       receipts_probe pytest plugin: audit hook that logs network/write/process events
+checks/      gate (C1), regression (C2), weakening (C3), imports (C4), behaviour (C9)
 verdict.py   ordered RULES, decide(), exit_code()
 engine.py    run_receipts(): static checks, then execution checks, then verdict
 render.py    markdown (escaped), terminal, JSON

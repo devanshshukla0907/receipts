@@ -42,6 +42,7 @@ STEPS = [
     ("env", "Test environment"),
     ("gate", "C1 Gate"),
     ("regression", "C2 Regression"),
+    ("behaviour", "C9 Behaviour"),
     ("verdict", "Verdict"),
     ("gentests", "AI tests"),
     ("jury", "Security jury"),

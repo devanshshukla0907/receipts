@@ -17,7 +17,7 @@
 >
 > **Preparing for the evaluation? Read in this order:**
 > 1. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit, and where each feature is coded
-> 2. [docs/RECEIPTS.md](docs/RECEIPTS.md): checks C1-C8 and the verdict rules
+> 2. [docs/RECEIPTS.md](docs/RECEIPTS.md): checks C1-C9 and the verdict rules
 > 3. [docs/DEPLOY.md](docs/DEPLOY.md): the hosted service (EC2, GitHub sign-in, sandbox, AI options)
 > 4. Code map: `irtg/receipts/` (engine, checks, sandbox, security rules + taint) ·
 >    `irtg/web/` (FastAPI app, jobs, AI, jury, accounts) · `tests/` (run `pytest`)

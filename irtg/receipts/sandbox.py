@@ -229,8 +229,13 @@ def ensure_env(src_tree: Path, slug: str, key: str,
 
 
 def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | None, timeout: int,
-                       report_rel: str, extra_args: Sequence[str] = ()) -> ExecutionResult:
-    """Run pytest on a read-only copy of `tree`, offline, unprivileged. JUnit lands in tree/report_rel."""
+                       report_rel: str, extra_args: Sequence[str] = (),
+                       probe_log: Path | None = None) -> ExecutionResult:
+    """Run pytest on a read-only copy of `tree`, offline, unprivileged. JUnit lands in tree/report_rel.
+
+    With `probe_log`, the C9 probe plugin is mounted read-only at /probe and its
+    event log (written to /out) is copied to `probe_log` after the run.
+    """
     exe = _docker()
     if not exe:
         return ExecutionResult(status=ExecStatus.ERROR, failure_signature="docker not found",
@@ -240,7 +245,17 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
     name = f"receipts-run-{uuid.uuid4().hex[:10]}"
     python = "/venv/bin/python" if env_volume else "python"
     junit = "/out/report.xml"
-    args = [*_BASE_ARGS, *[a for a in extra_args if not a.startswith("--junitxml")],
+    probe_args: list[str] = []
+    probe_mount: list[str] = []
+    python_path = "PYTHONPATH=/work/src:/work"
+    if probe_log is not None:
+        from irtg.receipts.probe import ALLOW_ENV, LOG_ENV, PLUGIN, PROBE_DIR
+
+        probe_args = ["-p", PLUGIN]
+        probe_mount = ["-v", f"{PROBE_DIR}:/probe:ro", "-e", f"{LOG_ENV}=/out/probe.jsonl",
+                       "-e", f"{ALLOW_ENV}=/work:/tmp:/out"]
+        python_path += ":/probe"
+    args = [*_BASE_ARGS, *[a for a in extra_args if not a.startswith("--junitxml")], *probe_args,
             f"--junitxml={junit}", *targets]
     inner = ("cp -a /src/. /work/ 2>/dev/null; cd /work && exec " + python + " -m pytest "
              + " ".join(_q(a) for a in args))
@@ -250,9 +265,9 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
            "--user", f"{UID}:{UID}", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
            "--pids-limit", "256", "--memory", "2g", "--memory-swap", "2g", "--cpus", "2",
            "-v", f"{tree}:/src:ro", "-v", f"{out_dir}:/out:rw",
-           *(["-v", f"{env_volume}:/venv:ro"] if env_volume else []),
+           *(["-v", f"{env_volume}:/venv:ro"] if env_volume else []), *probe_mount,
            "-e", "HOME=/tmp", "-e", "PYTHONHASHSEED=0", "-e", "PYTHONDONTWRITEBYTECODE=1",
-           "-e", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "-e", "PYTHONPATH=/work/src:/work", "-e", "TZ=UTC",
+           "-e", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "-e", python_path, "-e", "TZ=UTC",
            "-w", "/work", IMAGE, "sh", "-c", inner]
     started = time.perf_counter()
     try:
@@ -260,6 +275,7 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
                               stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         subprocess.run([exe, "rm", "-f", name], capture_output=True, check=False, timeout=30)
+        _copy_probe_log(out_dir, probe_log)
         shutil.rmtree(out_dir, ignore_errors=True)
         return ExecutionResult(status=ExecStatus.TIMEOUT, duration_seconds=round(time.perf_counter() - started, 3),
                                failure_signature=f"sandbox timeout after {timeout}s (container removed)",
@@ -270,6 +286,7 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
     dest.parent.mkdir(parents=True, exist_ok=True)
     if (out_dir / "report.xml").exists():
         shutil.copyfile(out_dir / "report.xml", dest)
+    _copy_probe_log(out_dir, probe_log)
     shutil.rmtree(out_dir, ignore_errors=True)
     if proc.returncode == 125 or "Error response from daemon" in stderr:
         return ExecutionResult(status=ExecStatus.ERROR, exit_code=proc.returncode,
@@ -284,6 +301,13 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
                            stdout_tail=stdout[-4000:], stderr_tail=stderr[-4000:],
                            failure_signature=failure_signature(combined) if not status.is_pass else "",
                            backend="sandbox")
+
+
+def _copy_probe_log(out_dir: Path, probe_log: Path | None) -> None:
+    src = out_dir / "probe.jsonl"
+    if probe_log is not None and src.exists():
+        probe_log.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, probe_log)
 
 
 def _make_out_dir() -> Path:

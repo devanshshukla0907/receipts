@@ -150,7 +150,7 @@ function codeBlock(snippet) {
 }
 
 const CHECK_SHORT = { C1: "Fix is proven", C2: "No regressions", C3: "Tests not weakened", C4: "Imports exist",
-  C6: "Vulns & secrets", C7: "Supply chain", C8: "Code analysis" };
+  C6: "Vulns & secrets", C7: "Supply chain", C8: "Code analysis", C9: "Runtime behaviour" };
 const STATUS_WORD = { pass: "Pass", warn: "Warning", fail: "Fail", unproven: "Unproven", error: "Error", skipped: "Skipped" };
 
 // "C:\Users\me\AppData\Local\Temp\x\calc" -> "…\x\calc"
