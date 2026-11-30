@@ -1,6 +1,14 @@
-# IRTG's own test suite. Runs entirely offline: recorded completions for the
-# generative role, the labelled heuristic fallback for the decision role, and real
-# git worktrees for the sandbox. No API keys, no network.
+# IRTG's own CI/CD pipeline. The test job runs entirely offline: recorded completions
+# for the generative role, the labelled heuristic fallback for the decision role, and
+# real git worktrees for the sandbox. No API keys, no network.
+#
+# Jobs: test (lint + pytest matrix) -> docker (build, smoke test, Trivy image scan,
+# CycloneDX SBOM) and audit (pip-audit + Trivy filesystem scan) -> deploy (manual,
+# main only, needs secrets). See docs/DEPLOY.md section 8.
+#
+# Every action is pinned to a full commit SHA; the comment gives the release tag.
+# trivy-action is pinned to 0.35.0, the release the March 2026 tag-hijack advisory
+# (GHSA-69fq-xp46-6x23) lists as safe, and the Trivy binary to v0.69.3.
 name: CI
 
 on:
@@ -8,6 +16,18 @@ on:
     branches: [main, master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy to the production server after the checks pass (main only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -19,9 +39,11 @@ jobs:
         python-version: ["3.11", "3.12"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -52,10 +74,142 @@ jobs:
           receipts explain
 
   docker:
+    needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
       - name: Build image
-        run: docker build -t receipts:ci .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: receipts:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Smoke test image
         run: docker run --rm receipts:ci explain
+
+      # Report-only: base-image CVEs show up in the log but do not turn main red.
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          version: v0.69.3
+          scan-type: image
+          image-ref: receipts:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          version: v0.69.3
+          scan-type: image
+          image-ref: receipts:ci
+          format: cyclonedx
+          output: sbom.cdx.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+          python -m pip install pip-audit
+
+      # Report-only for now: the current dependency set has known advisories
+      # (see docs/DEPLOY.md section 8). Drop continue-on-error once they are fixed.
+      - name: pip-audit (installed environment)
+        continue-on-error: true
+        run: pip-audit --progress-spinner off --desc
+
+      - name: Trivy filesystem scan (dependency manifests)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          version: v0.69.3
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+  deploy:
+    needs: [test, docker, audit]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Check deploy secrets
+        id: secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_USER" ] && [ -n "$DEPLOY_SSH_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Deploy skipped: set DEPLOY_HOST, DEPLOY_USER and DEPLOY_SSH_KEY in the production environment."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up SSH
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      # Same update the setup script performs (docs/DEPLOY.md sections 3 and 7).
+      - name: Update the server
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" bash -se <<'EOF'
+          set -euo pipefail
+          sudo -u receipts git -C /opt/receipts/app fetch --depth 1 origin main
+          sudo -u receipts git -C /opt/receipts/app reset --hard FETCH_HEAD
+          sudo -u receipts /opt/receipts/venv/bin/pip install -e /opt/receipts/app
+          sudo systemctl restart receipts
+          systemctl is-active receipts
+          EOF
+
+      - name: Remove SSH key
+        if: always() && steps.secrets.outputs.configured == 'true'
+        run: rm -f ~/.ssh/id_ed25519
