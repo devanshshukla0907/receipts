@@ -16,18 +16,19 @@ patch can fail or apply fuzzily when hunks overlap.
 
 from __future__ import annotations
 
+import os
 import shutil
-import tempfile
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from irtg.config import get_settings
-from irtg.execution.pytest_runner import run_pytest, run_pytest_docker
+from irtg.execution.pytest_runner import base_env, run_pytest, run_pytest_docker
 from irtg.log import get_logger
 from irtg.models import ExecStatus, ExecutionResult
 from irtg.receipts.junit import JUnitCase, outcomes_for, parse_junit
 from irtg.receipts.models import TestOutcome
+from irtg.receipts.probe import ALLOW_ENV, LOG_ENV, PLUGIN, PROBE_DIR
 from irtg.receipts.subject import Subject
 from irtg.vcs import add_worktree, git, remove_worktree
 
@@ -45,6 +46,7 @@ class RunConfig:
     python: str | None = None            # interpreter for the subprocess backend
     keep: bool = False                   # keep worktrees for debugging
     sandbox_env: str | None = None       # Docker volume with dependencies (backend "sandbox")
+    probe: bool = True                   # record network/write/process events for C9
 
 
 @dataclass(slots=True)
@@ -84,9 +86,13 @@ class Workspace:
     config: RunConfig = field(default_factory=RunConfig)
     root: Path = field(init=False)
     _trees: dict[str, Path] = field(default_factory=dict, init=False)
+    #: One record per test run for C9: (tree label, report tag, probe log; None = not instrumented).
+    probe_logs: list[tuple[str, str, Path | None]] = field(default_factory=list, init=False)
 
     def __post_init__(self) -> None:
-        self.root = Path(tempfile.gettempdir()) / "receipts-worktrees" / uuid.uuid4().hex[:12]
+        # Under IRTG_WORKTREE_DIR (a real path), not the process temp dir: with a private /tmp
+        # (systemd PrivateTmp) the Docker daemon cannot see worktrees that are bind-mounted into sandboxes.
+        self.root = Path(get_settings().worktree_dir) / "receipts-worktrees" / uuid.uuid4().hex[:12]
 
     # ------------------------------------------------------------- trees
     def tree(self, label: str) -> Path:
@@ -139,11 +145,16 @@ class Workspace:
         # --rootdir pins node ids to repo-relative paths; without it pytest picks
         # the common ancestor of the targets when the repo has no ini file.
         extra = ["--rootdir=.", f"--junitxml={report_rel}", "-o", "junit_family=xunit2"]
+        probe_log: Path | None = None
+        if self.config.probe and self.config.backend != "docker":
+            probe_log = tree / REPORT_DIR / f"{tag}.probe.jsonl"
+            probe_log.unlink(missing_ok=True)
         if self.config.backend == "sandbox":
             from irtg.receipts.sandbox import run_pytest_sandbox
 
             result = run_pytest_sandbox(tree, targets, env_volume=self.config.sandbox_env,
-                                        timeout=timeout, report_rel=report_rel, extra_args=extra)
+                                        timeout=timeout, report_rel=report_rel, extra_args=extra,
+                                        probe_log=probe_log)
         elif self.config.backend == "docker":
             settings = get_settings()
             result = run_pytest_docker(
@@ -154,13 +165,24 @@ class Workspace:
                 image=settings.sandbox_image,
             )
         else:
+            env_extra = None
+            if probe_log is not None:
+                extra += ["-p", PLUGIN]
+                env_extra = {
+                    "PYTHONPATH": base_env(tree)["PYTHONPATH"] + os.pathsep + str(PROBE_DIR),
+                    LOG_ENV: str(probe_log),
+                    ALLOW_ENV: os.pathsep.join([str(tree), str(self.root)]),
+                }
             result = run_pytest(
                 tree,
                 targets,
                 timeout=timeout,
                 python=self.config.python,
                 extra_args=extra,
+                env_extra=env_extra,
             )
+        if self.config.probe:
+            self.probe_logs.append((label, tag, probe_log))
         run = TestRun(label=label, result=result, cases=parse_junit(report))
         log.info(
             "%s run on %s: %s (%d cases, %.1fs)",

@@ -42,6 +42,7 @@ STEPS = [
     ("env", "Test environment"),
     ("gate", "C1 Gate"),
     ("regression", "C2 Regression"),
+    ("behaviour", "C9 Behaviour"),
     ("verdict", "Verdict"),
     ("gentests", "AI tests"),
     ("jury", "Security jury"),
@@ -236,6 +237,8 @@ class JobManager:
             self.event(aid, "cancelled", "Cancelled.", "warn")
         except (GitHubError, SubjectError) as exc:
             hint = getattr(exc, "hint", "")
+            if getattr(exc, "status", None) == 401 and row.get("owner"):
+                hint = "Your GitHub sign-in has expired or was revoked: sign out and sign in with GitHub again."
             self._fail(aid, f"{exc}" + (f" {hint}" if hint else ""))
         except Exception as exc:  # noqa: BLE001 - surfaced to the user, logged in full
             log.exception("analysis %s crashed", aid)
@@ -248,8 +251,10 @@ class JobManager:
         from irtg.vcs import add_worktree, remove_worktree
         from irtg.web.envs import env_key
 
-        self._step(aid, "env", "Sandbox mode: PR code will run in an isolated container "
-                   "(no network, read-only source, non-root, resource limits)")
+        iso = sandbox.isolation()
+        self._step(aid, "env", f"Sandbox mode: PR code runs isolated, {iso['label']} [runtime {iso['runtime']}]; "
+                   "no network, read-only source, non-root, resource limits")
+        meta["isolation"] = iso
         commit = subject.merge_base if settings["install_from"] == "base" else subject.head_sha
         if not settings["install_deps"]:
             sandbox.ensure_image(lambda lvl, msg: self.event(aid, "env", msg, lvl))
@@ -283,7 +288,19 @@ class JobManager:
                    + (" (authenticated)" if token else " (anonymous: public repos only)"))
         gh = GitHub(token)
         try:
-            pr = gh.pull(ref, int(row["pr_number"]))
+            try:
+                pr = gh.pull(ref, int(row["pr_number"]))
+            except GitHubError as exc:
+                if exc.status != 401 or not token:
+                    raise
+                # Stored sign-in revoked or expired: public repositories still work without it.
+                self.event(aid, "fetch", "Your GitHub sign-in is no longer valid; continuing without it "
+                           "(public repositories only). Sign out and in again to restore private access.",
+                           "warn")
+                gh.close()
+                token = None
+                gh = GitHub(None)
+                pr = gh.pull(ref, int(row["pr_number"]))
         finally:
             gh.close()
         meta["pr"] = {k: pr[k] for k in ("additions", "deletions", "changed_files", "commits",
@@ -367,7 +384,7 @@ class JobManager:
         if not report:
             raise ValueError("no report yet")
         try:
-            res = intel.enrich(report)
+            res = intel.enrich(report, blob_base=_blob_base(row, report))
         except Exception as exc:  # noqa: BLE001
             log.exception("intel failed for %s", aid)
             self.event(aid, "jury", f"Risk scoring failed: {exc}", "warn")
@@ -436,6 +453,15 @@ class JobManager:
             self.event(aid, "ai", reason, "warn")
         self.store.update_analysis(aid, ai=_json(payload))
         return payload
+
+
+def _blob_base(row: dict[str, Any], report: dict[str, Any]) -> str | None:
+    """GitHub permalink base pinned to the analysed commit (None for local repositories)."""
+    from irtg.receipts.evidence import blob_url
+
+    if row.get("source") != "github":
+        return None
+    return blob_url(row.get("repo"), (report.get("subject") or {}).get("head_sha"))
 
 
 def _json(value: Any) -> str:

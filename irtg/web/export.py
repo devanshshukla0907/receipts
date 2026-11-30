@@ -34,6 +34,45 @@ def log_text(row: dict[str, Any], events: list[dict[str, Any]]) -> str:
     return "\n".join(head + body) + "\n"
 
 
+def _where(it: dict[str, Any]) -> str:
+    text = E(f"{it.get('path') or ''}{':' + str(it['line']) if it.get('line') else ''}")
+    return f'<a href="{E(it["link"])}"><code>{text}</code></a>' if it.get("link") else f"<code>{text}</code>"
+
+
+def _security_html(ev: dict[str, Any]) -> list[str]:
+    """Security risks grouped by category; each one shows the code it points at."""
+    if not ev.get("total"):
+        return []
+    out = [f"<h2>Security risks by category</h2><p><span class='badge'>{ev['total']} risk(s): "
+           f"{ev['errors']} blocking, {ev['warnings']} to review</span></p>"
+           "<table><tr><th>Category</th><th>Blocking</th><th>To review</th></tr>"]
+    out += [f"<tr><td><a href='#cat-{E(g['key'])}'>{E(g['label'])}</a></td><td>{g['errors']}</td>"
+            f"<td>{g['warnings']}</td></tr>" for g in ev["categories"]]
+    out.append("</table>")
+    for g in ev["categories"]:
+        out.append(f"<h3 id='cat-{E(g['key'])}'>{E(g['label'])} ({g['count']})</h3>"
+                   f"<p class='muted'>{E(g['description'])}</p>")
+        for it in g["items"]:
+            sev = "<span class='bad'>BLOCKING</span>" if it["severity"] == "error" else "<b>review</b>"
+            tags = " ".join(f"<code>{E(c)}</code>" for c in it["codes"]) + (f" {E(it['cwe'])}" if it["cwe"] else "")
+            out.append(f"<div class='risk'><p>{sev} {_where(it)} {tags}<br>{E(it['message'])}</p>")
+            if it["snippet"]:
+                rows = "\n".join(
+                    f"<span class='{'hit' if s['hit'] else ''}'>{s['n']:>4}{'&gt;' if s['hit'] else ' '} "
+                    f"{E(s['code'])}</span>" for s in it["snippet"])
+                out.append(f"<pre class='code'>{rows}</pre>")
+            if it["trace"]:
+                steps = " → ".join(f"line {t['line']}: <code>{E(t['code'].strip())}</code> ({E(t['note'])})"
+                                   for t in it["trace"])
+                out.append(f"<p><b>Data flow:</b> {steps}</p>")
+            if it.get("also"):
+                out.append("<p class='muted'>Also flagged: " + "; ".join(E(a) for a in it["also"]) + "</p>")
+            if it["fix"]:
+                out.append(f"<p><b>Fix:</b> {E(it['fix'])}</p>")
+            out.append("</div>")
+    return out
+
+
 def report_html(row: dict[str, Any], events: list[dict[str, Any]]) -> str:
     rep = row.get("report") or {}
     v = rep.get("verdict")
@@ -50,6 +89,7 @@ th{{background:#0b1020;color:#fff;text-align:left;padding:6px}} td{{border-botto
 code,pre{{font-family:Consolas,monospace;font-size:12.5px}} pre{{background:#0b1020;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap}}
 .muted{{color:#64748b}} .ok{{color:#15803d;font-weight:700}} .bad{{color:#dc2626;font-weight:700}}
 .badge{{display:inline-block;padding:2px 9px;border-radius:9px;background:#eef2ff;font-weight:700}}
+.risk{{border-left:4px solid #d97706;padding:2px 12px;margin:10px 0}} pre.code .hit{{background:#7f1d1d;color:#fff;display:inline-block;min-width:100%}}
 </style></head><body>
 <div class="muted">Receipts report · analysis {E(row['id'])} · generated {_ts(time.time())}</div>
 <h1>{E(row.get('title') or row['repo'])}</h1>
@@ -90,6 +130,7 @@ decided from executed tests, not AI</span><p><b>Why:</b> {E(rep['rule']['reason'
             out.append("</table>")
         if gen.get("code"):
             out.append(f"<pre>{E(gen['code'])}</pre>")
+    out += _security_html(row.get("security") or ((row.get("meta") or {}).get("intel") or {}).get("evidence") or {})
     risk = (row.get("meta") or {}).get("intel") or {}
     decision = (row.get("meta") or {}).get("decision") or {}
     if risk:

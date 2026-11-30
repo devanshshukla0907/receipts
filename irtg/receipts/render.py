@@ -7,6 +7,8 @@ long report never buries the answer.
 
 from __future__ import annotations
 
+import re
+
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
@@ -70,7 +72,63 @@ def _md_escape(text: str) -> str:
     )
 
 
-def to_markdown(report: ReceiptsReport) -> str:
+MAX_MD_RISKS = 40          # keeps a PR comment well under GitHub's 65k-character limit
+
+
+def _fence(code: str, lang: str = "") -> str:
+    """A code fence that PR content cannot close early (longer than any backtick run in it)."""
+    longest = max((len(m) for m in re.findall(r"`+", code)), default=0)
+    ticks = "`" * max(3, longest + 1)
+    return f"{ticks}{lang}\n{code}\n{ticks}"
+
+
+def _lang(path: str | None) -> str:
+    ext = (path or "").rsplit(".", 1)[-1].lower()
+    return {"py": "python", "js": "javascript", "ts": "typescript", "java": "java", "yml": "yaml",
+            "yaml": "yaml", "toml": "toml", "php": "php", "go": "go", "rb": "ruby"}.get(ext, "")
+
+
+def security_markdown(report: ReceiptsReport, *, blob_base: str | None = None) -> list[str]:
+    """'Security risks by category': every finding with its file:line and the code itself."""
+    from irtg.receipts.evidence import security_evidence
+
+    ev = security_evidence(report.model_dump(mode="json"), base=blob_base)
+    if not ev["total"]:
+        return []
+    out = [f"### Security risks by category ({ev['total']}: {ev['errors']} blocking, "
+           f"{ev['warnings']} to review)", "", "| Category | Blocking | To review |", "|---|---|---|"]
+    out += [f"| {g['label']} | {g['errors']} | {g['warnings']} |" for g in ev["categories"]]
+    out.append("")
+    shown = 0
+    for g in ev["categories"]:
+        out += [f"<details{' open' if g['errors'] else ''}><summary><b>{g['label']}</b> ({g['count']})"
+                "</summary>", "", f"_{g['description']}_", ""]
+        for it in g["items"]:
+            if shown >= MAX_MD_RISKS:
+                break
+            shown += 1
+            where = _md_escape(it["path"] or "") + (f":{it['line']}" if it["line"] else "")
+            loc = f"[`{where}`]({it['link']})" if it["link"] else f"`{where}`"
+            tags = " ".join(f"`{c}`" for c in it["codes"]) + (f" {it['cwe']}" if it["cwe"] else "")
+            sev = "**blocking**" if it["severity"] == "error" else "review"
+            out.append(f"- {sev} {loc} {tags}: {_md_escape(it['message'])}")
+            if it["snippet"]:
+                body = "\n".join(f"{s['n']:>4}{'>' if s['hit'] else ' '} {s['code']}" for s in it["snippet"])
+                out += ["", _fence(body, _lang(it["path"])), ""]
+            if it["trace"]:
+                steps = " → ".join(f"line {t['line']} ({_md_escape(t['note'])})" for t in it["trace"])
+                out.append(f"  - Data flow: {steps}")
+            if it["fix"]:
+                out.append(f"  - Fix: {_md_escape(it['fix'])}")
+        out += ["", "</details>", ""]
+    if shown < ev["total"]:
+        out += [f"_{ev['total'] - shown} more risk(s) in the full report._", ""]
+    return out
+
+
+def to_markdown(report: ReceiptsReport, *, blob_base: str | None = None) -> str:
+    """Markdown report. ``blob_base`` (``https://github.com/o/r/blob/<sha>``) turns every
+    security finding's file:line into a permalink."""
     s = report.subject
     lines = [
         COMMENT_MARKER,
@@ -93,6 +151,7 @@ def to_markdown(report: ReceiptsReport) -> str:
     for c in report.checks:
         lines.append(f"| {c.check_id} {c.name} | {_STATUS_TEXT[c.status]} | {_md_escape(c.summary)} |")
     lines.append("")
+    lines += security_markdown(report, blob_base=blob_base)
 
     for c in report.checks:
         if not c.findings and not any(c.outcomes.values()):

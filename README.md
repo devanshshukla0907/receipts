@@ -10,12 +10,14 @@
 >
 > **New here? Start with [SETUP.md](SETUP.md)** (A-to-Z install and run). Web app guide: [docs/WEB_UI.md](docs/WEB_UI.md).
 >
+> **Learning the whole project? Read [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md)** (A to Z: every feature, rule, RAG, jury and agent, with the file where it lives).
+>
 > **Live demo:** https://52-59-83-144.sslip.io (sign in with GitHub) · test PRs:
 > [receipts-playground](https://github.com/23f2000362/receipts-playground/pulls) (15 PRs, one per verdict/security case).
 >
 > **Preparing for the evaluation? Read in this order:**
 > 1. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit, and where each feature is coded
-> 2. [docs/RECEIPTS.md](docs/RECEIPTS.md): checks C1-C8 and the verdict rules
+> 2. [docs/RECEIPTS.md](docs/RECEIPTS.md): checks C1-C9 and the verdict rules
 > 3. [docs/DEPLOY.md](docs/DEPLOY.md): the hosted service (EC2, GitHub sign-in, sandbox, AI options)
 > 4. Code map: `irtg/receipts/` (engine, checks, sandbox, security rules + taint) ·
 >    `irtg/web/` (FastAPI app, jobs, AI, jury, accounts) · `tests/` (run `pytest`)

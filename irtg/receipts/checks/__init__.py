@@ -10,6 +10,7 @@ C4       imports               every new import resolves                      st
 C6       security_scan         Bandit, secrets, OSV dependencies, CI risks    static
 C7       supplychain           backdoors, hidden Unicode, prompt injection    static
 C8       dataflow              rule library + taint analysis (Py/JS/TS/Java)  static
+C9       behaviour             network / writes / processes in PR tests       runs tests
 =======  ====================  =============================================  ===========
 
 Adding a check: create the module, register it in ``irtg.receipts.engine`` and
@@ -17,6 +18,7 @@ decide in ``irtg.receipts.verdict`` which rule its FAIL/WARN feeds.
 """
 
 from irtg.receipts.checks import (
+    behaviour,
     dataflow,
     gate,
     imports,
@@ -26,4 +28,13 @@ from irtg.receipts.checks import (
     weakening,
 )
 
-__all__ = ["dataflow", "gate", "imports", "regression", "security_scan", "supplychain", "weakening"]
+__all__ = [
+    "behaviour",
+    "dataflow",
+    "gate",
+    "imports",
+    "regression",
+    "security_scan",
+    "supplychain",
+    "weakening",
+]

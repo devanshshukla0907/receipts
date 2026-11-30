@@ -134,28 +134,66 @@ function detailNodes(detail) {
 const REVIEW_LABEL = { open: "Open", confirmed: "Confirmed threat", dismissed: "False alarm", accepted_risk: "Accepted risk", fixed: "Fixed" };
 const RISK_CLS = { critical: "v-contradicted", high: "v-contradicted", medium: "v-verified_with_warnings", low: "v-unproven", none: "v-verified" };
 
-function reviewCard(r, onChange) {
-  const note = h("input", { type: "text", placeholder: "Moderator note (optional)", value: r.note || "" });
-  const act = (status) => h("button", { class: `btn small ${status === "confirmed" ? "danger" : ""}`, onclick: async (ev) => busy(ev.currentTarget, async () => {
+// file:line that opens the exact line on GitHub (pinned to the analysed commit). Links are
+// built by the server; we still only accept github.com URLs before using one as an href.
+function codeLink(path, line, link, text) {
+  const label = h("code", {}, text || `${path}${line ? ":" + line : ""}`);
+  return link && link.startsWith("https://github.com/")
+    ? h("a", { href: link, target: "_blank", rel: "noopener noreferrer", title: "Open this line on GitHub" }, label, " ↗")
+    : label;
+}
+
+// Numbered code around a finding; the flagged line is highlighted. Text only (textContent).
+function codeBlock(snippet) {
+  return h("pre", { class: "code-window" }, ...snippet.map(s =>
+    h("span", { class: s.hit ? "ln hit" : "ln" }, h("span", { class: "n" }, String(s.n)), s.code || " ")));
+}
+
+const CHECK_SHORT = { C1: "Fix is proven", C2: "No regressions", C3: "Tests not weakened", C4: "Imports exist",
+  C6: "Vulns & secrets", C7: "Supply chain", C8: "Code analysis", C9: "Runtime behaviour" };
+const STATUS_WORD = { pass: "Pass", warn: "Warning", fail: "Fail", unproven: "Unproven", error: "Error", skipped: "Skipped" };
+
+// "C:\Users\me\AppData\Local\Temp\x\calc" -> "…\x\calc"
+function shortPath(p) {
+  const parts = String(p || "").split(/[\\/]/).filter(Boolean);
+  return parts.length > 2 ? `…/${parts.slice(-2).join("/")}` : String(p || "");
+}
+
+// Scanner messages end in tool jargon; keep the human sentence.
+function plainMessage(m) {
+  return String(m || "").replace(/\s*\([a-z0-9_]+, Bandit \w+ severity\)\s*$/i, "").replace(/\s*\(CWE-\d+\)/, "");
+}
+
+function reviewCard(r, onChange, { compact = false } = {}) {
+  const note = h("input", { type: "text", placeholder: "Note (optional)", value: r.note || "", "aria-label": "Moderator note" });
+  const act = (status) => h("button", { class: `seg ${r.status === status ? "on" : ""} ${status === "confirmed" ? "danger" : ""}`,
+    "aria-pressed": String(r.status === status), onclick: async (ev) => busy(ev.currentTarget, async () => {
     try { const x = await api(`/api/security/reviews/${r.id}`, { method: "POST", body: { status, note: note.value } }); toast(`Marked ${REVIEW_LABEL[status]}.`, "ok"); onChange && onChange(x); } catch (e) { fail(e); }
   }) }, REVIEW_LABEL[status]);
-  const juryCls = { real: "o-failed", false_positive: "o-passed" }[r.jury] || "muted";
-  return h("div", { class: `card sev-card sev-${r.severity}` },
-    h("div", { class: "section-head" },
-      h("div", {}, h("strong", {}, r.code), " ", h("span", { class: "badge" }, r.check_id), " ",
-        h("span", { class: `badge ${r.severity === "error" ? "o-failed" : ""}` }, r.severity === "error" ? "blocking" : "warning"),
-        " ", h("span", { class: "badge" }, `risk ${Math.round(r.points)}`)),
-      h("span", { class: `verdict-pill v-${r.status === "open" ? "queued" : r.status === "confirmed" ? "contradicted" : "verified"}` }, REVIEW_LABEL[r.status])),
-    h("div", {}, r.message),
-    h("div", { class: "muted" }, r.title ? h("a", { href: `/a/${r.analysis_id}` }, `${r.repo}${r.pr_number ? " #" + r.pr_number : ""} · ${r.title}`) : null,
-      r.path ? ` · ${r.path}${r.line ? ":" + r.line : ""}` : ""),
-    r.snippet ? h("pre", { class: "log" }, r.snippet) : null,
-    r.jury ? h("div", {}, "AI jury: ", h("strong", { class: juryCls }, r.jury === "real" ? "likely real" : r.jury === "false_positive" ? "likely false alarm" : r.jury)) : null,
-    (r.incidents || []).length ? h("div", { class: "callout warn" }, h("strong", {}, "Resembles: "),
-      ...r.incidents.map((i, k) => h("span", {}, k ? " · " : "", h("a", { href: i.url, target: "_blank", rel: "noopener" }, i.title), ` (${i.lesson})`))) : null,
-    r.fix ? h("div", { class: "muted" }, h("strong", {}, "Fix: "), r.fix) : null,
-    r.moderator ? h("div", { class: "muted" }, `Decided by ${r.moderator}${r.note ? ": " + r.note : ""}`) : null,
-    h("div", { class: "row wrap" }, note, act("confirmed"), act("dismissed"), act("accepted_risk"), act("fixed"), r.status !== "open" ? act("open") : null));
+  const jury = { real: ["Likely real", "bad"], false_positive: ["Likely false alarm", "ok"], split: ["Jurors split", "warn"] }[r.jury];
+  const statusCls = r.status === "open" ? "v-queued" : r.status === "confirmed" ? "v-contradicted" : "v-verified";
+  return h("div", { class: `review sev-${r.severity}` },
+    h("div", { class: "review-head" },
+      h("div", { class: "review-title" },
+        h("span", { class: `sev ${r.severity}` }, r.severity === "error" ? "Blocking" : "Review"),
+        h("strong", {}, r.category || r.code),
+        h("span", { class: "muted small" }, `risk ${Math.round(r.points)}`)),
+      h("span", { class: `verdict-pill ${statusCls}` }, REVIEW_LABEL[r.status])),
+    h("div", { class: "review-msg" }, plainMessage(r.message)),
+    h("div", { class: "review-where" },
+      r.path ? codeLink(r.path, r.line, r.link) : null,
+      !compact && r.title ? h("a", { class: "muted small", href: `/a/${r.analysis_id}#security` },
+        `in ${r.pr_number ? `${r.repo} #${r.pr_number}` : r.title}`) : null,
+      h("span", { class: "badge" }, r.code),
+      jury ? h("span", { class: `pill-${jury[1]}` }, `AI jury: ${jury[0]}`) : null),
+    !compact && r.snippet ? h("details", { class: "review-code", open: r.severity === "error" }, h("summary", {}, "Show code"),
+      h("pre", { class: "code-window plain" }, r.snippet)) : null,
+    (r.incidents || []).length ? h("div", { class: "review-incident" }, "Resembles ",
+      ...r.incidents.map((i, k) => h("span", {}, k ? ", " : "", h("a", { href: i.url, target: "_blank", rel: "noopener" }, i.title)))) : null,
+    r.fix ? h("div", { class: "fix" }, h("strong", {}, "How to fix: "), r.fix) : null,
+    r.moderator ? h("div", { class: "muted small" }, `Decided by ${r.moderator}${r.note ? ": " + r.note : ""}`) : null,
+    h("div", { class: "review-actions" }, h("div", { class: "segs", role: "group", "aria-label": "Decision" },
+      act("confirmed"), act("dismissed"), act("accepted_risk"), act("fixed"), r.status !== "open" ? act("open") : null), note));
 }
 
 function analysisItem(a) {
@@ -163,7 +201,7 @@ function analysisItem(a) {
     a.source === "github" ? (a.pr_number ? `${a.repo} #${a.pr_number}` : a.repo) : "local",
     a.author ? `@${a.author}` : null, a.mode ? `${a.mode} mode` : null, ago(a.created_at),
   ].filter(Boolean);
-  return h("div", { class: "item" },
+  return h("div", { class: `item vbar-${a.verdict || a.status}` },
     h("a", { class: "t", href: `/a/${a.id}` }, a.title || a.repo),
     h("div", { class: "acts" }, pill(a.verdict, a.status), h("a", { class: "btn small", href: `/a/${a.id}` }, "Open")),
     h("div", { class: "m" }, ...meta.map(m => h("span", {}, m))));
@@ -377,9 +415,11 @@ pages.analysis = async () => {
   const aid = document.body.dataset.aid;
   const order = $$("#stepper li").map(li => li.dataset.step);
   const seen = new Set();
-  let row = null, source = null, lastSeq = 0;
+  let row = null, source = null, lastSeq = 0, progressTouched = false, tabChosen = false;
+  const STEP_LABEL = Object.fromEntries($$("#stepper li").map(li => [li.dataset.step, li.textContent.trim()]));
 
   $("#toggle-log").addEventListener("click", (ev) => {
+    progressTouched = true;
     const log = $("#log"); log.hidden = !log.hidden;
     ev.currentTarget.textContent = log.hidden ? "Show log" : "Hide log";
     ev.currentTarget.setAttribute("aria-expanded", String(!log.hidden));
@@ -412,17 +452,21 @@ pages.analysis = async () => {
   }
   function lastActive() { let last = null; for (const s of order) if (seen.has(s)) last = s; return last; }
 
+  // Primary actions stay visible; everything else lives in a "More" menu.
   function actions() {
-    const box = $("#a-actions");
     const running = ["queued", "running"].includes(row.status);
-    const btns = [];
-    if (running) btns.push(h("button", { class: "btn danger small", onclick: async (ev) => {
-      await busy(ev.currentTarget, async () => { try { await api(`/api/analyses/${aid}/cancel`, { method: "POST" }); toast("Cancelling…", "warn"); } catch (e) { fail(e); } });
-    } }, "Cancel"));
-    else {
-      btns.push(h("button", { class: "btn small", onclick: async (ev) => busy(ev.currentTarget, async () => {
-        try { const a = await api(`/api/analyses/${aid}/rerun`, { method: "POST" }); location.href = a.url; } catch (e) { fail(e); }
-      }) }, "Re-run"));
+    const primary = [], btns = [];
+    if (running) {
+      primary.push(h("button", { class: "btn danger small", onclick: async (ev) => {
+        await busy(ev.currentTarget, async () => { try { await api(`/api/analyses/${aid}/cancel`, { method: "POST" }); toast("Cancelling…", "warn"); } catch (e) { fail(e); } });
+      } }, "Cancel"));
+      return primary;
+    }
+    if (row.report) primary.push(h("a", { class: "btn small primary", href: `/api/analyses/${aid}/report.html` }, "Download report"));
+    primary.push(h("button", { class: "btn small", onclick: async (ev) => busy(ev.currentTarget, async () => {
+      try { const a = await api(`/api/analyses/${aid}/rerun`, { method: "POST" }); location.href = a.url; } catch (e) { fail(e); }
+    }) }, "Re-run"));
+    {
       if (row.report) {
         btns.push(h("button", { class: "btn small", onclick: async (ev) => busy(ev.currentTarget, async () => {
           try { const r = await api(`/api/analyses/${aid}/explain`, { method: "POST" }); row.ai = r; renderAI(); toast(r.ok ? `Explained by ${r.provider}.` : (r.error || "No AI provider answered."), r.ok ? "ok" : "warn"); } catch (e) { fail(e); }
@@ -430,9 +474,9 @@ pages.analysis = async () => {
         btns.push(h("button", { class: "btn small", onclick: async () => {
           try { const res = await api(`/api/analyses/${aid}/markdown`, { raw: true }); await navigator.clipboard.writeText(await res.text()); toast("Markdown copied. Paste it into a PR comment.", "ok"); } catch (e) { fail(e); }
         } }, "Copy markdown"));
-        btns.push(h("a", { class: "btn small primary", href: `/api/analyses/${aid}/report.html` }, "Download report (HTML)"));
-        btns.push(h("a", { class: "btn small", href: `/api/analyses/${aid}/report.json` }, "JSON"));
-        btns.push(h("a", { class: "btn small", href: `/api/analyses/${aid}/log.txt` }, "Log"));
+        btns.push(h("a", { class: "btn small", href: `/api/analyses/${aid}/report.json` }, "Download JSON"));
+        btns.push(h("a", { class: "btn small", href: `/api/analyses/${aid}/sarif` }, "Download SARIF"));
+        btns.push(h("a", { class: "btn small", href: `/api/analyses/${aid}/log.txt` }, "Download log"));
         if (row.mode !== "static") btns.push(h("button", { class: "btn small", onclick: async (ev) => busy(ev.currentTarget, async () => {
           toast("The AI is writing tests; Receipts will run them with and without the change…", "info");
           try { const g = await api(`/api/analyses/${aid}/generate-tests`, { method: "POST" }); row.meta = row.meta || {}; row.meta.generated = g; renderGen(); toast(g.summary || "Done.", g.counts && g.counts.proves_change ? "ok" : "warn"); } catch (e) { fail(e); }
@@ -450,9 +494,14 @@ pages.analysis = async () => {
       btns.push(h("button", { class: "btn danger small", onclick: async () => {
         if (!await confirmDialog("Delete this analysis?", "The report and its log will be removed.", "Delete")) return;
         try { await api(`/api/analyses/${aid}`, { method: "DELETE" }); location.href = "/history"; } catch (e) { fail(e); }
-      } }, "Delete"));
+      } }, "Delete analysis"));
     }
-    box.replaceChildren(...btns);
+    const menu = h("details", { class: "menu" }, h("summary", { class: "btn small" }, "More ▾"),
+      h("div", { class: "menu-list" }, ...btns));
+    // Close the menu after any click inside it, or a click elsewhere.
+    menu.addEventListener("click", (ev) => { if (ev.target.closest(".menu-list .btn")) menu.open = false; });
+    document.addEventListener("click", (ev) => { if (!menu.contains(ev.target)) menu.open = false; });
+    return [...primary, menu];
   }
 
   function header() {
@@ -465,13 +514,33 @@ pages.analysis = async () => {
     bits.push(h("span", { class: "badge" }, `${row.mode} mode`));
     bits.push(h("span", {}, `started ${ago(row.created_at)}`));
     if (row.finished_at) bits.push(h("span", {}, `took ${Math.round(row.finished_at - row.created_at)}s`));
+    const where = row.source === "github" ? h("a", { href: `/r/${row.repo}` }, `${row.repo} #${row.pr_number}`)
+      : h("span", { title: row.repo }, shortPath(row.repo));
     $("#a-head").replaceChildren(
-      h("div", { class: "section-head" },
-        h("div", {}, h("h1", {}, row.title || row.repo),
-          h("div", { class: "muted" }, row.source === "github" ? h("a", { href: `/r/${row.repo}` }, `${row.repo} #${row.pr_number}`) : row.repo)),
-        h("div", { class: "row" }, pill(row.verdict, row.status), row.url ? h("a", { class: "btn ghost small", href: row.url, target: "_blank", rel: "noopener" }, "Open PR ↗") : null)),
-      h("div", { class: "row wrap muted" }, ...bits),
+      h("div", { class: "a-head-top" },
+        h("div", { class: "a-head-title" }, h("div", { class: "crumb muted" }, where),
+          h("h1", {}, row.title || row.repo), h("div", { class: "meta" }, ...bits)),
+        h("div", { class: "row wrap a-head-actions" },
+          row.url ? h("a", { class: "btn ghost small", href: row.url, target: "_blank", rel: "noopener" }, "Open PR ↗") : null,
+          ...actions())),
       row.error ? h("div", { class: "callout bad" }, h("strong", {}, "Analysis failed: "), row.error) : null);
+  }
+
+  // Tabs: one section of the result at a time instead of one endless page.
+  function showTab(name) {
+    $$("#a-tabs [role=tab]").forEach(b => { const on = b.dataset.tab === name; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
+    $$(".a-panel").forEach(p => { p.hidden = p.dataset.panel !== name; });
+    if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
+  }
+  $$("#a-tabs [role=tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  function progress() {
+    const finished = ["done", "failed", "cancelled"].includes(row.status);
+    $("#progress").classList.toggle("finished", finished);
+    $("#progress-text").textContent = finished
+      ? `${row.status === "done" ? "Completed" : row.status === "failed" ? "Failed" : "Cancelled"}${row.finished_at ? ` in ${Math.round(row.finished_at - row.created_at)}s` : ""}`
+      : `Running: ${(STEP_LABEL[row.step] || row.step || "queued")}…`;
+    if (finished && !progressTouched) { $("#log").hidden = true; $("#toggle-log").textContent = "Show log"; $("#toggle-log").setAttribute("aria-expanded", "false"); }
   }
 
   function renderVerdict() {
@@ -482,12 +551,47 @@ pages.analysis = async () => {
     const said = [];
     if (claims.issue_refs && claims.issue_refs.length) said.push(`fixes ${claims.issue_refs.map(n => "#" + n).join(", ")}`);
     if (claims.conventional_type) said.push(`type "${claims.conventional_type}"`);
-    $("#verdict").replaceChildren(h("div", { class: `verdict-card v-${r.verdict}` },
-      h("div", { class: "muted" }, `Rule ${r.rule.rule} · decided from executed tests, not AI`),
-      h("h2", {}, VERDICT_LABEL[r.verdict]),
-      h("p", { class: "why" }, h("strong", {}, "Why: "), r.rule.reason),
-      h("p", { class: "next" }, h("strong", {}, "What next: "), WHAT_NEXT[r.verdict]),
-      said.length ? h("p", { class: "muted" }, `The PR says: ${said.join("; ")}. (Shown for comparison only; never used to decide.)`) : null));
+    const tiles = r.checks.map(c => h("button", { class: `check-tile st-bg-${c.status}`, title: c.summary,
+      onclick: () => showTab(["C6", "C7", "C8"].includes(c.check_id) ? "security" : "tests") },
+      h("span", { class: "tile-id" }, c.check_id), h("span", { class: "tile-name" }, CHECK_SHORT[c.check_id] || c.name),
+      h("span", { class: `tile-st st-${c.status}` }, STATUS_WORD[c.status] || c.status)));
+    $("#verdict").replaceChildren(h("div", { class: `verdict-hero v-${r.verdict}` },
+      h("div", { class: "verdict-main" },
+        h("div", { class: "eyebrow" }, `Verdict · rule ${r.rule.rule} · from executed tests, not AI`),
+        h("h2", {}, VERDICT_LABEL[r.verdict]),
+        h("p", { class: "why" }, r.rule.reason),
+        h("p", { class: "next" }, h("strong", {}, "What next: "), WHAT_NEXT[r.verdict]),
+        said.length ? h("p", { class: "muted small" }, `The PR says: ${said.join("; ")} (for comparison only).`) : null),
+      h("div", { class: "check-tiles" }, ...tiles)));
+    $("#a-tabs").hidden = false;
+  }
+
+  // At-a-glance summary of every section, each linking to its tab.
+  function renderOverview() {
+    const box = $("#overview-body");
+    if (!row.report) { box.replaceChildren(); return; }
+    const ev = row.security || { total: 0, categories: [] }, g = row.meta && row.meta.generated, a = row.ai;
+    const risk = row.meta && row.meta.intel;
+    const card = (title, tab, ...body) => h("div", { class: "card ov-card" },
+      h("div", { class: "section-head" }, h("h3", {}, title), h("button", { class: "btn ghost small", onclick: () => showTab(tab) }, "Details →")), ...body);
+    const sec = ev.total
+      ? [h("div", { class: "ov-big" }, h("b", { class: ev.errors ? "st-fail" : "st-warn" }, String(ev.total)), ` risk(s) · ${ev.errors} blocking`,
+          risk ? h("span", { class: `verdict-pill ${RISK_CLS[risk.level]}` }, `risk ${risk.score}/100`) : null),
+        h("ul", { class: "ov-cats" }, ...ev.categories.map(c => h("li", {}, h("span", { class: `d ${c.errors ? "bad" : "warn"}` }), c.label, h("b", {}, String(c.count)))))]
+      : [h("div", { class: "ov-big" }, h("b", { class: "st-pass" }, "0"), " security risks in the added lines")];
+    const tests = g
+      ? [h("p", {}, g.summary || ""), h("div", { class: "muted small" }, `AI wrote ${(g.tests || []).length} test(s) · ${g.provider || "-"}`)]
+      : [h("p", {}, (row.report.checks.find(c => c.check_id === "C1") || {}).summary || "No PR tests ran.")];
+    const aiBody = a && a.ok
+      ? [a.quality != null ? h("div", { class: "ov-big" }, h("b", { class: a.quality >= 7 ? "st-pass" : a.quality >= 5 ? "st-warn" : "st-fail" }, `${a.quality}/10`), " code quality (AI)") : null,
+        h("p", { class: "clamp" }, firstLine(a.text))]
+      : [h("p", { class: "muted" }, "No AI explanation yet.")];
+    box.replaceChildren(h("div", { class: "ov-grid" },
+      card("Security", "security", ...sec), card("Tests", "tests", ...tests), card("AI explanation", "ai", ...aiBody)));
+  }
+  function firstLine(md) {
+    const m = (md || "").split("\n").map(s => s.replace(/^[#>*\-\s]+/, "").trim()).filter(s => s && !/^in one line$/i.test(s));
+    return m[0] || "";
   }
 
   function renderChecks() {
@@ -555,6 +659,7 @@ pages.analysis = async () => {
     $("#jury-panel").hidden = false;
     const c = j.cost || {}, st = j.stages || {};
     const parts = [h("div", { class: "callout" }, j.summary || "")];
+    if ((j.jurors || []).length) parts.push(h("div", { class: "muted" }, `Panel: jurors ${j.jurors.join(", ")}`, j.foreman ? ` · foreman ${j.foreman}` : ""));
     if (j.cost) parts.push(h("div", { class: "row wrap" },
       h("span", { class: "badge" }, `Rules: ${st.rule || 0}`), h("span", { class: "badge" }, `Cache: ${st.cache || 0}`),
       h("span", { class: "badge" }, `Jury: ${st.jury || 0}`), h("span", { class: "badge" }, `Foreman: ${st.foreman || 0}`),
@@ -566,11 +671,46 @@ pages.analysis = async () => {
       h("tbody", {}, ...j.items.map(it => h("tr", {}, h("td", {}, h("strong", {}, it.code), h("div", { class: "muted" }, it.message)),
         h("td", {}, h("code", {}, `${it.path || ""}${it.line ? ":" + it.line : ""}`), it.text ? h("div", {}, h("code", {}, it.text)) : null),
         h("td", { class: cls[it.final] || "" }, label[it.final] || it.final), h("td", {}, it.decided_by),
-        h("td", {}, (it.votes || []).map(v => h("div", { class: "muted" }, `${v.model}: ${v.verdict} (${v.severity})`)), h("div", {}, it.reason || "")),
+        h("td", {}, (it.votes || []).map(v => h("div", { class: "muted" }, `${v.model}: ${v.verdict} (${v.severity})${v.reason ? " - " + v.reason : ""}`)), h("div", {}, it.reason || "")),
         h("td", { class: "muted" }, it.fix || ""))))));
     if ((j.ledger || []).length) parts.push(h("details", {}, h("summary", { class: "muted" }, "Model calls"),
-      h("ul", {}, ...j.ledger.map(l => h("li", {}, `${l.role} ${l.model} (${l.params_b}B): ${l.ok ? "ok" : "failed"}, ${l.tokens} tokens, ${l.seconds}s`)))));
+      h("ul", {}, ...j.ledger.map(l => h("li", {}, `${l.role} ${l.model}${String(l.model).startsWith("gemini:") ? "" : " (" + l.params_b + "B)"}: ${l.ok ? "ok" : "failed"}, ${l.tokens} tokens, ${l.seconds}s`)))));
     $("#jury-body").replaceChildren(...parts);
+  }
+
+  function renderSecurity() {
+    const ev = row.security;
+    const n = ev ? ev.total : 0;
+    $("#tab-security-count").textContent = n ? String(n) : "";
+    $("#tab-security-count").className = `count ${ev && ev.errors ? "bad" : n ? "warn" : ""}`;
+    $("#sec-empty").hidden = !!n || !row.report;
+    if (!n) { $("#sec-panel").hidden = true; return; }
+    $("#sec-panel").hidden = false;
+    const summary = h("div", { class: "sec-summary" },
+      h("div", { class: "sec-total" }, h("b", {}, String(ev.total)), h("span", {}, "risks"),
+        h("small", {}, `${ev.errors} blocking · ${ev.warnings} to review`)),
+      h("div", { class: "cat-bars" }, ...ev.categories.map(g => h("a", { class: "cat-bar", href: `#cat-${g.key}` },
+        h("span", { class: "cat-name" }, g.label),
+        h("span", { class: "bar" }, h("span", { class: `fill ${g.errors ? "bad" : "warn"}`, style: null, dataset: { w: String(g.count) } })),
+        h("b", {}, String(g.count))))));
+    const max = Math.max(...ev.categories.map(g => g.count));
+    summary.querySelectorAll(".fill").forEach(f => { f.style.width = `${Math.max(8, (100 * Number(f.dataset.w)) / max)}%`; });
+    const groups = ev.categories.map(g => h("div", { class: "cat-group", id: `cat-${g.key}` },
+      h("div", { class: "cat-head" }, h("h3", {}, g.label), h("span", { class: `count ${g.errors ? "bad" : "warn"}` }, String(g.count))),
+      h("p", { class: "hint" }, g.description),
+      ...g.items.map(it => h("details", { class: `risk sev-${it.severity}`, open: it.severity === "error" || ev.total <= 6 },
+        h("summary", {},
+          h("span", { class: `sev ${it.severity}` }, it.severity === "error" ? "Blocking" : "Review"),
+          h("span", { class: "risk-msg" }, plainMessage(it.message)),
+          it.path ? codeLink(it.path, it.line, it.link) : h("span", { class: "muted" }, "whole PR")),
+        h("div", { class: "risk-body" },
+          h("div", { class: "row wrap tags" }, ...it.codes.map(c => h("span", { class: "badge" }, c)), it.cwe ? h("span", { class: "badge" }, it.cwe) : null),
+          it.snippet && it.snippet.length ? codeBlock(it.snippet) : null,
+          it.trace && it.trace.length ? h("ol", { class: "flow" }, ...it.trace.map(t => h("li", {},
+            h("span", { class: "flow-note" }, t.note), codeLink(it.path, t.line, t.link, `line ${t.line}`), h("code", {}, (t.code || "").trim())))) : null,
+          (it.also || []).length ? h("div", { class: "muted small" }, "Also flagged: ", it.also.join("; ")) : null,
+          it.fix ? h("div", { class: "fix" }, h("strong", {}, "How to fix: "), it.fix) : null)))));
+    $("#sec-body").replaceChildren(summary, ...groups);
   }
 
   async function renderRisk() {
@@ -582,18 +722,16 @@ pages.analysis = async () => {
       const note = prompt(`Note for "${label}" (optional):`) || "";
       await busy(ev.currentTarget, async () => { try { const x = await api(`/api/analyses/${aid}/security-decision`, { method: "POST", body: { decision: d, note } }); row.meta.decision = x; renderRisk(); toast(`Decision saved: ${label}.`, "ok"); } catch (e) { fail(e); } });
     } }, label);
-    $("#risk-actions").replaceChildren(decide("approve", "Approve", ""), decide("request_changes", "Request changes", ""), decide("block", "Block", "danger"),
-      h("a", { class: "btn small", href: `/api/analyses/${aid}/sarif` }, "SARIF"));
-    const parts = [];
-    if (r) parts.push(h("div", { class: "row wrap" },
-      h("span", { class: `verdict-pill big ${RISK_CLS[r.level]}` } , `Risk ${r.score}/100 · ${r.level}`),
-      h("span", { class: "muted" }, `${r.items.length} finding(s) · threat-intel, code-context and history retrieval · author ${r.author || "?"}`)));
+    $("#risk-actions").replaceChildren(
+      r ? h("span", { class: `verdict-pill big ${RISK_CLS[r.level]}` }, `Risk ${r.score}/100 · ${r.level}`) : null,
+      decide("approve", "Approve", ""), decide("request_changes", "Request changes", ""), decide("block", "Block", "danger"));
+    const parts = [h("p", { class: "hint" }, "Mark each finding. Decisions carry over to re-runs of the same PR and go to the audit log.")];
     if (dec) parts.push(h("div", { class: `callout ${dec.decision === "block" ? "bad" : dec.decision === "approve" ? "ok" : "warn"}` },
       h("strong", {}, `Moderator decision: ${dec.decision.replace("_", " ")}`), ` by ${dec.by} · ${new Date(dec.at * 1000).toLocaleString()}`, dec.note ? ` · ${dec.note}` : ""));
     try {
       const q = await api(`/api/security/queue?status=&analysis=${aid}`);
-      if (q.items.length) parts.push(...q.items.map(it => reviewCard(it, () => renderRisk())));
-      else parts.push(h("div", { class: "callout ok" }, "No security or supply-chain findings in this PR."));
+      if (!q.items.length) { $("#risk-panel").hidden = true; return; }
+      parts.push(...q.items.map(it => reviewCard(it, () => renderRisk(), { compact: true })));
     } catch (e) { fail(e); }
     $("#risk-body").replaceChildren(...parts);
   }
@@ -612,7 +750,8 @@ pages.analysis = async () => {
 
   async function refresh() {
     try { row = await api(`/api/analyses/${aid}`); } catch (e) { fail(e); return; }
-    header(); actions(); paintSteps(); renderVerdict(); renderGen(); renderRisk(); renderJury(); renderAI(); renderChecks(); renderFiles();
+    header(); progress(); paintSteps(); renderVerdict(); renderSecurity(); renderOverview(); renderGen(); renderRisk(); renderJury(); renderAI(); renderChecks(); renderFiles();
+    if (!tabChosen && row.report) { tabChosen = true; const want = location.hash.slice(1); showTab($(`#a-tabs [data-tab="${want}"]`) ? want : "overview"); }
     document.title = `${row.verdict ? VERDICT_LABEL[row.verdict] : row.status} · ${row.title} · Receipts`;
   }
 
@@ -869,7 +1008,11 @@ pages.security = async () => {
       const st = d.stats || {};
       $("#sq-stats").replaceChildren(...[["Open", st.open || 0, "v-inconclusive"], ["Confirmed", st.confirmed || 0, "v-contradicted"],
         ["False alarm", st.dismissed || 0, "v-verified"], ["Accepted risk", st.accepted_risk || 0, "v-unproven"], ["Fixed", st.fixed || 0, "v-verified"]]
-        .map(([l, n, c]) => h("div", { class: `stat ${c}` }, h("b", {}, n), h("span", {}, l))));
+        .map(([l, n, c], i) => {
+          const value = ["open", "confirmed", "dismissed", "accepted_risk", "fixed"][i];
+          return h("button", { class: `stat ${c} ${$("#sq-status").value === value ? "selected" : ""}`, title: `Show ${l.toLowerCase()}`,
+            onclick: () => { $("#sq-status").value = value; load(); } }, h("b", {}, n), h("span", {}, l));
+        }));
       $("#sq-list").replaceChildren(...(d.items.length ? d.items.map(r => reviewCard(r, load))
         : [empty("Nothing to review", "No findings with this status. Analyze a PR to fill the queue.")]));
     } catch (e) { fail(e); }
@@ -898,7 +1041,18 @@ pages.activity = async () => {
 };
 
 // ------------------------------------------------------------------ boot
+function initThemeSwitch() {
+  const buttons = $$("[data-theme-choice]");
+  const paint = () => buttons.forEach(b => {
+    const on = window.receiptsTheme && window.receiptsTheme.get() === b.dataset.themeChoice;
+    b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
+  });
+  buttons.forEach(b => b.addEventListener("click", () => { window.receiptsTheme.set(b.dataset.themeChoice); paint(); }));
+  paint();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  initThemeSwitch();
   const name = document.body.dataset.page;
   await loadStatus();
   if (pages[name]) pages[name]().catch(fail);

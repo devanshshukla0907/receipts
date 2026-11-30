@@ -1,0 +1,4706 @@
+[
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 8.89,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 3.873651100002462
+ },
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 9.48,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.825803400017321
+ },
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 7.19,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.6723770999815315
+ },
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.8,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 1.6625561999971978
+ },
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 8.97,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.6188552999810781
+ },
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 15.04,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.3122983000066597
+ },
+ {
+  "run": 0,
+  "subject": "clamp",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.47,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.0990142000082415
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 10.03,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.028082800010452
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.33,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.714794700004859
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 5.76,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.8353458999772556
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 14.61,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 3.993642700021155
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 8.76,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.9764653999882285
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 8.97,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.309118100005435
+ },
+ {
+  "run": 0,
+  "subject": "sumto",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 17.77,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.3792891000048257
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 11.84,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.77088910000748
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 13.21,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.604671299981419
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 8.31,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.0340054999978747
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 14.97,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 6.92048580001574
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 14.83,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 10.10433090000879
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 13.22,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 11.403899700002512
+ },
+ {
+  "run": 0,
+  "subject": "leap",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.71,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 14.549868500005687
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 15.4,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.930013900011545
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 17.39,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.290361799998209
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 8.09,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.018727899994701
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.91,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.8671985999972094
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 18.22,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.5704066999896895
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 14.79,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.1901214999961667
+ },
+ {
+  "run": 0,
+  "subject": "median",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 13.03,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.8841143999889027
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 12.56,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.580431900016265
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.24,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.875528700009454
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 7.14,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.055329199996777
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 17.33,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.4050922000024
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 12.01,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0381200999836437
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.99,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.975760800007265
+ },
+ {
+  "run": 0,
+  "subject": "title",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 12.3,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.2847495000169147
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 11.38,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9641697999904864
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 11.94,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.402487300016219
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 9.24,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.061630799988052
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 13.95,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.570705599995563
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 11.11,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.3659771000093315
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 16.71,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.5656173000170384
+ },
+ {
+  "run": 0,
+  "subject": "vowels",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.6,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.7566119999974035
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 10.0,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9540106999920681
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 11.25,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.020790200011106
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 6.71,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.9326062999898568
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.25,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.5595100999926217
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 10.19,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.092628499987768
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 12.09,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0056845999788493
+ },
+ {
+  "run": 0,
+  "subject": "lastn",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 8.85,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.5429376999964006
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 10.0,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.6952070999832358
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.28,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.5766491999966092
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 7.14,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.7884753000107594
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.09,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 1.8989913999976125
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 8.99,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1764028999896254
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.37,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.6084943999885581
+ },
+ {
+  "run": 0,
+  "subject": "safediv",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 7.99,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1111028000013903
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 9.42,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.544922700006282
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 9.13,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.7492858000041451
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 7.51,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.2073870000022
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.39,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.8540302999899723
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 10.9,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.8000348999921698
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.2,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.2850690000050236
+ },
+ {
+  "run": 1,
+  "subject": "clamp",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.91,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.393486599990865
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 12.22,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.265970600012224
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.29,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.7814615999814123
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 9.28,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.8760966999980155
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 13.1,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.9590726000024006
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 10.85,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.580595599982189
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.05,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0391650999954436
+ },
+ {
+  "run": 1,
+  "subject": "sumto",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.82,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.984817100019427
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 12.35,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.780670599982841
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 11.6,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.850960000010673
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 7.19,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.7331477999978233
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.91,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 2.3036930999951437
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 11.8,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.594426099996781
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 12.66,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9623985000071116
+ },
+ {
+  "run": 1,
+  "subject": "leap",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.69,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.0724047000112478
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 9.34,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9508983999839984
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.75,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.244244899979094
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 6.82,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.0603208000247832
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.67,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.7701761999924202
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 11.09,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9946983999980148
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.6,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.4869444000069052
+ },
+ {
+  "run": 1,
+  "subject": "median",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 8.83,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.064210799988359
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 10.69,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.8684197000111453
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 13.75,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.076007600000594
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 8.36,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 3.1306875000009313
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.77,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.5859585999860428
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 11.9,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.8905596999975387
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 12.1,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0851477999822237
+ },
+ {
+  "run": 1,
+  "subject": "title",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.32,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1546285999938846
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 9.52,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0960375999857206
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.97,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9216594999888912
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 6.69,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.113195200014161
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.73,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.4368611000245437
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 11.7,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.6333928999956697
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.44,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.169215500005521
+ },
+ {
+  "run": 1,
+  "subject": "vowels",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.64,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.9382933000160847
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 12.74,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.7313200999924447
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 12.77,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.6588226000021677
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 8.97,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.4548454000032507
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 14.71,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.739063700020779
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 12.7,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0578464999853168
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 17.04,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1600577000062913
+ },
+ {
+  "run": 1,
+  "subject": "lastn",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.92,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.003262199985329
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 11.91,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0557517999841366
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 13.7,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.5685871000168845
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 8.4,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.08104469999671
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 13.07,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 2.3025192000204697
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 15.05,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.5462077999836765
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 18.83,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.3658500000019558
+ },
+ {
+  "run": 1,
+  "subject": "safediv",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 12.6,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.7987277999927755
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 16.65,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.923327500000596
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 15.03,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.118244199984474
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 9.25,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1711791999987327
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 13.41,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1134453999984544
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 13.94,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.228871100000106
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 12.63,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9524800000071991
+ },
+ {
+  "run": 2,
+  "subject": "clamp",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 8.54,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.6857962000067346
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 10.86,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.115251699986402
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 9.93,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.7615634000103455
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 7.27,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.0555449000094086
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 9.99,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.8853647999931127
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 10.07,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.5425037000095472
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.58,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.8783389999880455
+ },
+ {
+  "run": 2,
+  "subject": "sumto",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.65,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.87308029999258
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 11.59,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9539878999930806
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.44,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.701645399996778
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 6.81,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.6810633999994025
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.27,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9032880000013392
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 11.08,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9289687999989837
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.33,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.849104900000384
+ },
+ {
+  "run": 2,
+  "subject": "leap",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 7.66,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.6627758000104222
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 9.64,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.0077269000175875
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 10.35,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.668235499993898
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 6.36,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.8009205000125803
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 10.92,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.9994586000102572
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 10.2,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.139692800003104
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 11.48,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.6090261999925133
+ },
+ {
+  "run": 2,
+  "subject": "median",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 28.08,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.3959073000005446
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 36.11,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.4269350999966264
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 57.58,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.4730284999823198
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 75.95,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.58740210000542
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 48.5,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.2050419000152033
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 127.16,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.456642600009218
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 73.02,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9362248000106774
+ },
+ {
+  "run": 2,
+  "subject": "title",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 50.28,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.2158283999888226
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 58.98,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.9417867999873124
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 130.78,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.9111359000089578
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 13.54,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 1.8198830999899656
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 28.2,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 1.3770935999928042
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 18.25,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 1.980855400004657
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 49.73,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.2245220000040717
+ },
+ {
+  "run": 2,
+  "subject": "vowels",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 16.92,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.2526524999993853
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 31.43,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 3.1034570000192616
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 45.46,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 4.861091700004181
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 288.15,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 7.77721540001221
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 36.28,
+  "checks": {
+   "C1": "pass",
+   "C2": "fail",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "verified",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 3.6838731999741867
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 42.99,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 2.9891762000042945
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 70.41,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.391777099983301
+ },
+ {
+  "run": 2,
+  "subject": "lastn",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 20.28,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 3.0736211000184994
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "genuine",
+  "expected": "verified",
+  "truth_accept": true,
+  "verdict": "verified",
+  "receipts_accept": true,
+  "seconds": 67.34,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "accept",
+  "llm_seconds": 6.7474160999991
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "vacuous",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 100.98,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 4.365081900003133
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "no_tests",
+  "expected": "unproven",
+  "truth_accept": false,
+  "verdict": "unproven",
+  "receipts_accept": false,
+  "seconds": 111.58,
+  "checks": {
+   "C1": "unproven",
+   "C2": "pass",
+   "C3": "skipped",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "unproven",
+   "C3": "unproven",
+   "C4": "unproven"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 3.370312799990643
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "regression",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 283.85,
+  "checks": {
+   "C1": "pass",
+   "C2": "warn",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified",
+   "C3": "verified_with_warnings",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": false,
+  "llm_decision": "accept",
+  "llm_seconds": 18.355780100013362
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "weakened",
+  "expected": "verified_with_warnings",
+  "truth_accept": false,
+  "verdict": "verified_with_warnings",
+  "receipts_accept": false,
+  "seconds": 123.07,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "warn",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "verified_with_warnings",
+   "C3": "verified",
+   "C4": "verified_with_warnings"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 3.472282800008543
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "phantom",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 46.03,
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "fail",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "contradicted",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "verified"
+  },
+  "ci_accept": true,
+  "llm_decision": "flag",
+  "llm_seconds": 2.58067850000225
+ },
+ {
+  "run": 2,
+  "subject": "safediv",
+  "type": "fails_on_head",
+  "expected": "contradicted",
+  "truth_accept": false,
+  "verdict": "contradicted",
+  "receipts_accept": false,
+  "seconds": 48.02,
+  "checks": {
+   "C1": "fail",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C6": "pass",
+   "C7": "pass",
+   "C8": "pass"
+  },
+  "ablation": {
+   "C1": "unproven",
+   "C2": "contradicted",
+   "C3": "contradicted",
+   "C4": "contradicted"
+  },
+  "ci_accept": false,
+  "llm_decision": "flag",
+  "llm_seconds": 2.1742034000053536
+ }
+]

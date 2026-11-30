@@ -290,20 +290,41 @@ def _osv(queries: list[dict]) -> list[list[dict]] | None:
         return None
 
 
+def _manifests(subject: Subject, commit: str) -> list[str]:
+    names = git_text(["ls-tree", "-r", "--name-only", commit], subject.repo, check=False).splitlines()
+    reqs = [n for n in names if PurePosixPath(n).name.lower().startswith("requirements")
+            and n.lower().endswith((".txt", ".in")) and n.count("/") <= 1]
+    return [n for n in ("pyproject.toml",) if n in names] + sorted(reqs)
+
+
+def _declared_at(subject: Subject, name: str, files: list[str]) -> tuple[str, int]:
+    """(manifest path, line) where the PR head declares dependency `name`, so the finding
+    points at real code. Falls back to the first manifest, line 0 (unknown)."""
+    name_re = re.escape(name).replace(r"\-", "[-_.]")      # PEP 503: -, _ and . are equivalent
+    pat = re.compile(r"""(^|["'\s])(""" + name_re + r""")\s*([<>=!~;\[,"']|$)""", re.I)
+    for path in files:
+        for n, text in enumerate((subject.read(subject.head_sha, path) or "").splitlines(), 1):
+            if not text.lstrip().startswith("#") and pat.search(text):
+                return path, n
+    return (files[0] if files else "pyproject.toml"), 0
+
+
 def _dep_layer(subject: Subject) -> tuple[list[_Hit], dict[str, object]]:
     head, base = _deps_at(subject, subject.head_sha), _deps_at(subject, subject.merge_base)
     new = {n: v for n, v in head.items() if n not in base or (v and v != base.get(n))}
     facts: dict[str, object] = {"deps_new_or_changed": len(new)}
     if not new:
         return [], facts
-    where = "pyproject.toml / requirements"
+    files = _manifests(subject, subject.head_sha)
+    where_of = {n: _declared_at(subject, n, files) for n in new}
+    where = files[0] if files else "pyproject.toml"
     hits: list[_Hit] = []
     for n in new:
         if n not in POPULAR:
             close = difflib.get_close_matches(n, POPULAR, n=1, cutoff=0.85)
             if close:
                 hits.append(_Hit("C6.typosquat", f"New dependency '{n}' is one letter away from the popular "
-                                 f"'{close[0]}' (possible typosquat).", Severity.WARNING, where, 0, n,
+                                 f"'{close[0]}' (possible typosquat).", Severity.WARNING, *where_of[n], n,
                                  # exact name rule: small models misread "it's a typo" as harmless
                                  "dependency", "HIGH", FIX["C6.typosquat"]))
     names = list(new)
@@ -320,11 +341,11 @@ def _dep_layer(subject: Subject) -> tuple[list[_Hit], dict[str, object]]:
         mal = [v["id"] for v in vulns if v["id"].startswith("MAL-")]
         if mal:
             hits.append(_Hit("C6.malicious_dep", f"'{n}' is listed as a malicious package ({mal[0]}).",
-                             Severity.ERROR, where, 0, n, "dependency", "HIGH", FIX["C6.malicious_dep"]))
+                             Severity.ERROR, *where_of[n], n, "dependency", "HIGH", FIX["C6.malicious_dep"]))
         elif new[n] and vulns:
             ids = ", ".join(v["id"] for v in vulns[:4])
             hits.append(_Hit("C6.vuln_dep", f"'{n}=={new[n]}' has {len(vulns)} known vulnerabilities ({ids}).",
-                             Severity.ERROR, where, 0, f"{n}=={new[n]}", "dependency", "HIGH",
+                             Severity.ERROR, *where_of[n], f"{n}=={new[n]}", "dependency", "HIGH",
                              FIX["C6.vuln_dep"] + f" https://osv.dev/vulnerability/{vulns[0]['id']}"))
     return hits, facts
 

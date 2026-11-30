@@ -175,6 +175,10 @@ class WebStore:
             if "owner" not in cols:      # migration: analyses created before accounts existed
                 c.execute("ALTER TABLE analyses ADD COLUMN owner TEXT NOT NULL DEFAULT ''")
             c.execute("CREATE INDEX IF NOT EXISTS ix_analyses_owner ON analyses(owner, created_at)")
+            review_cols = {r[1] for r in c.execute("PRAGMA table_info(security_reviews)")}
+            for col in ("category", "link"):      # migration: findings point at categorised code
+                if col not in review_cols:
+                    c.execute(f"ALTER TABLE security_reviews ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
 
     # ------------------------------------------------------------ accounts (public mode)
     def upsert_user(self, github_id: int, login: str, name: str, avatar: str, token: str) -> dict[str, Any]:
@@ -398,16 +402,25 @@ class WebStore:
                     "SELECT status, note, moderator FROM security_reviews WHERE repo = ? AND "
                     "coalesce(pr_number, -1) = coalesce(?, -1) AND fingerprint = ? AND status != 'open' "
                     "ORDER BY updated_at DESC LIMIT 1", (repo, pr, fp)).fetchone()
+                # The snippet is the numbered code around the finding (">" marks the flagged line),
+                # so the moderator sees the code itself, not just the scanner's one-line excerpt.
+                window = it.get("snippet") or []
+                snippet = ("\n".join(f"{s['n']:>4}{'>' if s['hit'] else ' '} {s['code']}" for s in window)
+                           if window else (it.get("text") or ""))[:1500]
                 c.execute(
                     "INSERT INTO security_reviews (analysis_id, fingerprint, repo, pr_number, check_id, code, "
                     "severity, path, line, message, snippet, fix, points, incidents, jury, status, note, "
-                    "moderator, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+                    "moderator, created_at, updated_at, category, link) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
                     "ON CONFLICT(analysis_id, fingerprint) DO UPDATE SET points=excluded.points, "
-                    "jury=excluded.jury, incidents=excluded.incidents, updated_at=excluded.updated_at",
+                    "jury=excluded.jury, incidents=excluded.incidents, snippet=excluded.snippet, "
+                    "line=excluded.line, category=excluded.category, link=excluded.link, "
+                    "updated_at=excluded.updated_at",
                     (aid, fp, repo, pr, it["check"], it["code"], it["severity"], it.get("path"), it.get("line"),
-                     it["message"], (it.get("text") or "")[:300], it.get("fix") or "", it.get("points", 0),
+                     it["message"], snippet, it.get("fix") or "", it.get("points", 0),
                      json.dumps(it.get("incidents", [])), jury.get(fp), prev["status"] if prev else "open",
-                     prev["note"] if prev else "", prev["moderator"] if prev else "", now, now))
+                     prev["note"] if prev else "", prev["moderator"] if prev else "", now, now,
+                     it.get("category_label") or "", it.get("link") or ""))
         return len(items)
 
     def review_queue(self, status: str | None = "open", repo: str | None = None,

@@ -308,7 +308,7 @@ def _post(url: str, *, headers: dict[str, str], body: dict[str, Any], timeout: f
 
 
 def _call(provider: str, cfg: dict[str, Any], key: str | None, system: str, prompt: str,
-          max_tokens: int, timeout: float) -> str:
+          max_tokens: int, timeout: float, *, allow_fallback: bool = True) -> str:
     model = cfg["model"]
     if provider == "ollama":
         data = _post(
@@ -336,7 +336,8 @@ def _call(provider: str, cfg: dict[str, Any], key: str | None, system: str, prom
         except _Fail as fail:
             # Flash is often "experiencing high demand" (503) or retired for new keys (404):
             # the same key usually still works on the lighter model.
-            if fail.status not in ("503", "404", "400", "timeout") or model == GEMINI_FALLBACK_MODEL:
+            if (not allow_fallback or fail.status not in ("503", "404", "400", "timeout")
+                    or model == GEMINI_FALLBACK_MODEL):
                 raise
             data = _post(url.format(GEMINI_FALLBACK_MODEL), headers=headers, body=body, timeout=timeout)
         parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
@@ -367,6 +368,38 @@ def _call(provider: str, cfg: dict[str, Any], key: str | None, system: str, prom
         timeout=timeout,
     )
     return ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+
+
+def juror_key(store: WebStore, provider: str) -> str | None:
+    """A key that the current user may spend on a *named* cloud model (used by the jury).
+
+    Follows the same routing as `complete`: ``off`` gives nothing, ``own`` only the user's
+    key, ``platform`` our key (counted against the daily AI limit), local mode any key.
+    """
+    login, mode = route(store)
+    if mode == "off":
+        return None
+    if mode == "platform" and login:
+        from irtg.web import accounts
+
+        if store.usage_today(login, "ai_call") >= accounts.config().daily_ai_calls:
+            return None
+    keys = keys_for(store, provider, login=login, mode=mode)
+    return keys[0][2] if keys else None
+
+
+def call_named(store: WebStore, provider: str, model: str, system: str, prompt: str, *,
+               max_tokens: int = 700, timeout: float = 90.0) -> str:
+    """One call to exactly this model, no silent substitution; metered like `complete`."""
+    key = juror_key(store, provider)
+    if not key:
+        raise _Fail("no_key", f"no usable {provider} key (or daily AI limit reached)", "provider")
+    cfg = {**load_config(store)["providers"][provider], "model": model}
+    text = _call(provider, cfg, key, system, prompt, max_tokens, timeout, allow_fallback=False)
+    login, mode = route(store)
+    if mode == "platform" and login:
+        store.add_usage(login, "ai_call")
+    return text
 
 
 def complete(

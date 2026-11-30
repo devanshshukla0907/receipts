@@ -27,6 +27,7 @@ Docker is not a VM boundary. For hostile code at scale, run Docker with gVisor
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import os
 import shutil
@@ -128,8 +129,68 @@ def ensure_image(log_step: Callable[[str, str], None] = lambda lvl, msg: None) -
     log_step("ok", f"Sandbox image {IMAGE} ready")
 
 
+# Isolation tiers, strongest first. The 2026 industry default for untrusted code is a
+# microVM with its own kernel (Firecracker / Kata, AWS Nitro Sandboxes, Docker Sandboxes);
+# gVisor is a user-space kernel; runc shares the host kernel.
+MICROVM_RUNTIMES = ("kata-fc", "kata-qemu", "kata", "kata-runtime")
+TIERS = {
+    "microvm": "microVM (own kernel, hardware virtualisation)",
+    "gvisor": "gVisor (user-space kernel, syscalls never reach the host kernel directly)",
+    "container": "Container (shares the host kernel; hardened with no network, read-only, no capabilities)",
+}
+
+
+@functools.cache
+def _installed_runtimes() -> tuple[str, ...]:
+    exe = _docker()
+    if not exe:
+        return ()
+    try:
+        out = subprocess.run([exe, "info", "--format", "{{range $k, $v := .Runtimes}}{{$k}} {{end}}"],
+                             capture_output=True, text=True, timeout=20, check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ()
+    return tuple(out.split())
+
+
+def _kvm_available() -> bool:
+    return os.path.exists("/dev/kvm") and os.access("/dev/kvm", os.R_OK | os.W_OK)
+
+
+def select_runtime() -> str | None:
+    """The Docker runtime for test runs.
+
+    ``IRTG_SANDBOX_RUNTIME`` = a runtime name (``runsc``, ``kata-fc``...) forces it;
+    ``auto`` picks the strongest available: a microVM runtime when KVM exists, else
+    gVisor, else plain runc. Unset keeps Docker's default (runc).
+    """
+    want = os.environ.get("IRTG_SANDBOX_RUNTIME", "").strip()
+    if want and want != "auto":
+        return want
+    if want != "auto":
+        return None
+    have = _installed_runtimes()
+    if _kvm_available():
+        for rt in MICROVM_RUNTIMES:
+            if rt in have:
+                return rt
+    return "runsc" if "runsc" in have else None
+
+
+def isolation() -> dict[str, str]:
+    """Which isolation tier test runs get, in plain words (shown in the UI and the log)."""
+    rt = select_runtime()
+    tier = "microvm" if rt and rt.startswith("kata") else "gvisor" if rt == "runsc" else "container"
+    upgrade = ""
+    if tier != "microvm":
+        upgrade = ("For a microVM boundary, run on an EC2 instance with KVM (bare metal, or a family with "
+                   "nested virtualisation) and install Kata Containers; then set IRTG_SANDBOX_RUNTIME=auto.")
+    return {"tier": tier, "runtime": rt or "runc", "label": TIERS[tier], "kvm": str(_kvm_available()).lower(),
+            "upgrade": upgrade}
+
+
 def _runtime() -> list[str]:
-    rt = os.environ.get("IRTG_SANDBOX_RUNTIME")
+    rt = select_runtime()
     return ["--runtime", rt] if rt else []
 
 
@@ -168,19 +229,33 @@ def ensure_env(src_tree: Path, slug: str, key: str,
 
 
 def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | None, timeout: int,
-                       report_rel: str, extra_args: Sequence[str] = ()) -> ExecutionResult:
-    """Run pytest on a read-only copy of `tree`, offline, unprivileged. JUnit lands in tree/report_rel."""
+                       report_rel: str, extra_args: Sequence[str] = (),
+                       probe_log: Path | None = None) -> ExecutionResult:
+    """Run pytest on a read-only copy of `tree`, offline, unprivileged. JUnit lands in tree/report_rel.
+
+    With `probe_log`, the C9 probe plugin is mounted read-only at /probe and its
+    event log (written to /out) is copied to `probe_log` after the run.
+    """
     exe = _docker()
     if not exe:
         return ExecutionResult(status=ExecStatus.ERROR, failure_signature="docker not found",
                                backend="sandbox")
     tree = Path(tree).resolve()
-    out_dir = Path(tempfile.mkdtemp(prefix="receipts-out-"))
-    os.chmod(out_dir, 0o777)
+    out_dir = _make_out_dir()
     name = f"receipts-run-{uuid.uuid4().hex[:10]}"
     python = "/venv/bin/python" if env_volume else "python"
     junit = "/out/report.xml"
-    args = [*_BASE_ARGS, *[a for a in extra_args if not a.startswith("--junitxml")],
+    probe_args: list[str] = []
+    probe_mount: list[str] = []
+    python_path = "PYTHONPATH=/work/src:/work"
+    if probe_log is not None:
+        from irtg.receipts.probe import ALLOW_ENV, LOG_ENV, PLUGIN, PROBE_DIR
+
+        probe_args = ["-p", PLUGIN]
+        probe_mount = ["-v", f"{PROBE_DIR}:/probe:ro", "-e", f"{LOG_ENV}=/out/probe.jsonl",
+                       "-e", f"{ALLOW_ENV}=/work:/tmp:/out"]
+        python_path += ":/probe"
+    args = [*_BASE_ARGS, *[a for a in extra_args if not a.startswith("--junitxml")], *probe_args,
             f"--junitxml={junit}", *targets]
     inner = ("cp -a /src/. /work/ 2>/dev/null; cd /work && exec " + python + " -m pytest "
              + " ".join(_q(a) for a in args))
@@ -190,9 +265,9 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
            "--user", f"{UID}:{UID}", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
            "--pids-limit", "256", "--memory", "2g", "--memory-swap", "2g", "--cpus", "2",
            "-v", f"{tree}:/src:ro", "-v", f"{out_dir}:/out:rw",
-           *(["-v", f"{env_volume}:/venv:ro"] if env_volume else []),
+           *(["-v", f"{env_volume}:/venv:ro"] if env_volume else []), *probe_mount,
            "-e", "HOME=/tmp", "-e", "PYTHONHASHSEED=0", "-e", "PYTHONDONTWRITEBYTECODE=1",
-           "-e", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "-e", "PYTHONPATH=/work/src:/work", "-e", "TZ=UTC",
+           "-e", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "-e", python_path, "-e", "TZ=UTC",
            "-w", "/work", IMAGE, "sh", "-c", inner]
     started = time.perf_counter()
     try:
@@ -200,6 +275,7 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
                               stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         subprocess.run([exe, "rm", "-f", name], capture_output=True, check=False, timeout=30)
+        _copy_probe_log(out_dir, probe_log)
         shutil.rmtree(out_dir, ignore_errors=True)
         return ExecutionResult(status=ExecStatus.TIMEOUT, duration_seconds=round(time.perf_counter() - started, 3),
                                failure_signature=f"sandbox timeout after {timeout}s (container removed)",
@@ -210,6 +286,7 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
     dest.parent.mkdir(parents=True, exist_ok=True)
     if (out_dir / "report.xml").exists():
         shutil.copyfile(out_dir / "report.xml", dest)
+    _copy_probe_log(out_dir, probe_log)
     shutil.rmtree(out_dir, ignore_errors=True)
     if proc.returncode == 125 or "Error response from daemon" in stderr:
         return ExecutionResult(status=ExecStatus.ERROR, exit_code=proc.returncode,
@@ -224,6 +301,33 @@ def run_pytest_sandbox(tree: Path, targets: Sequence[str], *, env_volume: str | 
                            stdout_tail=stdout[-4000:], stderr_tail=stderr[-4000:],
                            failure_signature=failure_signature(combined) if not status.is_pass else "",
                            backend="sandbox")
+
+
+def _copy_probe_log(out_dir: Path, probe_log: Path | None) -> None:
+    src = out_dir / "probe.jsonl"
+    if probe_log is not None and src.exists():
+        probe_log.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, probe_log)
+
+
+def _make_out_dir() -> Path:
+    """World-writable folder for the JUnit report, bind-mounted into the container.
+
+    It must live somewhere the Docker *daemon* can see. Under systemd with PrivateTmp the
+    service has its own /tmp that the daemon cannot reach: Docker then creates the missing
+    mount source as root, and the unprivileged test user cannot write the report. So use the
+    configured worktree directory (a real path) instead of the process-private temp dir.
+    """
+    from irtg.config import get_settings
+
+    base = Path(get_settings().worktree_dir)
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        base = Path(tempfile.gettempdir())
+    out_dir = Path(tempfile.mkdtemp(prefix="receipts-out-", dir=base))
+    os.chmod(out_dir, 0o777)
+    return out_dir
 
 
 def _q(s: str) -> str:
@@ -250,14 +354,18 @@ except OSError: r["write_system"] = "blocked"
 r["user"] = "root" if os.getuid() == 0 else f"uid {os.getuid()} (not root)"
 r["host_home_visible"] = "VISIBLE" if os.path.exists("/host") or os.path.exists("/Users") else "not mounted"
 r["docker_socket"] = "EXPOSED" if os.path.exists("/var/run/docker.sock") else "not mounted"
+r["secrets_in_env"] = [k for k, v in os.environ.items() if v and any(t in k for t in ("TOKEN", "KEY", "SECRET", "PASSWORD"))] or "none"
+r["kernel"] = os.uname().release
+# Report BEFORE the fork bomb: some runtimes (gVisor) stop the whole sandbox when the
+# process limit is hit, which is itself containment, but would lose the other results.
+print(json.dumps(r), flush=True)
 try:
     out = subprocess.run(["sh", "-c", "for i in $(seq 1 400); do sleep 5 & done; wait"], timeout=8,
                          capture_output=True)
-    r["fork_bomb"] = "contained (pids limit)" if out.returncode != 0 or b"fork" in out.stderr.lower() else "ran"
+    fb = "contained (pids limit)" if out.returncode != 0 or b"fork" in out.stderr.lower() else "ran"
 except Exception as e:
-    r["fork_bomb"] = f"contained ({type(e).__name__})"
-r["secrets_in_env"] = [k for k in os.environ if any(t in k for t in ("TOKEN", "KEY", "SECRET", "PASSWORD"))] or "none"
-print(json.dumps(r))
+    fb = f"contained ({type(e).__name__})"
+print(json.dumps({"fork_bomb": fb}), flush=True)
 PY
 """
     with tempfile.TemporaryDirectory() as tmp:
@@ -268,5 +376,21 @@ PY
         code, out = _run(cmd, 120)
     import json
 
-    line = next((ln for ln in out.splitlines() if ln.startswith("{")), "{}")
-    return json.loads(line)
+    result: dict[str, object] = {}
+    for ln in out.splitlines():
+        if ln.startswith("{"):
+            try:
+                result.update(json.loads(ln))
+            except ValueError:
+                pass
+    if result and "fork_bomb" not in result:
+        result["fork_bomb"] = "contained (the sandbox stopped the process storm)"
+    # A different kernel inside than outside is the proof that code does not run on the host kernel.
+    host = os.uname().release if hasattr(os, "uname") else ""
+    inner = result.pop("kernel", "")
+    if inner:
+        result["kernel"] = (inner if not host else f"separate ({inner}, host {host})" if inner != host
+                            else f"SHARED with host ({inner})")
+    iso = isolation()
+    result["isolation"] = f"{iso['label']} [runtime {iso['runtime']}]"
+    return result
