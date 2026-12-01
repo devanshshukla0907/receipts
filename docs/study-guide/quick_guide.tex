@@ -283,4 +283,26 @@ Monitor & \texttt{/healthz} endpoint; \texttt{journalctl} logs; live job progres
 \item \textbf{How is deployment protected?} Manual trigger, only on \texttt{main}, only after all jobs pass, inside a \texttt{production} environment, with secrets passed through environment variables.
 \end{enumerate}
 
+%=====================================================================
+\section{Try it yourself}
+
+The demo repo \url{https://github.com/devanshshukla0907/receipts-demo-shop} is a small orders and invoicing API with 8 pull requests. Each PR has 3 commits and each commit adds at most 3 issues. All secrets are fake and all payloads are harmless. Receipts has 8 checks (C1--C4, C6--C9); there is no C5.
+
+\begin{small}
+\begin{longtable}{@{}p{0.6cm}p{4.4cm}p{2.6cm}p{7cm}@{}}
+\toprule
+\textbf{PR} & \textbf{Branch} & \textbf{Verdict} & \textbf{What it shows}\\
+\midrule
+1 & \texttt{fix/discount-cap} & Verified & Real fix with a proving test; every check passes.\\
+2 & \texttt{tests/weaken-and-vacuous} & Verified (warnings) & C1 vacuous test; C3 assert removed, skip added, test removed.\\
+3 & \texttt{feat/restock-logic} & Contradicted & C2 regression: an old test (\texttt{test\_cannot\_oversell}) now fails.\\
+4 & \texttt{feat/retry-client} & Contradicted & C4 phantom import (\texttt{shop.helpers}) and undeclared \texttt{yaml}.\\
+5 & \texttt{chore/add-config-secrets} & Contradicted & C6 provider key, entropy, generic password, and a key removed later but still in history.\\
+6 & \texttt{feat/report-export} & Contradicted & C7 backdoor exec, exfil call, prompt injection; C6 Bandit and typosquat; C8 SQL and command taint, open CORS, Flask debug.\\
+7 & \texttt{ci/add-workflow} & Contradicted & CI rules: \texttt{pull\_request\_target}, write-all, \texttt{curl | sh}, unpinned action, OIDC, secrets dump.\\
+8 & \texttt{test/instrumented-behaviour} & Verified (warnings) & C9 network connect, write outside workspace, process start.\\
+\bottomrule
+\end{longtable}
+\end{small}
+
 \end{document}
