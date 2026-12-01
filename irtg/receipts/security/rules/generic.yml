@@ -12,6 +12,7 @@ rules:
     message: A live AI provider key lets anyone spend your quota and read your data.
     fix: Revoke the key and load it from the environment.
     bad: 'OPENAI_API_KEY = "sk-proj-abcdefghijklmnopqrstuvwxyz0123456789ABCD"'
+    good: 'OPENAI_API_KEY = os.environ["OPENAI_API_KEY"]'
   - id: generic.secret.anthropic-key
     title: Anthropic API key
     cwe: CWE-798
@@ -22,6 +23,7 @@ rules:
     message: Leaked AI provider key.
     fix: Revoke it and use a secret store.
     bad: 'key = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789abcdefghij"'
+    good: 'key = os.environ["ANTHROPIC_API_KEY"]'
   - id: generic.secret.huggingface-token
     title: Hugging Face token
     cwe: CWE-798
@@ -32,6 +34,7 @@ rules:
     message: Grants access to private models/datasets and can push models.
     fix: Revoke and use HF_TOKEN from the environment.
     bad: 'token = "hf_abcdefghijklmnopqrstuvwxyzABCDEFGH"'
+    good: 'token = "hf_short"'
   - id: generic.secret.npm-token
     title: npm access token
     cwe: CWE-798
@@ -42,6 +45,7 @@ rules:
     message: Publishing rights to your npm packages (worm propagation vector).
     fix: Revoke; use trusted publishing / NPM_TOKEN secret.
     bad: '//registry.npmjs.org/:_authToken=abc123'
+    good: '//registry.npmjs.org/:_authToken=${NPM_TOKEN}'
   - id: generic.secret.pypi-token
     title: PyPI API token
     cwe: CWE-798
@@ -52,6 +56,7 @@ rules:
     message: Publishing rights to your PyPI packages.
     fix: Revoke and use trusted publishing.
     bad: 'password = pypi-AgEIcHlwaS5vcmcCJGFiY2RlZmdoLWlqa2wtbW5vcC1xcnN0LXV2d3h5ejAxMjM0'
+    good: 'password = ${PYPI_TOKEN}'
   - id: generic.secret.slack-webhook
     title: Slack incoming webhook
     cwe: CWE-798
@@ -62,6 +67,7 @@ rules:
     message: Anyone can post messages into your Slack.
     fix: Revoke the webhook and store it as a secret.
     bad: 'url = "https://hooks.slack.com/services/T0001/B0001/abcdefghijklmnopqrstuvwx"'
+    good: 'url = os.environ["SLACK_WEBHOOK_URL"]'
   - id: generic.secret.discord-webhook
     title: Discord webhook
     cwe: CWE-798
@@ -72,6 +78,7 @@ rules:
     message: Webhook URLs are credentials.
     fix: Regenerate and store as a secret.
     bad: 'https://discord.com/api/webhooks/123456/abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz0123'
+    good: 'https://discord.com/developers/docs/resources/webhook'
   - id: generic.secret.sendgrid-twilio
     title: SendGrid / Twilio key
     cwe: CWE-798
@@ -82,6 +89,7 @@ rules:
     message: Lets attackers send email/SMS as you.
     fix: Revoke and use environment variables.
     bad: 'SG.abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG'
+    good: 'SENDGRID_API_KEY = os.environ["SENDGRID_API_KEY"]'
   - id: generic.secret.azure-connection
     title: Azure storage connection string
     cwe: CWE-798
@@ -92,6 +100,7 @@ rules:
     message: Full access to the storage account.
     fix: Rotate the key; use managed identity.
     bad: 'DefaultEndpointsProtocol=https;AccountName=x;AccountKey=abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij=='
+    good: 'DefaultEndpointsProtocol=https;AccountName=x;AccountKey=${STORAGE_KEY}'
   - id: generic.secret.gcp-service-account
     title: Google service-account key file
     cwe: CWE-798
@@ -102,6 +111,7 @@ rules:
     message: A service-account key file grants cloud access.
     fix: Delete the key; use workload identity.
     bad: '{"type": "service_account", "project_id": "x"}'
+    good: '{"type": "authorized_user"}'
   - id: generic.secret.jwt-literal
     title: Hard-coded JWT
     cwe: CWE-798
@@ -112,6 +122,7 @@ rules:
     message: A committed token may still be valid.
     fix: Remove it and revoke if live.
     bad: 'token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop"'
+    good: 'token = request.headers["Authorization"]'
   - id: generic.secret.db-url-password
     title: Database URL with password
     cwe: CWE-798
@@ -122,6 +133,7 @@ rules:
     message: Connection strings with passwords give direct database access.
     fix: Inject credentials from the environment.
     bad: 'DATABASE_URL = "postgres://admin:hunter22@db.internal:5432/app"'
+    good: 'DATABASE_URL = "postgres://admin:${DB_PASSWORD}@db.internal:5432/app"'
   - id: generic.secret.env-file
     title: .env file committed
     cwe: CWE-538
@@ -133,6 +145,7 @@ rules:
     message: Environment files hold real secrets and should never be committed.
     fix: Remove from git, rotate the values, add .env to .gitignore.
     bad: 'STRIPE_SECRET_KEY=sk_test_abc123def'
+    good: 'STRIPE_SECRET_KEY='
   # ---------------------------------------------------------------- Dockerfile
   - id: generic.docker.latest-tag
     title: Base image without a pinned tag

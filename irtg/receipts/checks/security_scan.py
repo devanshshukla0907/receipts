@@ -8,6 +8,9 @@ Layers (cheapest first; each degrades gracefully when its tool is missing):
                only findings on added lines that did not exist before are reported.
                Falls back to built-in regex rules if Bandit is not installed.
 * S2 secrets-- regex rules on every added line (any file type). Blocking.
+               Plus a Shannon-entropy check (warning) and a scan of every commit
+               in the PR, so a secret added then deleted is still reported
+               (irtg.receipts.security.secrets). Secrets are masked everywhere.
 * S3 deps   -- dependencies added/changed in pyproject / requirements*.txt are
                looked up in OSV (osv.dev, free): known CVEs and malicious
                packages (MAL-*) are blocking; near-miss names of popular
@@ -36,6 +39,7 @@ from pathlib import Path, PurePosixPath
 from irtg.diff.parse import changed_line_map, is_test_path
 from irtg.log import get_logger
 from irtg.receipts.models import CheckResult, CheckStatus, Finding, Severity
+from irtg.receipts.security import secrets
 from irtg.receipts.subject import Subject
 from irtg.vcs import git_text
 
@@ -140,7 +144,7 @@ def added_lines(subject: Subject) -> dict[str, dict[int, str]]:
 
 
 def _mask(s: str) -> str:
-    return re.sub(r"(['\"]?)([A-Za-z0-9_\-]{4})[A-Za-z0-9_\-/+=]{6,}", r"\1\2••••", s)
+    return secrets.redact(s)
 
 
 def _bandit_available() -> bool:
@@ -234,6 +238,35 @@ def _secret_layer(added: dict[str, dict[int, str]]) -> list[_Hit]:
                                      _mask(line.strip())[:160], "secret",
                                      "MEDIUM" if generic else "HIGH", FIX[code]))
                     break
+            else:
+                hits += [_Hit(h.rule_id, f"High-entropy string {h.masked} (looks like a random key).",
+                              Severity.WARNING, p, n, _mask(line.strip())[:160], "secret", "MEDIUM",
+                              FIX["C6.secret_generic"])
+                         for h in secrets.scan_lines(p, [(n, line)]) if h.kind == "entropy"]
+    return hits
+
+
+def _history_layer(subject: Subject, added: dict[str, dict[int, str]]) -> list[_Hit]:
+    """Secrets added by an earlier commit of the PR and gone from the final diff (still in history)."""
+    try:
+        found = secrets.scan_range(subject.repo, subject.merge_base, subject.head_sha)
+    except Exception as exc:  # noqa: BLE001 - history scan is best effort
+        log.warning("history secret scan failed: %s", exc)
+        return []
+    final = {(h.path, h.masked) for p, lines in added.items() for h in secrets.scan_lines(p, lines.items())}
+    hits, seen = [], set()
+    for h in found:
+        if (h.path, h.masked) in final or (h.path, h.masked) in seen:
+            continue
+        seen.add((h.path, h.masked))
+        entropy = h.kind == "entropy"
+        hits.append(_Hit(
+            "C6.secret_history",
+            f"{h.title} {h.masked} was added in commit {h.commit[:12]} and removed later; "
+            "it is still in the git history.",
+            Severity.WARNING if entropy else Severity.ERROR, h.path, h.line,
+            f"{h.masked} (commit {h.commit[:12]})", "secret", "MEDIUM" if entropy else "HIGH",
+            "Rotate the credential: deleting it in a later commit does not remove it from history."))
     return hits
 
 
@@ -373,7 +406,8 @@ def run(subject: Subject) -> CheckResult:
                            summary="No added lines to scan.")
     code_hits, engine = _code_layer(subject, added)
     dep_hits, dep_facts = _dep_layer(subject)
-    hits = _secret_layer(added) + code_hits + dep_hits + _ci_layer(added)
+    hits = (_secret_layer(added) + _history_layer(subject, added) + code_hits + dep_hits
+            + _ci_layer(added))
 
     findings = [
         Finding(code=h.code, message=h.message, severity=h.severity, path=h.path, line=h.line or None,

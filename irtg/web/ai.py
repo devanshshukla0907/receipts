@@ -309,6 +309,9 @@ def _post(url: str, *, headers: dict[str, str], body: dict[str, Any], timeout: f
 
 def _call(provider: str, cfg: dict[str, Any], key: str | None, system: str, prompt: str,
           max_tokens: int, timeout: float, *, allow_fallback: bool = True) -> str:
+    from irtg.receipts.security.secrets import redact
+
+    prompt = redact(prompt)        # no secret from the PR ever leaves for an LLM provider
     model = cfg["model"]
     if provider == "ollama":
         data = _post(

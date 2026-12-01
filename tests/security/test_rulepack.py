@@ -12,7 +12,7 @@ RULES = rulepack.load()
 
 def test_library_size_and_coverage() -> None:
     by_lang = {lang: sum(1 for r in RULES if lang in r.languages) for lang in Language}
-    assert len(RULES) >= 177
+    assert len(RULES) >= 206
     assert by_lang[Language.PYTHON] >= 30 and by_lang[Language.JAVA] >= 40
     js_family = sum(1 for r in RULES if {Language.JAVASCRIPT, Language.TYPESCRIPT} & set(r.languages))
     assert js_family >= 40 and by_lang[Language.GENERIC] >= 50

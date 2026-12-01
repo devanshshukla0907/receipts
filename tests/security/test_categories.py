@@ -39,7 +39,7 @@ def test_known_codes(code: str, cwe: str | None, key: str) -> None:
 
 def test_every_rule_in_the_library_has_a_real_category() -> None:
     rules = rulepack.load()
-    assert len(rules) >= 177
+    assert len(rules) >= 206
     uncategorised = [r.id for r in rules if categorize(f"C8.{r.id}", r.cwe).key == "other"]
     assert uncategorised == [], f"add these to categories.py: {uncategorised}"
 

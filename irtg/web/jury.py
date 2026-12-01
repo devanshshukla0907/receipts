@@ -140,7 +140,8 @@ def _defang(line: str) -> str:
 
     line = BIDI.sub("�", line).replace("\u200b", "")
     stripped = _COMMENT.sub("# [comment removed]", line) if _COMMENT.search(line) else line
-    return INJECTION.sub("[instruction removed]", stripped)
+    from irtg.receipts.security.secrets import redact
+    return redact(INJECTION.sub("[instruction removed]", stripped))
 
 
 def _prompt(report: dict[str, Any], items: list[dict]) -> str:

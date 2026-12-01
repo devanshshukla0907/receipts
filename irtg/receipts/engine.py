@@ -26,6 +26,7 @@ from irtg.receipts.checks import (
 from irtg.receipts.claims import parse_claims
 from irtg.receipts.models import CheckResult, CheckStatus, ReceiptsReport
 from irtg.receipts.runner import RunConfig, Workspace
+from irtg.receipts.security import secrets
 from irtg.receipts.subject import Subject, load_subject
 from irtg.receipts.verdict import decide
 
@@ -58,6 +59,15 @@ def _crashed(check_id: str, name: str, exc: Exception) -> CheckResult:
         status=CheckStatus.ERROR,
         summary=f"Check crashed: {type(exc).__name__}: {exc}"[:400],
     )
+
+
+def _redact_findings(checks: list[CheckResult]) -> None:
+    """Mask secrets in the static checks' findings: every renderer (HTML, SARIF, Markdown,
+    PR comment, web UI) and the AI jury read the report, never the raw lines."""
+    for c in checks:
+        if c.check_id in ("C6", "C7", "C8"):
+            for f in c.findings:
+                f.message, f.detail = secrets.redact(f.message), secrets.redact(f.detail)
 
 
 def run_receipts(subject: Subject, options: Options | None = None) -> ReceiptsReport:
@@ -108,6 +118,7 @@ def run_receipts(subject: Subject, options: Options | None = None) -> ReceiptsRe
 
     options.report("verdict", "Applying verdict rules")
     checks.sort(key=lambda c: c.check_id)
+    _redact_findings(checks)
     rule = decide(subject, checks)
     return ReceiptsReport(
         verdict=rule.verdict,

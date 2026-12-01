@@ -142,6 +142,68 @@ cannot remove an audit hook. The `docker` backend is not instrumented (C9 is
 SKIPPED). In the sandbox the network is off, so a recorded connect is an attempt,
 not a successful connection. Events are capped at 500 per run and findings at 50.
 
+## Secret detection
+
+Code: `irtg/receipts/security/secrets.py`, provider rules in
+`irtg/receipts/security/rules/secrets.yml` and `generic.yml`, C6 wiring in
+`irtg/receipts/checks/security_scan.py`. All findings use the existing
+"Secrets & hard-coded credentials" category.
+
+- **Provider patterns (49).** 7 core C6 patterns (AWS access key, GitHub
+  `ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` and `github_pat_`, Google/Gemini `AIza`,
+  Slack, Stripe live, PEM private keys) are blocking (`C6.secret`, error). 42 YAML
+  rules `generic.secret.*` run in C8: AWS secret key, GCP service-account JSON and
+  OAuth client secret, GitLab, Slack app/webhooks, Stripe restricted/webhook,
+  OpenAI, Anthropic, Hugging Face, Groq, Replicate, Twilio, SendGrid, Mailgun,
+  Mailchimp, npm, PyPI, Docker Hub, Shopify, DigitalOcean, Heroku, Vault,
+  Terraform Cloud, Databricks, Supabase, Grafana, New Relic, Linear, Notion,
+  Postman, Telegram, Discord, Azure storage, PGP/age keys, JWTs, database and
+  HTTP URLs with passwords, `.env` files. Every rule has a matching and a
+  non-matching example that the test suite checks.
+- **Entropy (`C6.secret_entropy`, warning).** Quoted literals and assignment
+  values of 20+ characters from a key charset, containing letters and digits,
+  with Shannon entropy >= 4.0 bits/char (3.5 when the line names a key, secret,
+  token or password). Skipped: lockfiles, test files, images/minified files,
+  UUIDs, bare hex hashes (32/40/64/128 chars), `sha512-` integrity strings,
+  paths, URLs and `data:image` lines. A line already matched by a provider
+  pattern is not reported twice.
+- **History (`C6.secret_history`).** Every commit in `merge-base..head` is
+  scanned, so a secret added in one commit and deleted later is reported with
+  that commit's sha (error for a provider pattern, warning for entropy).
+- **Masking.** Secrets show as the first and last 4 characters (`AKIA****WXYZ`;
+  values under 16 characters keep only 2). C6/C7/C8 findings are redacted before
+  the report is built, so HTML, SARIF, Markdown, the PR comment and the web UI
+  never see the full value; the AI jury's code context and every prompt sent to
+  an LLM provider (`irtg/web/ai.py`) are redacted too.
+
+### Pre-commit hook
+
+```bash
+receipts secrets                       # scan staged changes; exit 1 if a secret is found
+receipts secrets --base origin/main    # scan every commit in origin/main..HEAD
+receipts secrets --no-entropy          # provider patterns only
+```
+
+With [pre-commit](https://pre-commit.com), add to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/devanshshukla0907/receipts
+    rev: main
+    hooks:
+      - id: receipts-secrets
+```
+
+then run `pre-commit install`. Without pre-commit, write `.git/hooks/pre-commit`
+containing `#!/bin/sh` and `exec receipts secrets`.
+
+**Limits.** Regex and entropy only: no validity checks against providers, no
+scanning of public GitHub, no honeytokens. Keys split across lines or built at
+runtime are missed; generic secrets shorter than 20 characters are found only by
+the `password = "..."` style rule. Hex-only secrets of hash length are skipped by
+the entropy check on purpose. Binary files are not scanned. There is no inline
+allowlist comment yet.
+
 Python API:
 
 ```python

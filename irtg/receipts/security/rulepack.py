@@ -42,12 +42,14 @@ def _rule(raw: dict, source: str) -> Rule:
     except re.error as exc:
         raise RulePackError(f"{source}: {raw['id']} has an invalid regex: {exc}") from exc
     as_tuple = lambda v: tuple(v) if isinstance(v, list) else ((v,) if v else ())  # noqa: E731
+    # "<+>" splits fake example keys so the YAML never holds a full key-shaped string.
+    examples = lambda v: tuple(x.replace("<+>", "") for x in as_tuple(v))  # noqa: E731
     return Rule(
         id=raw["id"], title=raw["title"], cwe=raw["cwe"], severity=Level(raw["severity"]),
         confidence=Level(raw["confidence"]), languages=tuple(Language(x) for x in langs),
         pattern=raw["pattern"], message=raw["message"].strip(), fix=raw["fix"].strip(),
-        unless=raw.get("unless"), files=raw.get("files"), examples_bad=as_tuple(raw["bad"]),
-        examples_good=as_tuple(raw.get("good")), references=as_tuple(raw.get("references")),
+        unless=raw.get("unless"), files=raw.get("files"), examples_bad=examples(raw["bad"]),
+        examples_good=examples(raw.get("good")), references=as_tuple(raw.get("references")),
     )
 
 

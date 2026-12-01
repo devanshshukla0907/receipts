@@ -1,0 +1,8 @@
+- id: receipts-secrets
+  name: Receipts secret scan
+  description: Block commits that add API keys, tokens, private keys or high-entropy secrets.
+  entry: receipts secrets
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]

@@ -3,6 +3,8 @@
     receipts check --base origin/main --head HEAD
     receipts check --base main --format markdown --output receipts.md
     receipts explain
+    receipts secrets                      # pre-commit hook: staged changes
+    receipts secrets --base origin/main   # every commit in the range
 
 Exit codes: 0 unless the verdict is listed in ``--fail-on`` (default:
 ``contradicted``), in which case 1 contradicted, 2 unproven, 3 inconclusive.
@@ -195,6 +197,35 @@ def serve(
     if open_browser:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
     uvicorn.run(create_app(data_dir), host=host, port=port, log_level="warning")
+
+
+@app.command()
+def secrets(
+    repo: Path = typer.Option(Path("."), "--repo", "-r", help="Path to the git repository."),
+    base: str | None = typer.Option(
+        None, "--base", "-b", help="Scan every commit in BASE..HEAD instead of the staged changes."),
+    head: str = typer.Option("HEAD", "--head", help="Last commit of the range (with --base)."),
+    entropy: bool = typer.Option(True, "--entropy/--no-entropy", help="Also flag high-entropy strings."),
+) -> None:
+    """Scan staged changes (pre-commit hook) or a commit range for secrets. Exit 1 if any found."""
+    from irtg.receipts.security import secrets as sec
+    from irtg.vcs import GitError
+
+    try:
+        hits = sec.scan_range(repo, base, head) if base else sec.scan_staged(repo)
+    except GitError as exc:
+        console.print(f"[red]error:[/] {escape(str(exc))}")
+        raise typer.Exit(4) from exc
+    if not entropy:
+        hits = [h for h in hits if h.kind != "entropy"]
+    if not hits:
+        console.print("[green]No secrets found.[/]")
+        raise typer.Exit(0)
+    console.print(f"[red bold]{len(hits)} possible secret(s) found:[/]")
+    for h in hits:
+        console.print(f"  {escape(str(h))}")
+    console.print("Remove them, rotate any real credential, and load it from the environment.")
+    raise typer.Exit(1)
 
 
 @app.command()

@@ -24,7 +24,10 @@
 >
 > Receipts undoes the PR's source changes and reruns the PR's own tests (a real fix
 > has a test that fails without it), checks that existing related tests still pass,
-> flags weakened tests, and catches imports that resolve nowhere. Rule-based, no
+> flags weakened tests, and catches imports that resolve nowhere. It also runs 206
+> security rules and GitGuardian-style secret detection (49 provider patterns,
+> entropy, every commit of the PR, masked output) with a pre-commit hook:
+> `receipts secrets` ([docs/RECEIPTS.md#secret-detection](docs/RECEIPTS.md#secret-detection)). Rule-based, no
 > model, every verdict cites its evidence. Full guide: [docs/RECEIPTS.md](docs/RECEIPTS.md) ·
 > [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · MIT licensed.
 >

@@ -22,7 +22,8 @@ irtg/
       languages.py          extension -> language, cached tree-sitter parsers
       rulepack.py           load + validate YAML rules, line matching
       scan.py               "only what the PR introduced" filtering
-      rules/{python,javascript,java,generic}.yml   156 rules, each with bad/good examples
+      secrets.py            secret patterns, entropy, history/staged scans, masking
+      rules/{python,javascript,java,generic,secrets}.yml   206 rules, each with bad/good examples
       taint/
         specs.py            sources, sinks, sanitizers per language
         python.py           interprocedural taint (function summaries, fixpoint)

@@ -70,7 +70,8 @@ _CODE: dict[str, str] = {
     "C6.yaml": "deserialization", "C6.tls": "crypto", "C6.weak_hash": "crypto", "C6.tempfile": "path_file",
     "C6.bind_all": "config",
     # C6 secrets, dependencies, CI
-    "C6.secret": "secrets", "C6.secret_generic": "secrets",
+    "C6.secret": "secrets", "C6.secret_generic": "secrets", "C6.secret_entropy": "secrets",
+    "C6.secret_history": "secrets",
     "C6.vuln_dep": "dependencies", "C6.malicious_dep": "dependencies", "C6.typosquat": "dependencies",
     "C6.osv_offline": "dependencies",
     "C6.ci_prt": "ci_cd", "C6.ci_injection": "ci_cd", "C6.ci_curl_sh": "ci_cd", "C6.ci_perms": "ci_cd",
