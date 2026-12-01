@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{underscore}
+\usepackage{xcolor,booktabs,tabularx,longtable,enumitem,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\usepackage{url}\urlstyle{tt}\def\UrlBreaks{\do\/\do\.\do\_\do\-\do\*}\newcommand{\f}[1]{\path{#1}}\sloppy
+\newcommand{\where}[1]{\par\textcolor{blue!50!black}{\textbf{Where in the code:}} #1\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.25}
+
+\title{\textbf{Receipts: the quick guide}\\[0.3em]\large The whole project in plain words}
+\author{CSE2 Group 15}
+\date{Code version: branch \texttt{main}}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{What Receipts is}
+
+\begin{enumerate}[leftmargin=*]
+\item A \textbf{pull request (PR)} is a proposed code change on GitHub. It often says ``this fixes bug X''.
+\item Receipts checks if the PR's own tests really \emph{prove} that claim. It runs the new tests on the PR code (\textbf{h}, head) and on the PR code with the fix taken out (\textbf{r}, reverted).
+\item Pass on h and fail on r means the tests detect the bug. That is the ``receipt''.
+\item It also checks for broken old tests, weakened tests, fake imports, security risks and leaked secrets.
+\item The result is one \textbf{verdict} (verified, verified with warnings, unproven, contradicted, inconclusive, not applicable) plus a report with the evidence.
+\end{enumerate}
+
+\textbf{The clamp example.} A function \texttt{clamp(x, lo, hi)} should keep \texttt{x} between \texttt{lo} and \texttt{hi}. The buggy code is \texttt{return max(lo, x)}: it forgets the upper limit. The fix is \texttt{return max(lo, min(x, hi))}.
+\begin{itemize}
+\item A \emph{weak} test only checks that \texttt{clamp(50, 0, 10)} returns an integer. It passes on the old code too, so it proves nothing. Verdict: \textbf{unproven}.
+\item A \emph{real} test checks \texttt{clamp(50, 0, 10) == 10}. It passes on h and fails on r. Verdict: \textbf{verified}.
+\end{itemize}
+\where{\f{paper/experiments/benchmark.py} (the clamp subject), \f{irtg/receipts/demo.py} (demo repo with the same idea).}
+
+%=====================================================================
+\section{A-to-Z: from PR to final report}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Submit.} A user pastes a PR link in the web app, runs \texttt{receipts check --base main} in a terminal, or the GitHub Action starts on a PR.
+\where{\f{irtg/web/app.py}, \f{irtg/receipts/cli.py}, \f{action.yml}}
+\item \textbf{Fetch.} The web app reads PR details from the GitHub API and clones the repo (only what it needs). The CLI and Action already have the code.
+\where{\f{irtg/web/github.py}, \f{irtg/web/jobs.py}}
+\item \textbf{Read the diff.} The \emph{diff} is the list of changed lines. Receipts splits changed files into source files and test files.
+\where{\f{irtg/receipts/subject.py}}
+\item \textbf{Build the test environment.} Dependencies are installed once per repo and cached. Tests run in a sandbox (a locked box with no network).
+\where{\f{irtg/receipts/sandbox.py}, \f{irtg/receipts/runner.py}}
+\item \textbf{Static checks.} ``Static'' means reading code without running it. C3 (weakened tests), C4 (fake imports), C6, C7, C8 (security) run here. Secret detection is part of C6.
+\where{\f{irtg/receipts/checks/}, \f{irtg/receipts/security/}}
+\item \textbf{Make three copies of the code.} b = base (before the PR), h = head (after), r = reverted (head minus the source fix, but with the new tests).
+\where{\f{irtg/receipts/runner.py} class \texttt{Workspace}}
+\item \textbf{C1 gate.} Run new tests on h (must pass) and r (one must fail).
+\where{\f{irtg/receipts/checks/gate.py}}
+\item \textbf{C2 regression.} Run related old tests on b and h. Pass on b, fail on h means the PR broke something.
+\where{\f{irtg/receipts/checks/regression.py}}
+\item \textbf{C9 runtime recorder.} While the tests run, a small probe records network calls, file writes outside the workspace and started programs.
+\where{\f{irtg/receipts/probe/receipts_probe.py}, \f{irtg/receipts/checks/behaviour.py}}
+\item \textbf{Verdict.} Seven fixed rules, checked from top to bottom. The first rule that matches gives the verdict. No AI is used here.
+\where{\f{irtg/receipts/verdict.py}}
+\item \textbf{AI tests (web only, unproven PRs).} An LLM can write a test; Receipts runs it on h and r too. It does not change the verdict.
+\where{\f{irtg/web/gentests.py}}
+\item \textbf{AI jury (web only).} AI models label unsure security findings as ``real'' or ``false alarm''.
+\where{\f{irtg/web/jury.py}}
+\item \textbf{Risk score (web only).} Findings become points, summed to 0--100 with a level.
+\where{\f{irtg/web/intel.py}}
+\item \textbf{AI explanation (web only).} An LLM writes a plain summary for the reviewer.
+\where{\f{irtg/web/ai.py}}
+\item \textbf{Report.} HTML page, Markdown, JSON, SARIF and a PR comment.
+\where{\f{irtg/receipts/render.py}, \f{irtg/web/templates/analysis.html}}
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.5cm and 0.6cm,
+  b/.style={draw,rounded corners,fill=blue!7,align=center,font=\small,minimum height=0.9cm,text width=2.9cm},
+  g/.style={b,fill=green!10},
+  o/.style={b,fill=orange!12},
+  ar/.style={-{Stealth},thick}]
+\node[b] (s) {1. PR submitted\\(web / CLI / Action)};
+\node[b,right=of s] (f) {2--3. Fetch PR,\\read diff};
+\node[b,right=of f] (e) {4. Env + sandbox};
+\node[g,below=of e] (st) {5. Static checks\\C3 C4 C6 C7 C8\\+ secrets};
+\node[g,left=of st] (t) {6--9. Trees b h r\\C1 C2 + C9 probe};
+\node[o,left=of t] (v) {10. Verdict\\(7 rules, no AI)};
+\node[o,below=of v] (j) {11--14. AI tests,\\jury, risk, AI text\\(web only)};
+\node[b,right=of j] (r) {15. Report\\HTML MD JSON\\SARIF, PR comment};
+\draw[ar] (s)--(f); \draw[ar] (f)--(e); \draw[ar] (e)--(st);
+\draw[ar] (st)--(t); \draw[ar] (t)--(v); \draw[ar] (v)--(j); \draw[ar] (j)--(r);
+\end{tikzpicture}
+\end{center}
+
+%=====================================================================
+\section{Every feature we provide}
+
+Short terms used below. \textbf{AST} (abstract syntax tree): the code turned into a tree that a program can read. \textbf{Regex}: a text pattern. \textbf{Taint tracking}: following user input to a dangerous call. \textbf{CWE}: a standard ID for a type of weakness. \textbf{LLM}: a large language model (an AI that writes text).
+
+\begin{small}
+\begin{longtable}{P{2.2cm}P{4.0cm}P{4.6cm}P{3.6cm}}
+\toprule
+\textbf{Feature} & \textbf{What it does (easy words)} & \textbf{How we do it} & \textbf{File}\\
+\midrule\endhead
+C1 gate & Proves the new tests catch the bug. & pytest on h (must pass) and r (must fail); JUnit XML results. & \f{irtg/receipts/checks/gate.py}\\
+C2 regression & Checks old features still work. & Ranks old test files by how much they import changed modules; runs up to 10 on b and h. & \f{irtg/receipts/checks/regression.py}\\
+C3 weakening & Catches tests made weaker (fewer asserts, new skips). & AST count of asserts and skip markers at base vs head. & \f{irtg/receipts/checks/weakening.py}\\
+C4 imports & Catches imports of packages that do not exist (often AI hallucinations). & AST parse of added imports; resolve against stdlib, repo and installed packages. & \f{irtg/receipts/checks/imports.py}\\
+Verdict engine & Turns all check results into one verdict. & 7 ordered rules; first match wins; exit codes for CI (contradicted 1, unproven 2, inconclusive 3). & \f{irtg/receipts/verdict.py}\\
+C6 security scan & New security bugs, secrets, bad dependencies, risky CI files. & Bandit (only new findings), secret patterns, osv.dev lookup, typosquat check, CI patterns. & \f{irtg/receipts/checks/security_scan.py}\\
+C7 supply chain & Backdoors, hidden characters, install hooks, prompt injection. & Unicode checks (bidi, zero-width, homoglyph), patterns for exfiltration and obfuscated exec. & \f{irtg/receipts/checks/supplychain.py}\\
+C8 code analysis & Language rules for Python, JS, Java and config files. & 206 YAML regex rules plus taint tracking (Python AST, tree-sitter). & \f{irtg/receipts/checks/dataflow.py}, \f{irtg/receipts/security/rules/*.yml}\\
+C9 runtime recorder & Records what the PR's tests \emph{tried to do}. & A pytest plugin with Python audit hooks logs network connects, writes outside the workspace and process starts to JSON lines. Only warnings, never a fail. & \f{irtg/receipts/probe/receipts_probe.py}, \f{irtg/receipts/checks/behaviour.py}\\
+Secrets: patterns & Finds known key formats (cloud keys, GitHub tokens, private keys). & Provider regex patterns from the rule pack. & \f{irtg/receipts/security/secrets.py}\\
+Secrets: entropy & Finds random-looking strings that are probably keys. & Shannon entropy (a ``randomness'' score) $\ge 4.0$ bits/char on strings of 20+ chars; 3.5 if the name says key/token/password. Skips lockfiles, UUIDs, images. & \f{secrets.py} \texttt{shannon}, \texttt{scan_lines}\\
+Secrets: history scan & Finds a secret added in an earlier commit and deleted later (still in git history). & Scans every commit patch of the PR. Code \texttt{C6.secret_history}. & \f{secrets.py} \texttt{scan_range}; \f{security_scan.py} \texttt{_history_layer}\\
+Secrets: masking & Never shows the full secret. & \texttt{mask} keeps only the first and last 4 chars; \texttt{redact} masks secrets in text sent to reports and LLMs. & \f{secrets.py} \texttt{mask}, \texttt{redact}\\
+\texttt{receipts secrets} hook & Blocks a commit that adds a secret, before it leaves your laptop. & CLI scans staged changes (or \texttt{--base} range); exit 1 if found. Shipped as pre-commit hook \texttt{receipts-secrets}. & \f{irtg/receipts/cli.py}, \f{.pre-commit-hooks.yaml}\\
+Cascaded AI jury & Removes false alarms from C6/C7 findings. & Stage 0 rules settle sure cases; stage 1 cache; stage 2 two cheap jurors, one batched call each; stage 3 a foreman only for disagreements. Code is ``defanged'' (comments, hidden chars removed) against prompt injection. & \f{irtg/web/jury.py}\\
+Risk score & One number 0--100 for ``how risky''. & Points per finding = severity $\times$ confidence $\times$ boosts; sum, cap at 100 (see Section 4). & \f{irtg/web/intel.py}\\
+Sandbox tiers & Runs untrusted PR tests safely. & Docker with \texttt{--network none}, read-only, non-root. Best runtime picked: microVM (Kata, needs KVM) $>$ gVisor (\texttt{runsc}) $>$ runc (plain container). & \f{irtg/receipts/sandbox.py}\\
+Reports & Shows the verdict and evidence. & HTML page, Markdown, JSON, rich terminal, SARIF 2.1.0 (for GitHub code scanning), PR comment. & \f{irtg/receipts/render.py}, \f{irtg/web/intel.py}, \f{.github/workflows/receipts-comment.yml}\\
+Web app + OAuth & A website to analyse any PR, with ``Sign in with GitHub''. & FastAPI, SQLite, background jobs with live progress; OAuth web flow with a random \texttt{state} against CSRF. & \f{irtg/web/app.py}, \f{irtg/web/accounts.py}, \f{irtg/web/jobs.py}\\
+GitHub Action & Runs Receipts automatically on every PR. & Composite action calling the CLI; JSON artifact, job summary, \texttt{--fail-on} to block merges. & \f{action.yml}, \f{.github/workflows/receipts.yml}\\
+Caching & Avoids repeating slow or paid work. & Jury labels cached by \texttt{sha256(code|text)} (500 newest); sandbox dependency volume per repo; pip and Docker layer cache in CI. & \f{irtg/web/jury.py}, \f{irtg/receipts/sandbox.py}, \f{.github/workflows/ci.yml}\\
+\bottomrule
+\end{longtable}
+\end{small}
+
+\textbf{The seven verdict rules}, top to bottom:
+\begin{enumerate}[nosep]
+\item No source change to judge $\to$ not applicable.
+\item A check crashed (ERROR) $\to$ inconclusive.
+\item A check failed (FAIL, e.g. a new test fails on h) $\to$ contradicted.
+\item C1 passes and there are no warnings $\to$ verified.
+\item C1 passes but there are warnings (security, C9 behaviour, \dots) $\to$ verified with warnings.
+\item No test proves the fix $\to$ unproven.
+\item Otherwise $\to$ not applicable.
+\end{enumerate}
+The AI never changes the verdict. \f{verdict.py} imports no AI code.
+
+\subsection{The main features, a little deeper}
+
+\paragraph{C1 gate, step by step.} Receipts finds the test files the PR added or changed. It runs only those tests. On h they must all pass; if one fails, the PR's own test contradicts the PR, so C1 is FAIL. On r at least one must fail; if all pass, the tests are \emph{vacuous} (they test nothing new). If a test fails on r only because the new function does not exist yet (an import error), C1 passes with a warning, because that failure says little about behaviour.
+\where{\f{irtg/receipts/checks/gate.py}}
+
+\paragraph{C3 and C4 in one example.} A PR changes \texttt{assert total == 10} into \texttt{assert total} and adds \texttt{@pytest.mark.skip}. C3 counts asserts and skip markers before and after, and flags the drop. If the PR adds \texttt{import fastjsonx} and no such package exists, C4 flags it. AI coding tools often invent package names like this.
+\where{\f{irtg/receipts/checks/weakening.py}, \f{irtg/receipts/checks/imports.py}}
+
+\paragraph{Secret detection, like GitGuardian.} GitGuardian is a product that finds leaked keys in git. We cover the same main ideas:
+\begin{enumerate}[nosep]
+\item \textbf{Patterns}: known key shapes, e.g. a GitHub token starts with \texttt{ghp_}, an AWS key with \texttt{AKIA}, a private key with \texttt{-----BEGIN}.
+\item \textbf{Entropy}: a real key looks random. Shannon entropy measures randomness in bits per character. English words score low; random keys score above 4.
+\item \textbf{History}: deleting a key in a later commit does not remove it from git. We scan every commit in the PR.
+\item \textbf{Masking}: reports show \texttt{ghp_\dots wxyz}, never the full key. Text sent to an LLM is also masked.
+\item \textbf{Pre-commit hook}: \texttt{receipts secrets} runs before each \texttt{git commit} and stops it if a key is staged. This is the earliest possible point.
+\end{enumerate}
+Our extra: the same tool also proves the fix, checks security rules and records runtime behaviour.
+\where{\f{irtg/receipts/security/secrets.py}, \f{irtg/receipts/checks/security_scan.py}, \f{.pre-commit-hooks.yaml}}
+
+\paragraph{C9 runtime recorder.} Python has \emph{audit hooks}: a function that Python calls whenever code opens a socket, writes a file or starts a program. Our pytest plugin \texttt{receipts_probe} installs one before any test loads, and writes one JSON line per event. C9 then reads the log of the h and r runs. Network calls to other hosts, writes outside the workspace and starting a shell or \texttt{curl} become warnings. Starting \texttt{git} or \texttt{python} is only info. C9 never fails a PR; it gives ``verified with warnings''. Limits: it sees only Python-level actions, and the plain Docker backend is not instrumented.
+\where{\f{irtg/receipts/probe/receipts_probe.py}, \f{irtg/receipts/checks/behaviour.py}, \f{irtg/receipts/runner.py}}
+
+\paragraph{Sandbox tiers.} A \emph{container} shares the host's kernel (the core of the operating system). \emph{runc} is the normal Docker runtime. \emph{gVisor} (\texttt{runsc}) puts a fake kernel in between that checks every request. A \emph{microVM} (Kata) gives each run its own tiny virtual machine with its own kernel; it needs KVM hardware support. Receipts picks the strongest one installed. On the server, gVisor is used.
+
+\begin{center}
+\begin{tikzpicture}
+\draw[fill=red!8,rounded corners] (0,0) rectangle (4,1.2); \node[align=center] at (2,0.6) {\small runc\\\scriptsize shared kernel};
+\draw[fill=orange!12,rounded corners] (4.6,0) rectangle (8.6,1.2); \node[align=center] at (6.6,0.6) {\small gVisor (runsc)\\\scriptsize user-space kernel};
+\draw[fill=green!12,rounded corners] (9.2,0) rectangle (13.2,1.2); \node[align=center] at (11.2,0.6) {\small microVM (Kata)\\\scriptsize own kernel, needs KVM};
+\draw[-{Stealth},thick] (0,-0.35) -- node[below,font=\small]{stronger isolation} (13.2,-0.35);
+\end{tikzpicture}
+\end{center}
+\where{\f{irtg/receipts/sandbox.py} (\texttt{MICROVM_RUNTIMES}, \texttt{ensure_env})}
+
+\paragraph{Cascaded jury, with numbers.} Say there are 10 findings. Rules settle 4 as surely real. The other 6 go to two small jurors in one batched call each. They agree on 5 and disagree on 1, so the foreman gets one call. Total: 3 LLM calls. Asking three judges about every finding would take 30. The jury only adds a label; the verdict stays the same.
+\where{\f{irtg/web/jury.py} (\texttt{deliberate}, \texttt{_defang})}
+
+\paragraph{Web app and GitHub sign-in.} The web app is built with FastAPI (a Python web framework) and stores analyses in SQLite (a one-file database). A job runs in the background and the page shows live progress. ``Sign in with GitHub'' uses OAuth: GitHub gives us a limited token after the user agrees, never the password. A random \texttt{state} value stops another site from faking the login return (CSRF).
+\where{\f{irtg/web/app.py}, \f{irtg/web/accounts.py}, \f{irtg/web/db.py}, \f{irtg/web/templates/}}
+
+\paragraph{GitHub Action.} Add Receipts to any repo's workflow. On each PR it runs \texttt{receipts check}, uploads a JSON report, writes a summary, and a second workflow posts the PR comment. With \texttt{--fail-on contradicted} the check turns red and can block the merge.
+\where{\f{action.yml}, \f{.github/workflows/receipts.yml}, \f{.github/workflows/receipts-comment.yml}}
+
+%=====================================================================
+\section{Security categories}
+
+Every C6, C7 and C8 finding is put into exactly one of 17 categories, so a reviewer can ask ``is there SQL injection?''.
+\where{\f{irtg/receipts/security/categories.py} (\texttt{CATEGORIES}, \texttt{categorize}).}
+
+\begin{small}
+\begin{longtable}{P{3.6cm}P{5.3cm}P{5.6cm}}
+\toprule
+\textbf{Category} & \textbf{Easy meaning} & \textbf{Example}\\
+\midrule\endhead
+SQL / NoSQL injection & User input is pasted into a database query. & \texttt{"SELECT * FROM u WHERE id=" + req.id}\\
+Command injection & Input reaches a shell command. & \texttt{os.system("ping " + host)}\\
+Code injection & Text is run as code. & \texttt{eval(request.args["x"])}\\
+Secrets \& hard-coded credentials & A password or key is written in the code. & \texttt{API_KEY = "sk_live\_\dots"}\\
+Supply-chain attack \& backdoors & Code that steals data, phones home or runs on install. & \texttt{"postinstall": "curl \dots | sh"} in \f{package.json}\\
+Hidden code \& prompt injection & Invisible characters, or text that tries to command an AI tool. & ``Ignore all previous instructions'' in \f{AGENTS.md}\\
+Vulnerable or fake dependencies & A new package has known CVEs, is malicious, or is a typo name. & \texttt{reqeusts} instead of \texttt{requests}\\
+Unsafe deserialization & Loading untrusted data can run code. & \texttt{pickle.loads(upload)}\\
+Cross-site scripting (XSS) & Input goes into a web page unescaped. & \texttt{el.innerHTML = userText}\\
+Path traversal \& unsafe files & Input picks a file path. & \texttt{open("/data/" + name)} with \texttt{../../etc/passwd}\\
+SSRF \& open redirect & Input picks a URL the server fetches or redirects to. & \texttt{requests.get(request.args["url"])}\\
+Other injection & Input reaches LDAP, XPath, XML, templates or expressions. & XML parser with external entities on (XXE)\\
+Weak cryptography \& TLS & Broken hashes, weak random, certificate checks off. & \texttt{hashlib.md5(pw)} or \texttt{verify=}\texttt{False}\\
+CI/CD pipeline & Workflow settings that give a PR secrets, write access or unpinned code. & \texttt{pull_request_target} or \texttt{permissions:} \texttt{write-all}\\
+Denial of service \& unvalidated input & Input is trusted, or can make the server hang. & A regex like \texttt{(a+)+\$} on user text\\
+Insecure configuration & Debug on, open to all, weak cookies/CORS. & \texttt{app.run(host="0.0.0.0", debug=True)}\\
+Other risky patterns & Anything not in the groups above. & --\\
+\bottomrule
+\end{longtable}
+\end{small}
+
+\subsection*{How a rule becomes a finding}
+\begin{enumerate}[nosep]
+\item A \textbf{rule} is a YAML entry: id, title, CWE, languages, file filter, severity, confidence, regex pattern, message, fix, and a bad and good example. There are 206 rules today. The bad/good examples are tested automatically.
+\item C8 reads only the \emph{added} lines of the PR. If a line in a matching file matches the pattern (and not the \texttt{unless} pattern), a \textbf{finding} is created with code \texttt{C8.<rule id>}, file and line.
+\item Taint tracking adds findings when user input flows into a dangerous call (code \texttt{C8.taint.<lang>.<kind>}). C6 and C7 add their own codes such as \texttt{C6.secret} or \texttt{C7.bidi}.
+\end{enumerate}
+\where{\f{irtg/receipts/security/rules/*.yml}, \f{rulepack.py}, \f{taint/}, \f{irtg/receipts/checks/dataflow.py}; examples tested in \f{tests/security/test_rulepack.py}.}
+
+\subsection*{How a finding gets its labels}
+\begin{itemize}
+\item \textbf{Category}: (1) exact code table for C6/C7 and Bandit ids; (2) for C8 rules in the \texttt{ci} or \texttt{agent} group, the group decides; (3) otherwise the CWE number; (4) otherwise the rule id's group word (e.g. \texttt{sql}, \texttt{docker}); (5) else ``Other''.
+\item \textbf{Severity}: from the rule (error, warning, info). It says how bad the bug is.
+\item \textbf{Confidence}: from the rule (HIGH, MEDIUM, LOW). It says how sure the pattern is.
+\item \textbf{Risk score} (web): each finding gets
+\[ \text{pts} = \text{SEV}\times\text{CONF}\times\text{LEVEL}_{\text{C8}}\times 1.3^{[\text{known incident}]}\times 1.2^{[\text{sensitive file}]}\times 1.15^{[\text{new author}]} \]
+SEV: error 30, warning 12, info 0. CONF: HIGH 1.0, MEDIUM 0.7, LOW 0.4. LEVEL (C8 only): CRITICAL 2.0, HIGH 1.3, MEDIUM 0.8, LOW 0.4. Score $=\min(100,\text{round}(\sum\text{pts}))$. Level: critical $\ge 60$, high $\ge 35$, medium $\ge 12$, low $>0$, else none.
+\end{itemize}
+\textbf{Example.} One C6 error, HIGH confidence, in a sensitive file, matching a known incident: $30\times1.0\times1.3\times1.2 = 46.8$. Add one C8 warning, MEDIUM, level CRITICAL: $12\times0.7\times2.0=16.8$. Total 64: \textbf{critical}.
+\where{\f{irtg/web/intel.py} (\texttt{enrich}).}
+
+%=====================================================================
+\section{DevOps relevance}
+
+\textbf{CI/CD} means Continuous Integration (every change is built and tested automatically) and Continuous Delivery/Deployment (a tested change can be shipped with one click).
+
+\begin{small}
+\begin{longtable}{P{1.9cm}P{8.0cm}P{4.6cm}}
+\toprule
+\textbf{Stage} & \textbf{What we do} & \textbf{Where}\\
+\midrule\endhead
+Plan & Each feature has a written plan with steps and checks; roles split in the report. & \f{.agents/tasks/*/plan.md}\\
+Code & Git with branches and PRs; ruff lint; pre-commit secret hook. & \f{pyproject.toml}, \f{.pre-commit-hooks.yaml}\\
+Build & Python package; Docker image (\texttt{python:3.12-slim}, non-root user) built with Buildx and layer cache. & \f{Dockerfile}, job \texttt{docker} in \f{.github/workflows/ci.yml}\\
+Test & pytest on Ubuntu and Windows $\times$ Python 3.11 and 3.12; demo run; Receipts checks its own PRs. & job \texttt{test} in \f{ci.yml}; \f{receipts.yml}\\
+Security (DevSecOps) & Trivy scans the image and the repo; pip-audit checks Python packages for known CVEs; an SBOM (software bill of materials: a list of everything inside the image) in CycloneDX format is saved as an artifact. All actions are pinned to commit SHAs; permissions are read-only. & jobs \texttt{docker}, \texttt{audit} in \f{ci.yml}\\
+Release & Tagged versions; the SBOM and reports are uploaded as build artifacts. & \f{ci.yml}, \f{action.yml}\\
+Deploy & Manual \texttt{workflow_dispatch} with \texttt{deploy=true}, only on \texttt{main}, after test, docker and audit pass, inside a protected \texttt{production} environment. It connects by SSH, runs \texttt{git pull}, \texttt{pip install .}, and restarts the service. If deploy secrets are missing it skips safely. & job \texttt{deploy} in \f{ci.yml}; \f{docs/DEPLOY.md}\\
+Operate & An AWS EC2 Linux server. \textbf{systemd} keeps the app running and restarts it on failure. \textbf{Caddy} is the front door: free HTTPS certificates, compression, security headers, forwarding to the app on localhost. Tests run inside gVisor there. & \f{deploy/ec2-setup.sh}, \f{deploy/receipts.service}, \f{deploy/Caddyfile}\\
+Monitor & \texttt{/healthz} endpoint; \texttt{journalctl} logs; live job progress; C9 records runtime behaviour of PR tests. & \f{irtg/web/app.py}, \f{docs/DEPLOY.md}\\
+\bottomrule
+\end{longtable}
+\end{small}
+
+\textbf{Deploy flow in short:} push to \texttt{main} $\to$ CI runs test, docker and audit $\to$ a maintainer starts the workflow with \texttt{deploy=true} $\to$ the deploy job SSHes to the server $\to$ pull, install, \texttt{systemctl restart receipts} $\to$ Caddy keeps serving HTTPS.
+
+\textbf{Why this is DevOps.} DevOps means the people who write code and the people who run it share one automated pipeline, so changes reach users quickly and safely. Receipts is itself a DevOps tool: it sits inside the CI step and gives an automatic, evidence-based ``can we merge this?'' answer, with exit codes that can block a merge. Our own project also follows the loop: every push is linted, tested on four OS/Python combinations, packaged in Docker, scanned for vulnerabilities, described by an SBOM, and deployed by a gated one-click job to a server that systemd and Caddy keep running. Security is built into each stage (shift-left), from the pre-commit secret hook on a laptop to the sandboxed test runs on the server.
+
+%=====================================================================
+\section{Ten likely viva questions}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{What does ``verified'' mean?} The PR's new tests pass on h and at least one fails on r, and nothing else failed or warned.
+\item \textbf{What is the reverted tree r?} The PR's code with the source-code changes undone but the new tests kept.
+\item \textbf{Can the AI change the verdict?} No. \f{verdict.py} uses 7 fixed rules and imports no AI code.
+\item \textbf{Why a sandbox?} PR tests are untrusted code. We run them in Docker with no network, read-only, non-root, and gVisor or a microVM when available.
+\item \textbf{What does C9 record?} Network connects, writes outside the workspace and process starts during PR tests, via Python audit hooks. It only warns.
+\item \textbf{How do you find secrets without a known pattern?} Shannon entropy: long, random-looking strings score high and are flagged.
+\item \textbf{How do you stop the jury being fooled by the code?} We strip comments and hidden characters before the LLM sees the code, and the prompt forbids following code instructions.
+\item \textbf{Why is the jury ``cascaded''?} Cheap steps first (rules, cache, two small models), the expensive foreman only for disagreements. It uses far fewer LLM calls.
+\item \textbf{What does Trivy do in CI?} It scans the Docker image and repo for known vulnerabilities and makes the CycloneDX SBOM.
+\item \textbf{How is deployment protected?} Manual trigger, only on \texttt{main}, only after all jobs pass, inside a \texttt{production} environment, with secrets passed through environment variables.
+\end{enumerate}
+
+\end{document}
